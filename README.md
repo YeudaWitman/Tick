@@ -40,6 +40,7 @@ npm run preview   # serve the production build
 | `src/components.tsx` | Shared UI: checkbox, progress ring and bar, add form, confirm dialog |
 | `src/styles.css` | Styles (RTL-friendly, uses logical properties, supports dark mode) |
 | `vite.config.ts` | Vite, Vitest and PWA manifest configuration |
+| `CLAUDE.md` | Guidance for Claude: language rules, architecture, product decisions, roadmap |
 
 ## Conventions
 
