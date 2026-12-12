@@ -1,0 +1,78 @@
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CloseIcon } from './icons'
+import type { Route } from './route'
+
+/** Side drawer with the app-level navigation: account, projects and settings. */
+export function Menu({
+  current,
+  onNavigate,
+  onClose,
+}: {
+  current: Route
+  onNavigate: (route: Route) => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const firstItem = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    firstItem.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      opener?.focus() // return focus to the menu button
+    }
+  }, [onClose])
+
+  const go = (route: Route) => {
+    onNavigate(route)
+    onClose()
+  }
+  const isCurrent = (name: Route['name']) => (current.name === name ? 'page' : undefined)
+
+  return (
+    <div className="overlay drawer-overlay" onClick={onClose}>
+      <nav className="drawer" role="dialog" aria-modal="true" aria-label={t('menu.title')} onClick={(e) => e.stopPropagation()}>
+        <div className="drawer-head">
+          <span className="drawer-title">{t('app.name')}</span>
+          <button type="button" className="btn-icon" onClick={onClose} aria-label={t('menu.close')}>
+            <CloseIcon />
+          </button>
+        </div>
+        <ul className="drawer-list">
+          <li>
+            {/* Accounts arrive with the Firebase step; the entry is here so the menu layout is settled. */}
+            <button type="button" className="drawer-item" disabled>
+              <span>{t('menu.signIn')}</span>
+              <span className="badge">{t('menu.comingSoon')}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              ref={firstItem}
+              type="button"
+              className="drawer-item"
+              aria-current={isCurrent('projects')}
+              onClick={() => go({ name: 'projects' })}
+            >
+              {t('menu.projects')}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="drawer-item"
+              aria-current={isCurrent('settings')}
+              onClick={() => go({ name: 'settings' })}
+            >
+              {t('menu.settings')}
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  )
+}

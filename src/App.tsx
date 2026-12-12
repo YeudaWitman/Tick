@@ -1,52 +1,70 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AddForm, Bar, Checkbox, Confirm, ProgressLabel, Ring } from './components'
+import { BackIcon, ChevronIcon, MenuIcon } from './icons'
+import { Menu } from './Menu'
+import { parseRoute, routeToHash, type Route } from './route'
+import { SettingsScreen } from './SettingsScreen'
 import { useNodes } from './store'
-import {
-  MAX_DEPTH,
-  canAddChild,
-  checkState,
-  childrenOf,
-  descendantIds,
-  progressOf,
-  type Node,
-} from './tree'
+import { MAX_DEPTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Node } from './tree'
 
 type Store = ReturnType<typeof useNodes>
 
-function useHashRoute(): [string | null, (id: string | null) => void] {
-  const read = () => {
-    const m = location.hash.match(/^#\/p\/(.+)$/)
-    return m ? decodeURIComponent(m[1]) : null
-  }
-  const [id, setId] = useState<string | null>(read)
+function useRoute(): [Route, (route: Route) => void] {
+  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash))
   useEffect(() => {
-    const on = () => setId(read())
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+    const onChange = () => setRoute(parseRoute(location.hash))
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
   }, [])
-  const go = (next: string | null) => {
-    location.hash = next ? `#/p/${encodeURIComponent(next)}` : '#/'
-  }
-  return [id, go]
+  const navigate = useCallback((next: Route) => {
+    location.hash = routeToHash(next)
+  }, [])
+  return [route, navigate]
 }
 
 export function App() {
   const store = useNodes()
-  const [projectId, go] = useHashRoute()
-  const project = projectId ? store.nodes.find((n) => n.id === projectId && n.parentId === null) : undefined
+  const [route, navigate] = useRoute()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  const project =
+    route.name === 'project' ? store.nodes.find((n) => n.id === route.id && n.parentId === null) : undefined
+
+  let screen
+  if (route.name === 'settings') {
+    screen = <SettingsScreen onBack={() => navigate({ name: 'projects' })} />
+  } else if (project) {
+    screen = <ProjectScreen project={project} store={store} onBack={() => navigate({ name: 'projects' })} />
+  } else {
+    screen = (
+      <ProjectsScreen
+        store={store}
+        onOpen={(id) => navigate({ name: 'project', id })}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
+    )
+  }
 
   return (
     <div className="app">
-      {project ? (
-        <ProjectScreen project={project} store={store} onBack={() => go(null)} />
-      ) : (
-        <ProjectsScreen store={store} onOpen={go} />
-      )}
+      {screen}
+      {menuOpen && <Menu current={route} onNavigate={navigate} onClose={closeMenu} />}
     </div>
   )
 }
 
-function ProjectsScreen({ store, onOpen }: { store: Store; onOpen: (id: string) => void }) {
+function ProjectsScreen({
+  store,
+  onOpen,
+  onOpenMenu,
+}: {
+  store: Store
+  onOpen: (id: string) => void
+  onOpenMenu: () => void
+}) {
+  const { t } = useTranslation()
   const { nodes, add } = store
   const projects = childrenOf(nodes, null)
   const [adding, setAdding] = useState(false)
@@ -54,13 +72,16 @@ function ProjectsScreen({ store, onOpen }: { store: Store; onOpen: (id: string) 
   return (
     <main>
       <header className="topbar">
-        <h1>הפרויקטים שלי</h1>
+        <button type="button" className="btn-icon" onClick={onOpenMenu} aria-label={t('menu.open')} aria-haspopup="dialog">
+          <MenuIcon />
+        </button>
+        <h1>{t('projects.title')}</h1>
       </header>
 
       {projects.length === 0 && !adding && (
         <div className="empty">
-          <p>עוד אין פרויקטים.</p>
-          <p className="muted">פרויקט הוא כל דבר שרוצים לסיים: טיול, ניקיון, ארוחת שבת…</p>
+          <p>{t('projects.empty')}</p>
+          <p className="muted">{t('projects.emptyHint')}</p>
         </div>
       )}
 
@@ -74,7 +95,9 @@ function ProjectsScreen({ store, onOpen }: { store: Store; onOpen: (id: string) 
                 <Ring pct={hasTasks ? pr.pct : 0} />
                 <span className="card-body">
                   <span className="card-title">{p.title}</span>
-                  <span className="muted">{hasTasks ? `${pr.done} מתוך ${pr.total} הושלמו` : 'אין משימות עדיין'}</span>
+                  <span className="muted">
+                    {hasTasks ? t('projects.completedCount', { done: pr.done, total: pr.total }) : t('projects.noTasks')}
+                  </span>
                 </span>
               </button>
             </li>
@@ -84,14 +107,14 @@ function ProjectsScreen({ store, onOpen }: { store: Store; onOpen: (id: string) 
 
       {adding ? (
         <AddForm
-          placeholder="שם הפרויקט"
+          placeholder={t('projects.newPlaceholder')}
           autoFocus
-          onAdd={(t) => add(null, t)}
+          onAdd={(title) => add(null, title)}
           onCancel={() => setAdding(false)}
         />
       ) : (
-        <button className="fab" onClick={() => setAdding(true)} aria-label="פרויקט חדש">
-          + פרויקט חדש
+        <button className="fab" onClick={() => setAdding(true)}>
+          {t('projects.new')}
         </button>
       )}
     </main>
@@ -99,13 +122,13 @@ function ProjectsScreen({ store, onOpen }: { store: Store; onOpen: (id: string) 
 }
 
 function ProjectScreen({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) {
+  const { t } = useTranslation()
   const { nodes, add, remove } = store
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const pr = progressOf(nodes, project.id)
   const hasTasks = descendantIds(nodes, project.id).length > 0
   const confirmNode = confirmId ? nodes.find((n) => n.id === confirmId) : undefined
 
-  const askDelete = (id: string) => setConfirmId(id)
   const doDelete = () => {
     if (!confirmNode) return
     const isProject = confirmNode.parentId === null
@@ -119,11 +142,11 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
   return (
     <main>
       <header className="topbar">
-        <button className="btn-icon" onClick={onBack} aria-label="חזרה לפרויקטים">
-          ›
+        <button className="btn-icon" onClick={onBack} aria-label={t('project.back')}>
+          <BackIcon />
         </button>
         <h1>{project.title}</h1>
-        <button className="btn-icon danger" onClick={() => askDelete(project.id)} aria-label="מחק פרויקט">
+        <button className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
           🗑
         </button>
       </header>
@@ -131,32 +154,28 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
       <section className="summary">
         <Ring pct={hasTasks ? pr.pct : 0} size={64} />
         <div>
-          <div className="summary-title">{hasTasks ? `${pr.pct}% הושלמו` : 'אין משימות עדיין'}</div>
-          {hasTasks && (
-            <div className="muted">
-              {pr.done} מתוך {pr.total}
-            </div>
-          )}
+          <div className="summary-title">{hasTasks ? t('project.percentDone', { pct: pr.pct }) : t('projects.noTasks')}</div>
+          {hasTasks && <div className="muted">{t('progress.doneOfTotal', { done: pr.done, total: pr.total })}</div>}
         </div>
       </section>
 
       <ul className="tree" role="tree">
         {childrenOf(nodes, project.id).map((n) => (
-          <Row key={n.id} node={n} store={store} onDelete={askDelete} />
+          <Row key={n.id} node={n} store={store} onDelete={setConfirmId} />
         ))}
       </ul>
 
-      <AddForm placeholder="משימה חדשה" onAdd={(t) => add(project.id, t)} />
+      <AddForm placeholder={t('project.newTaskPlaceholder')} onAdd={(title) => add(project.id, title)} />
 
       {confirmNode && (
         <Confirm
-          title={confirmNode.parentId === null ? 'למחוק את הפרויקט?' : 'למחוק את המשימה?'}
+          title={confirmNode.parentId === null ? t('confirm.deleteProjectTitle') : t('confirm.deleteTaskTitle')}
           body={
             confirmCount > 0
-              ? `"${confirmNode.title}" ו-${confirmCount} ${confirmCount === 1 ? 'פריט שמתחתיה' : 'פריטים שמתחתיה'} יימחקו לצמיתות. אי אפשר לשחזר.`
-              : `"${confirmNode.title}" יימחק לצמיתות. אי אפשר לשחזר.`
+              ? t('confirm.bodyWithChildren', { title: confirmNode.title, count: confirmCount })
+              : t('confirm.bodyAlone', { title: confirmNode.title })
           }
-          confirmLabel="מחק"
+          confirmLabel={t('common.delete')}
           onConfirm={doDelete}
           onCancel={() => setConfirmId(null)}
         />
@@ -166,6 +185,7 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
 }
 
 function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (id: string) => void }) {
+  const { t } = useTranslation()
   const { nodes, add, rename, toggle } = store
   const kids = childrenOf(nodes, node.id)
   const [open, setOpen] = useState(true)
@@ -189,8 +209,13 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
     <li role="treeitem" aria-expanded={hasKids ? open : undefined} className="row-wrap">
       <div className={`row ${state === 'all' ? 'is-done' : ''}`}>
         {hasKids ? (
-          <button className="chev" onClick={() => setOpen(!open)} aria-label={open ? 'סגור' : 'פתח'}>
-            {open ? '▾' : '◂'}
+          <button
+            className="chev"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label={open ? t('task.collapse') : t('task.expand')}
+          >
+            <ChevronIcon />
           </button>
         ) : (
           <span className="chev-spacer" />
@@ -209,7 +234,7 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
             <input
               autoFocus
               value={draft}
-              aria-label="שם המשימה"
+              aria-label={t('task.nameLabel')}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
               onBlur={saveRename}
@@ -223,7 +248,7 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
 
         {hasKids && <ProgressLabel p={pr} />}
 
-        <button className="btn-icon" onClick={() => setMenu(!menu)} aria-label="עוד פעולות" aria-expanded={menu}>
+        <button className="btn-icon" onClick={() => setMenu(!menu)} aria-label={t('task.moreActions')} aria-expanded={menu}>
           ⋯
         </button>
       </div>
@@ -241,7 +266,7 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
                 setMenu(false)
               }}
             >
-              + תת-משימה
+              {t('task.addSubtask')}
             </button>
           )}
           <button
@@ -251,12 +276,12 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
               setEditing(true)
             }}
           >
-            ✎ שנה שם
+            ✎ {t('task.rename')}
           </button>
           <button className="btn btn-danger-ghost" onClick={() => (setMenu(false), onDelete(node.id))}>
-            מחק
+            {t('common.delete')}
           </button>
-          {!addable && <span className="muted small">הגעת לעומק המקסימלי ({MAX_DEPTH} רמות)</span>}
+          {!addable && <span className="muted small">{t('task.maxDepth', { levels: MAX_DEPTH })}</span>}
         </div>
       )}
 
@@ -268,9 +293,9 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
           {adding && (
             <li>
               <AddForm
-                placeholder="תת-משימה חדשה"
+                placeholder={t('task.newSubtaskPlaceholder')}
                 autoFocus
-                onAdd={(t) => add(node.id, t)}
+                onAdd={(title) => add(node.id, title)}
                 onCancel={() => setAdding(false)}
               />
             </li>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Check, Progress } from './tree'
 
 export function Checkbox({ state, onClick, label }: { state: Check; onClick: () => void; label: string }) {
@@ -27,10 +28,15 @@ export function Checkbox({ state, onClick, label }: { state: Check; onClick: () 
 
 /** Percent + "done/total", so the number is never a mystery. */
 export function ProgressLabel({ p }: { p: Progress }) {
+  const { t } = useTranslation()
   if (p.total === 0) return null
+  const counts = t('progress.doneOfTotal', { done: p.done, total: p.total })
   return (
-    <span className="progress-label" title={`${p.done} מתוך ${p.total}`}>
-      <b>{p.pct}%</b> <span className="muted">{p.done}/{p.total}</span>
+    <span className="progress-label" title={counts}>
+      <b>{p.pct}%</b>{' '}
+      <span className="muted">
+        {p.done}/{p.total}
+      </span>
     </span>
   )
 }
@@ -76,6 +82,7 @@ export function AddForm({
   autoFocus?: boolean
   onCancel?: () => void
 }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -101,11 +108,11 @@ export function AddForm({
         onKeyDown={(e) => e.key === 'Escape' && onCancel?.()}
       />
       <button type="submit" className="btn btn-primary" disabled={!value.trim()}>
-        הוסף
+        {t('common.add')}
       </button>
       {onCancel && (
         <button type="button" className="btn" onClick={onCancel}>
-          סגור
+          {t('common.close')}
         </button>
       )}
     </form>
@@ -125,6 +132,7 @@ export function Confirm({
   onConfirm: () => void
   onCancel: () => void
 }) {
+  const { t } = useTranslation()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     window.addEventListener('keydown', onKey)
@@ -138,7 +146,7 @@ export function Confirm({
         <p>{body}</p>
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onCancel} autoFocus>
-            ביטול
+            {t('common.cancel')}
           </button>
           <button type="button" className="btn btn-danger" onClick={onConfirm}>
             {confirmLabel}

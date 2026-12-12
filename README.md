@@ -4,7 +4,8 @@ A simple, generic task tracker (PWA). A **project** contains **tasks**, and each
 (up to 3 levels). Every task shows its progress as a percentage, and so does the project.
 It is not tied to one use case: packing for a trip, cleaning, planning an event, a shopping list, and so on.
 
-Status: v0.1, local-only (data lives in the browser's `localStorage`). Shared family spaces with Firebase are next.
+Status: v0.2, local-only (data lives in the browser's `localStorage`). It has a menu, a settings page and
+translations (Hebrew and English). Shared family spaces with Firebase are next.
 
 ## Getting started
 
@@ -29,6 +30,26 @@ npm run preview   # serve the production build
   There is no recycle bin.
 - Everyone can edit everything (no permissions yet).
 
+## Menu, settings and languages
+
+- The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
+  My projects and Settings.
+- The settings page has one setting for now: the language. Add new settings as new sections in
+  `src/SettingsScreen.tsx`.
+- Supported languages: Hebrew (`he`) and English (`en`). The app picks the saved choice first, then the first
+  supported browser language, then falls back to English.
+- Switching language also updates `<html lang>`, `<html dir>` (right-to-left or left-to-right) and the page title.
+- Screens are routed by the URL hash: `#/` (projects), `#/p/<id>` (a project) and `#/settings`.
+
+### Adding a language
+
+1. Create `src/i18n/locales/<code>.ts` with the same keys as `en.ts`. Add the plural forms the language needs
+   (for example `_one`, `_two`, `_other` for Hebrew). Set `language.name` to the language's own name.
+2. Add the code to `SUPPORTED_LANGUAGES` in `src/i18n/language.ts` and register the resource in
+   `src/i18n/index.ts`.
+3. Run `npm test`. The tests check that every language has the same keys, the same interpolation variables and all
+   the plural forms its language requires.
+
 ## Project structure
 
 | Path | Purpose |
@@ -36,7 +57,12 @@ npm run preview   # serve the production build
 | `src/tree.ts` | Pure tree logic (progress, toggle, add, rename, delete). No React, no storage. |
 | `src/tree.test.ts` | Unit tests for the tree logic |
 | `src/store.ts` | React hook that persists the nodes to `localStorage` |
-| `src/App.tsx` | Screens: projects list and project tree |
+| `src/App.tsx` | Screens: projects list and project tree, and the app shell |
+| `src/Menu.tsx` | Side drawer menu |
+| `src/SettingsScreen.tsx` | Settings page (language) |
+| `src/route.ts` | Hash routing (pure parse and build functions, with tests) |
+| `src/icons.tsx` | Inline icons; arrows mirror automatically in right-to-left layouts |
+| `src/i18n/` | i18n setup, language detection (`language.ts`) and translations (`locales/`) |
 | `src/components.tsx` | Shared UI: checkbox, progress ring and bar, add form, confirm dialog |
 | `src/styles.css` | Styles (RTL-friendly, uses logical properties, supports dark mode) |
 | `vite.config.ts` | Vite, Vitest and PWA manifest configuration |
@@ -45,9 +71,12 @@ npm run preview   # serve the production build
 ## Conventions
 
 - **Everything is in English**: code, identifiers, comments, commit messages, tests, documentation and this README.
-- **The only exception is text shown to the user, which is in Hebrew**: labels, buttons, placeholders, dialogs,
-  accessibility labels, the page title and the PWA name. Do not write Hebrew anywhere else (no Hebrew comments).
-- The UI is right-to-left. Use logical CSS properties (`margin-inline-start`, `inset-inline`) rather than left and right.
+- **User-facing text lives only in the translation files** (`src/i18n/locales/`). Never hard-code text in
+  components: use `t('some.key')`. Keys are type-checked against `en.ts`.
+- **Hebrew is allowed only in `src/i18n/locales/he.ts`**, plus the PWA name in `vite.config.ts` (the manifest cannot
+  follow the app language). No Hebrew in comments, tests or anywhere else.
+- The UI works right-to-left and left-to-right. Use logical CSS properties (`margin-inline-start`, `inset-inline`)
+  rather than left and right, and use the icons in `src/icons.tsx` for arrows.
 - Keep the core model minimal. New fields must be optional and hidden until needed.
 - Keep business logic in `src/tree.ts` as pure functions with tests. Components should only render and call actions.
 
