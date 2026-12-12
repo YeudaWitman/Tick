@@ -3,31 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { AddForm, Bar, Checkbox, Confirm, ProgressLabel, Ring } from './components'
 import { BackIcon, ChevronIcon, MenuIcon } from './icons'
 import { Menu } from './Menu'
-import { parseRoute, routeToHash, type Route } from './route'
+import type { NodeRepository } from './data/repository'
 import { SettingsScreen } from './SettingsScreen'
 import { useNodes } from './store'
+import { useRoute } from './useRoute'
 import { MAX_DEPTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Node } from './tree'
 
 type Store = ReturnType<typeof useNodes>
 
-function useRoute(): [Route, (route: Route) => void] {
-  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash))
-  useEffect(() => {
-    const onChange = () => setRoute(parseRoute(location.hash))
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
-  }, [])
-  const navigate = useCallback((next: Route) => {
-    location.hash = routeToHash(next)
-  }, [])
-  return [route, navigate]
-}
-
-export function App() {
-  const store = useNodes()
+export function App({ repo }: { repo: NodeRepository }) {
+  const { t } = useTranslation()
+  const store = useNodes(repo)
   const [route, navigate] = useRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // An invite link has no meaning once you are in a space: go to the projects list.
+  useEffect(() => {
+    if (route.name === 'join') navigate({ name: 'projects' })
+  }, [route, navigate])
 
   const project =
     route.name === 'project' ? store.nodes.find((n) => n.id === route.id && n.parentId === null) : undefined
@@ -35,6 +29,12 @@ export function App() {
   let screen
   if (route.name === 'settings') {
     screen = <SettingsScreen onBack={() => navigate({ name: 'projects' })} />
+  } else if (!store.ready) {
+    screen = (
+      <main className="centered">
+        <p className="muted">{t('common.loading')}</p>
+      </main>
+    )
   } else if (project) {
     screen = <ProjectScreen project={project} store={store} onBack={() => navigate({ name: 'projects' })} />
   } else {
@@ -49,6 +49,14 @@ export function App() {
 
   return (
     <div className="app">
+      {store.error && (
+        <div className="banner" role="alert">
+          <span>{t('errors.saveFailed')}</span>
+          <button type="button" className="btn" onClick={store.dismissError}>
+            {t('common.close')}
+          </button>
+        </div>
+      )}
       {screen}
       {menuOpen && <Menu current={route} onNavigate={navigate} onClose={closeMenu} />}
     </div>

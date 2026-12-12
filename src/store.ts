@@ -1,44 +1,49 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
 import { addNode, deleteNode, renameNode, toggle, type Node } from './tree'
 
-const KEY = 'family-tasks:nodes:v1'
-
-function load(): Node[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return []
-    const data = JSON.parse(raw)
-    return Array.isArray(data) ? (data as Node[]) : []
-  } catch {
-    return []
-  }
-}
-
-/** Local-first store: all nodes live in one flat list persisted to localStorage. */
-export function useNodes() {
-  const [nodes, setNodes] = useState<Node[]>(load)
+/**
+ * Holds the nodes for the UI. Changes are applied to the in-memory list first (so the UI answers
+ * immediately) and then saved through the repository as a minimal diff.
+ */
+export function useNodes(repo: NodeRepository) {
+  const [nodes, setNodes] = useState<Node[]>([])
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+  const latest = useRef<Node[]>([])
 
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(nodes))
-    } catch {
-      /* storage full or unavailable: keep working in memory */
-    }
-  }, [nodes])
+    latest.current = []
+    setNodes([])
+    setReady(false)
+    return repo.subscribe(
+      (next) => {
+        latest.current = next
+        setNodes(next)
+        setReady(true)
+      },
+      (e) => setError(e),
+    )
+  }, [repo])
 
-  // Keep multiple open tabs/windows in sync.
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY) setNodes(load())
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  const apply = useCallback(
+    (change: (current: Node[]) => Node[]) => {
+      const prev = latest.current
+      const next = change(prev)
+      if (next === prev) return
+      latest.current = next
+      setNodes(next)
+      const diff = diffNodes(prev, next)
+      if (!isEmptyChange(diff)) repo.save(diff).catch((e: Error) => setError(e))
+    },
+    [repo],
+  )
 
-  const add = useCallback((parentId: string | null, title: string) => setNodes((n) => addNode(n, parentId, title)), [])
-  const rename = useCallback((id: string, title: string) => setNodes((n) => renameNode(n, id, title)), [])
-  const toggleNode = useCallback((id: string) => setNodes((n) => toggle(n, id)), [])
-  const remove = useCallback((id: string) => setNodes((n) => deleteNode(n, id)), [])
+  const add = useCallback((parentId: string | null, title: string) => apply((n) => addNode(n, parentId, title)), [apply])
+  const rename = useCallback((id: string, title: string) => apply((n) => renameNode(n, id, title)), [apply])
+  const toggleNode = useCallback((id: string) => apply((n) => toggle(n, id)), [apply])
+  const remove = useCallback((id: string) => apply((n) => deleteNode(n, id)), [apply])
+  const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, add, rename, toggle: toggleNode, remove }
+  return { nodes, ready, error, dismissError, add, rename, toggle: toggleNode, remove }
 }

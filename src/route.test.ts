@@ -11,6 +11,7 @@ describe('parseRoute', () => {
   it('parses settings and project routes', () => {
     expect(parseRoute('#/settings')).toEqual({ name: 'settings' })
     expect(parseRoute('#/p/abc-123')).toEqual({ name: 'project', id: 'abc-123' })
+    expect(parseRoute('#/join/abc123xyz')).toEqual({ name: 'join', code: 'abc123xyz' })
   })
 
   it('decodes ids and survives malformed escapes', () => {
@@ -21,7 +22,7 @@ describe('parseRoute', () => {
 
 describe('routeToHash', () => {
   it('round-trips every route', () => {
-    const routes: Route[] = [{ name: 'projects' }, { name: 'settings' }, { name: 'project', id: 'a b/c' }]
+    const routes: Route[] = [{ name: 'projects' }, { name: 'settings' }, { name: 'project', id: 'a b/c' }, { name: 'join', code: 'abc 123' }]
     for (const route of routes) expect(parseRoute(routeToHash(route))).toEqual(route)
   })
 })

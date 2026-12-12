@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseIcon } from './icons'
 import type { Route } from './route'
+import { useSession } from './session'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
 export function Menu({
@@ -14,6 +15,7 @@ export function Menu({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const session = useSession()
   const firstItem = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -44,11 +46,18 @@ export function Menu({
         </div>
         <ul className="drawer-list">
           <li>
-            {/* Accounts arrive with the Firebase step; the entry is here so the menu layout is settled. */}
-            <button type="button" className="drawer-item" disabled>
-              <span>{t('menu.signIn')}</span>
-              <span className="badge">{t('menu.comingSoon')}</span>
-            </button>
+            {session ? (
+              <button type="button" className="drawer-item" aria-label={t('menu.account')} onClick={() => go({ name: 'settings' })}>
+                <span>{session.user.displayName ?? session.user.email ?? t('auth.guestName')}</span>
+                {session.user.isAnonymous && <span className="badge">{t('auth.guestName')}</span>}
+              </button>
+            ) : (
+              // Local-only mode (no Firebase configured): there are no accounts yet.
+              <button type="button" className="drawer-item" disabled>
+                <span>{t('menu.signIn')}</span>
+                <span className="badge">{t('menu.comingSoon')}</span>
+              </button>
+            )}
           </li>
           <li>
             <button

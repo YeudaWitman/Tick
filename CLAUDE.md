@@ -4,7 +4,7 @@ Guidance for Claude when working in this repository. See `README.md` for the ful
 
 ## What this is
 
-A simple, generic task tracker (PWA) for families. A project contains tasks, tasks contain subtasks, and every node
+Tick is a simple, generic task tracker (PWA) for families. A project contains tasks, tasks contain subtasks, and every node
 shows its completion percentage. It must stay generic: do not add features that only fit one use case (packing,
 cleaning, shopping and so on).
 
@@ -31,6 +31,8 @@ npm run dev        # dev server
 npm test           # unit tests (Vitest)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build
+npm run emulators  # Firebase Auth + Firestore emulators (needs Java)
+npm run test:rules # security rules tests, start the emulator themselves (needs Java)
 ```
 
 Before saying a change is done, run `npm test` and `npm run build`.
@@ -39,7 +41,14 @@ Before saying a change is done, run `npm test` and `npm run build`.
 
 - `src/tree.ts`: pure tree logic. No React, no storage, no side effects. All business rules live here.
 - `src/tree.test.ts`: unit tests. Every change to tree logic needs a test.
-- `src/store.ts`: React hook that holds the nodes and persists them (currently `localStorage`).
+- `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
+- `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
+  `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.
+- `src/firebase/`: config from `VITE_FIREBASE_*` and the lazy app singleton. With no config the app runs local-only.
+- `src/auth/`: `AuthContext` (Google, email link, anonymous guest), sign-in and onboarding screens.
+- `src/Gate.tsx`: chooses what to show: local mode, sign-in, onboarding (create or join a space), or the app.
+- `src/entitlements.ts`: plan limits in one place. Defined but not enforced yet; the paywall stays hidden.
+- `firestore.rules` + `tests/firestore.rules.test.ts`: access control. Change rules and tests together.
 - `src/App.tsx`, `src/components.tsx`, `src/Menu.tsx`, `src/SettingsScreen.tsx`: UI only. Components render state and
   call store actions; they contain no business rules.
 - `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`). Add new screens there first.
@@ -69,15 +78,20 @@ Before saying a change is done, run `npm test` and `npm run build`.
 
 ## Roadmap and data plan
 
-1. Firebase (Firestore) sync with a shared "space" for a family, joined through an invite link.
-2. Offline support through Firestore persistence.
-3. Possibly offered to other families later, so keep all data under a space from the start:
+1. Done: Firebase sync with a shared space per family, joined through an invite link, guest demo, offline cache.
+2. Possibly offered to other families later, so keep all data under a space from the start:
 
 ```
-spaces/{spaceId}
-  members/{userId}
-  nodes/{nodeId}      # same flat node shape as today
+users/{uid}                      { spaceId, displayName }
+spaces/{spaceId}                 { name, kind: family|demo, plan, ownerUid }
+  members/{uid}                  { displayName, role, inviteCode? }
+  nodes/{nodeId}                 # same flat node shape as always
+invites/{code}                   { spaceId, spaceName, createdBy, expiresAt, active }
 ```
+
+- `plan` is never client-writable (rules enforce `free` on create and forbid updates).
+- Rules cannot enforce tree depth or per-space quotas. Anonymous sign-in can be abused: add App Check and a cleanup
+  of old demo spaces before a public launch.
 
 - Compute progress on the client. Trees are small, so do not store counters.
 - Keep the storage layer behind a small interface so `localStorage` and Firestore can be swapped without touching

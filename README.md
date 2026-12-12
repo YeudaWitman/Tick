@@ -1,4 +1,4 @@
-# family-tasks
+# Tick
 
 A simple, generic task tracker (PWA). A **project** contains **tasks**, and each task can contain **subtasks**
 (up to 3 levels). Every task shows its progress as a percentage, and so does the project.
@@ -30,6 +30,23 @@ npm run preview   # serve the production build
   There is no recycle bin.
 - Everyone can edit everything (no permissions yet).
 
+## Firebase setup
+
+Without configuration the app works on this device only. To share a family space:
+
+1. Create a Firebase project. Enable Authentication (Google, Email/Password with email link, Anonymous) and Firestore
+   (production mode, region `me-west1`).
+2. Register a web app and copy `.env.example` to `.env.local`, filling in the values.
+3. `npx firebase login`, then `npx firebase use --add`, then `npm run deploy:rules`.
+4. Add your domain (and `localhost`) under Authentication > Settings > Authorized domains.
+
+Local emulators (no real project needed, Java required): `npm run emulators`, then in another terminal
+`VITE_USE_EMULATORS=true npm run dev`. Rules tests: `npm run test:rules`.
+
+Sign-in options: Google, a passwordless email link, or "Continue without an account" which creates a private demo space
+with sample projects. A guest can later link a Google account and keep the data. Children join through an invite link
+(valid for 7 days) created in Settings.
+
 ## Menu, settings and languages
 
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
@@ -56,7 +73,11 @@ npm run preview   # serve the production build
 |---|---|
 | `src/tree.ts` | Pure tree logic (progress, toggle, add, rename, delete). No React, no storage. |
 | `src/tree.test.ts` | Unit tests for the tree logic |
-| `src/store.ts` | React hook that persists the nodes to `localStorage` |
+| `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
+| `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
+| `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |
+| `src/Gate.tsx` | Picks local mode, sign-in, onboarding or the app |
+| `firestore.rules`, `tests/` | Security rules and their tests |
 | `src/App.tsx` | Screens: projects list and project tree, and the app shell |
 | `src/Menu.tsx` | Side drawer menu |
 | `src/SettingsScreen.tsx` | Settings page (language) |
@@ -82,6 +103,5 @@ npm run preview   # serve the production build
 
 ## Roadmap
 
-1. Firebase (Firestore) sync with a shared "space" for a family, joined through an invite link.
-2. Offline support (Firestore persistence).
-3. Optional extras, in this order: duplicate a project (acts as a template), assignee, due date, notes.
+1. Done: Firebase sync, shared family space, invite links, guest demo, offline cache.
+2. Optional extras, in this order: duplicate a project (acts as a template), assignee, due date, notes.

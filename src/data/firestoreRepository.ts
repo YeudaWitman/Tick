@@ -1,0 +1,56 @@
+import { collection, doc, onSnapshot, writeBatch, type DocumentData, type Firestore } from 'firebase/firestore'
+import type { Node } from '../tree'
+import { chunk, type NodeRepository } from './repository'
+
+// Firestore allows 500 operations per batch; stay well below it.
+const BATCH_SIZE = 400
+
+/** Converts a stored document into a node, tolerating missing fields. */
+export function toNode(id: string, data: DocumentData): Node {
+  return {
+    id,
+    parentId: typeof data.parentId === 'string' ? data.parentId : null,
+    title: typeof data.title === 'string' ? data.title : '',
+    done: data.done === true,
+    order: typeof data.order === 'number' ? data.order : 0,
+  }
+}
+
+/** Stores nodes in `spaces/{spaceId}/nodes`, shared by every member of the space. */
+export function firestoreRepository(db: Firestore, spaceId: string): NodeRepository {
+  const nodes = collection(db, 'spaces', spaceId, 'nodes')
+
+  return {
+    subscribe(onNodes, onError) {
+      return onSnapshot(
+        nodes,
+        (snapshot) => onNodes(snapshot.docs.map((d) => toNode(d.id, d.data()))),
+        (error) => onError(error),
+      )
+    },
+
+    async save({ upserts, deletes }) {
+      const ops = [
+        ...upserts.map((n) => ({ kind: 'set' as const, node: n })),
+        ...deletes.map((id) => ({ kind: 'delete' as const, id })),
+      ]
+      for (const group of chunk(ops, BATCH_SIZE)) {
+        const batch = writeBatch(db)
+        for (const op of group) {
+          if (op.kind === 'set') {
+            const { id, parentId, title, done, order } = op.node
+            batch.set(doc(nodes, id), { id, parentId, title, done, order })
+          } else {
+            batch.delete(doc(nodes, op.id))
+          }
+        }
+        await batch.commit()
+      }
+    },
+  }
+}
+
+/** Writes many nodes into a space (used for the demo content and for importing local data). */
+export async function writeNodes(db: Firestore, spaceId: string, nodes: Node[]): Promise<void> {
+  await firestoreRepository(db, spaceId).save({ upserts: nodes, deletes: [] })
+}

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'משימות',
-        short_name: 'משימות',
+        name: 'Tick',
+        short_name: 'Tick',
         lang: 'he',
         dir: 'rtl',
         start_url: '.',
@@ -25,5 +25,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'node' },
+  test: { environment: 'node', exclude: [...configDefaults.exclude, 'tests/**'] },
 })

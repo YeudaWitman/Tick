@@ -1,0 +1,138 @@
+// Security rules tests. They need the Firestore emulator: run `npm run test:rules`.
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+import { readFileSync } from 'node:fs'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+
+let env: RulesTestEnvironment
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-family-tasks',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+  })
+})
+afterAll(() => env.cleanup())
+beforeEach(() => env.clearFirestore())
+
+const DAY = 24 * 60 * 60 * 1000
+const code = 'abcdefghjkmnpqrstuvwxyz2' // 24 chars
+const node = { id: 'n1', parentId: null, title: 'Trip', done: false, order: 0 }
+
+const as = (uid: string) => env.authenticatedContext(uid).firestore()
+const anon = () => env.unauthenticatedContext().firestore()
+
+/** Seeds a space 's1' owned by 'owner' with a valid invite, bypassing the rules. */
+async function seed() {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore()
+    await setDoc(doc(db, 'spaces/s1'), { name: 'Family', kind: 'family', plan: 'free', ownerUid: 'owner', createdAt: Timestamp.now() })
+    await setDoc(doc(db, 'spaces/s1/members/owner'), { displayName: 'Dad', role: 'owner', joinedAt: Timestamp.now() })
+    await setDoc(doc(db, 'spaces/s1/nodes/n1'), node)
+    await setDoc(doc(db, 'invites', code), {
+      spaceId: 's1', spaceName: 'Family', createdBy: 'owner', createdAt: Timestamp.now(),
+      expiresAt: Timestamp.fromMillis(Date.now() + DAY), active: true,
+    })
+  })
+}
+
+async function createSpaceAs(uid: string, overrides: Record<string, unknown> = {}) {
+  const db = as(uid)
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'spaces/new'), { name: 'Mine', kind: 'family', plan: 'free', ownerUid: uid, createdAt: serverTimestamp(), ...overrides })
+  batch.set(doc(db, `spaces/new/members/${uid}`), { displayName: 'Me', role: 'owner', joinedAt: serverTimestamp() })
+  batch.set(doc(db, `users/${uid}`), { spaceId: 'new', displayName: 'Me', createdAt: serverTimestamp() })
+  return batch.commit()
+}
+
+describe('signed out', () => {
+  it('cannot read or write anything', async () => {
+    await seed()
+    await assertFails(getDoc(doc(anon(), 'spaces/s1')))
+    await assertFails(getDoc(doc(anon(), 'invites', code)))
+    await assertFails(setDoc(doc(anon(), 'spaces/s1/nodes/x'), node))
+  })
+})
+
+describe('creating a space', () => {
+  it('works for a new owner, in one batch', async () => {
+    await assertSucceeds(createSpaceAs('alice'))
+  })
+  it('refuses a premium plan chosen by the client', async () => {
+    await assertFails(createSpaceAs('alice', { plan: 'premium' }))
+  })
+  it('refuses naming someone else as the owner', async () => {
+    await assertFails(createSpaceAs('alice', { ownerUid: 'bob' }))
+  })
+  it('refuses joining an existing space as owner', async () => {
+    await seed()
+    await assertFails(setDoc(doc(as('mallory'), 'spaces/s1/members/mallory'), { displayName: 'M', role: 'owner', joinedAt: serverTimestamp() }))
+  })
+  it('refuses a profile that points to a space the person is not in', async () => {
+    await seed()
+    await assertFails(setDoc(doc(as('mallory'), 'users/mallory'), { spaceId: 's1', displayName: 'M', createdAt: serverTimestamp() }))
+  })
+})
+
+describe('members and nodes', () => {
+  it('a member can read and write nodes; an outsider cannot', async () => {
+    await seed()
+    await assertSucceeds(getDocs(collection(as('owner'), 'spaces/s1/nodes')))
+    await assertSucceeds(setDoc(doc(as('owner'), 'spaces/s1/nodes/n2'), { ...node, id: 'n2' }))
+    await assertFails(getDocs(collection(as('mallory'), 'spaces/s1/nodes')))
+    await assertFails(setDoc(doc(as('mallory'), 'spaces/s1/nodes/n3'), { ...node, id: 'n3' }))
+    await assertFails(deleteDoc(doc(as('mallory'), 'spaces/s1/nodes/n1')))
+  })
+  it('rejects malformed nodes', async () => {
+    await seed()
+    const db = as('owner')
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'other' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', done: 'yes' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', extra: 1 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', title: 'x'.repeat(201) }))
+  })
+  it('nobody can change the plan', async () => {
+    await seed()
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))
+    await assertSucceeds(updateDoc(doc(as('owner'), 'spaces/s1'), { name: 'New name' }))
+  })
+})
+
+describe('invites', () => {
+  const join = (uid: string, inviteCode = code) => {
+    const db = as(uid)
+    const batch = writeBatch(db)
+    batch.set(doc(db, `spaces/s1/members/${uid}`), { displayName: 'Kid', role: 'member', inviteCode, joinedAt: serverTimestamp() })
+    batch.set(doc(db, `users/${uid}`), { spaceId: 's1', displayName: 'Kid', createdAt: serverTimestamp() })
+    return batch.commit()
+  }
+
+  it('can be read by code but not listed', async () => {
+    await seed()
+    await assertSucceeds(getDoc(doc(as('kid'), 'invites', code)))
+    await assertFails(getDocs(collection(as('kid'), 'invites')))
+  })
+  it('lets someone with a valid invite join', async () => {
+    await seed()
+    await assertSucceeds(join('kid'))
+  })
+  it('refuses a made-up, switched-off or expired invite', async () => {
+    await seed()
+    await assertFails(join('kid', 'doesnotexistdoesnotexist'))
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'invites', code), { active: false }))
+    await assertFails(join('kid'))
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), 'invites', code), { active: true, expiresAt: Timestamp.fromMillis(Date.now() - DAY) }),
+    )
+    await assertFails(join('kid'))
+  })
+  it('lets only members create invites, for their own space', async () => {
+    await seed()
+    const body = (spaceId: string, uid: string) => ({
+      spaceId, spaceName: 'Family', createdBy: uid, createdAt: serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(Date.now() + 7 * DAY), active: true,
+    })
+    await assertSucceeds(setDoc(doc(as('owner'), 'invites', 'zzzzzzzzzzzzzzzzzzzzzzzz'), body('s1', 'owner')))
+    await assertFails(setDoc(doc(as('mallory'), 'invites', 'yyyyyyyyyyyyyyyyyyyyyyyy'), body('s1', 'mallory')))
+  })
+})

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { SUPPORTED_LANGUAGES, setLanguage } from './i18n'
 import { BackIcon } from './icons'
+import { LanguagePicker } from './LanguagePicker'
+import { AccountSection, SpaceSection } from './SettingsSections'
 
 /** Settings page. Each setting is its own section, so new ones can be added below the language. */
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   return (
     <main>
@@ -19,22 +20,13 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
         <fieldset>
           <legend>{t('settings.language.title')}</legend>
           <p className="muted small">{t('settings.language.description')}</p>
-          <div className="choices">
-            {SUPPORTED_LANGUAGES.map((code) => {
-              const selected = i18n.resolvedLanguage === code
-              return (
-                <label key={code} className={`choice ${selected ? 'is-selected' : ''}`}>
-                  <input type="radio" name="language" value={code} checked={selected} onChange={() => setLanguage(code)} />
-                  {/* Each language is named in its own language, in its own direction. */}
-                  <span lang={code} dir={i18n.dir(code)}>
-                    {i18n.getFixedT(code)('language.name')}
-                  </span>
-                </label>
-              )
-            })}
-          </div>
+          <LanguagePicker />
         </fieldset>
       </section>
+
+      {/* These two only show when signed in to a family space (cloud mode). */}
+      <AccountSection />
+      <SpaceSection />
     </main>
   )
 }

@@ -133,3 +133,34 @@ ul { list-style: none; margin: 0; padding: 0; }
 .choice.is-selected { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }
 .choice input { accent-color: var(--primary); width: 18px; height: 18px; margin: 0; }
 .choice:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* sign-in, onboarding and other full-page forms */
+.auth { padding-top: calc(32px + env(safe-area-inset-top)); display: grid; gap: 12px; }
+.auth h1 { margin: 0; font-size: 1.6rem; }
+.auth h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.auth p { margin: 0; }
+.auth-language { margin-top: 12px; }
+.centered { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
+.stack { display: grid; gap: 10px; }
+.field { display: grid; gap: 4px; font-size: .9rem; }
+.field input { padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; }
+.field input:focus, .link-box:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.check { display: flex; align-items: center; gap: 10px; }
+.check input { width: 20px; height: 20px; accent-color: var(--primary); margin: 0; }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.notice { padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); }
+.error { color: var(--danger); font-size: .9rem; overflow-wrap: anywhere; }
+.banner { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #fee2e2; color: #7f1d1d; }
+
+/* settings sections */
+.setting h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.setting h3 { margin: 14px 0 6px; font-size: .95rem; }
+.space-name { margin: 0; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.members { display: grid; gap: 6px; }
+.members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.link-box { width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font-size: .85rem; }
+
+.auth, .standalone { max-width: 640px; margin: 0 auto; padding-inline: 16px; }
+.auth { padding-bottom: 32px; }

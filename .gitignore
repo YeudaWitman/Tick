@@ -1,2 +1,9 @@
 node_modules
 /_to_delete
+.env.local
+.env.*.local
+.firebase
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+dist

@@ -1,10 +1,22 @@
 // Tiny hash router. Pure functions, so they are easy to test.
 
-export type Route = { name: 'projects' } | { name: 'project'; id: string } | { name: 'settings' }
+export type Route =
+  | { name: 'projects' }
+  | { name: 'project'; id: string }
+  | { name: 'settings' }
+  | { name: 'join'; code: string }
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
   if (path === 'settings') return { name: 'settings' }
+  const join = path.match(/^join\/(.+)$/)
+  if (join) {
+    try {
+      return { name: 'join', code: decodeURIComponent(join[1]) }
+    } catch {
+      return { name: 'projects' }
+    }
+  }
   const match = path.match(/^p\/(.+)$/)
   if (match) {
     try {
@@ -22,6 +34,8 @@ export function routeToHash(route: Route): string {
       return '#/settings'
     case 'project':
       return `#/p/${encodeURIComponent(route.id)}`
+    case 'join':
+      return `#/join/${encodeURIComponent(route.code)}`
     default:
       return '#/'
   }

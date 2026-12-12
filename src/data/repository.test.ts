@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+import { addNode, deleteNode, toggle, type Node } from '../tree'
+import { applyChange, chunk, diffNodes, isEmptyChange } from './repository'
+
+const node = (id: string, over: Partial<Node> = {}): Node => ({ id, parentId: null, title: id, done: false, order: 0, ...over })
+
+describe('diffNodes', () => {
+  it('is empty when nothing changed', () => {
+    const list = [node('a'), node('b', { parentId: 'a' })]
+    expect(isEmptyChange(diffNodes(list, [...list]))).toBe(true)
+  })
+
+  it('reports added, changed and removed nodes', () => {
+    const prev = [node('a'), node('b'), node('c')]
+    const next = [node('a'), node('b', { done: true }), node('d')]
+    const change = diffNodes(prev, next)
+    expect(change.upserts.map((n) => n.id).sort()).toEqual(['b', 'd'])
+    expect(change.deletes).toEqual(['c'])
+  })
+
+  it('detects every stored field', () => {
+    const base = node('a')
+    for (const over of [{ title: 'x' }, { done: true }, { order: 3 }, { parentId: 'p' }] as Partial<Node>[]) {
+      expect(diffNodes([base], [{ ...base, ...over }]).upserts).toHaveLength(1)
+    }
+  })
+
+  it('matches the real tree operations', () => {
+    let nodes: Node[] = []
+    nodes = addNode(nodes, null, 'trip', 'trip')
+    nodes = addNode(nodes, 'trip', 'bag', 'bag')
+    nodes = addNode(nodes, 'bag', 'socks', 'socks')
+    nodes = addNode(nodes, 'bag', 'shoes', 'shoes')
+
+    // checking a parent changes every descendant (and itself), nothing else
+    const checked = toggle(nodes, 'bag')
+    expect(diffNodes(nodes, checked).upserts.map((n) => n.id).sort()).toEqual(['bag', 'shoes', 'socks'])
+
+    // deleting a branch removes the whole subtree
+    const pruned = deleteNode(nodes, 'bag')
+    const change = diffNodes(nodes, pruned)
+    expect(change.deletes.sort()).toEqual(['bag', 'shoes', 'socks'])
+    expect(change.upserts).toEqual([])
+  })
+})
+
+describe('applyChange', () => {
+  it('round-trips with diffNodes', () => {
+    const prev = [node('a'), node('b'), node('c')]
+    const next = [node('a'), node('b', { title: 'renamed' }), node('d')]
+    const result = applyChange(prev, diffNodes(prev, next))
+    const byId = (list: Node[]) => [...list].sort((x, y) => x.id.localeCompare(y.id))
+    expect(byId(result)).toEqual(byId(next))
+  })
+})
+
+describe('chunk', () => {
+  it('splits into pieces of the given size', () => {
+    expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+    expect(chunk([], 3)).toEqual([])
+  })
+})
