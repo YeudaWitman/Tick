@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MAX_DEPTH,
+  addNode,
+  canAddChild,
+  checkState,
+  childrenOf,
+  deleteNode,
+  depthOf,
+  descendantIds,
+  progressOf,
+  renameNode,
+  toggle,
+  type Node,
+} from './tree'
+
+// trip (project)
+//  ├─ bag A
+//  │   ├─ a1
+//  │   └─ a2
+//  └─ bag B
+//      ├─ b1
+//      ├─ b2
+//      └─ b3
+function sample(): Node[] {
+  let n: Node[] = []
+  n = addNode(n, null, 'trip', 'trip')
+  n = addNode(n, 'trip', 'bag A', 'A')
+  n = addNode(n, 'trip', 'bag B', 'B')
+  n = addNode(n, 'A', 'a1', 'a1')
+  n = addNode(n, 'A', 'a2', 'a2')
+  n = addNode(n, 'B', 'b1', 'b1')
+  n = addNode(n, 'B', 'b2', 'b2')
+  n = addNode(n, 'B', 'b3', 'b3')
+  return n
+}
+
+describe('structure', () => {
+  it('computes depth and enforces the max depth', () => {
+    let n = sample()
+    expect(depthOf(n, 'trip')).toBe(0)
+    expect(depthOf(n, 'a1')).toBe(2)
+    n = addNode(n, 'a1', 'deep', 'deep')
+    expect(depthOf(n, 'deep')).toBe(MAX_DEPTH)
+    expect(canAddChild(n, 'deep')).toBe(false)
+    const after = addNode(n, 'deep', 'too deep', 'x')
+    expect(after).toBe(n)
+  })
+
+  it('ignores blank titles and trims', () => {
+    const n = sample()
+    expect(addNode(n, 'A', '   ')).toBe(n)
+    expect(renameNode(n, 'A', '  hello ').find((x) => x.id === 'A')!.title).toBe('hello')
+    expect(renameNode(n, 'A', ' ')).toBe(n)
+  })
+
+  it('keeps sibling order stable', () => {
+    const n = sample()
+    expect(childrenOf(n, 'B').map((x) => x.id)).toEqual(['b1', 'b2', 'b3'])
+  })
+})
+
+describe('progress', () => {
+  it('counts leaves, not averages of averages', () => {
+    let n = sample()
+    n = toggle(n, 'a1')
+    n = toggle(n, 'a2') // bag A fully done: 2 of 5 leaves overall
+    expect(progressOf(n, 'A')).toEqual({ done: 2, total: 2, pct: 100 })
+    expect(progressOf(n, 'B')).toEqual({ done: 0, total: 3, pct: 0 })
+    expect(progressOf(n, 'trip')).toEqual({ done: 2, total: 5, pct: 40 })
+  })
+
+  it('empty project has zero progress and a leaf reports itself', () => {
+    const n = addNode([], null, 'empty', 'p')
+    expect(progressOf(n, 'p')).toEqual({ done: 0, total: 1, pct: 0 })
+    expect(descendantIds(n, 'p')).toEqual([])
+  })
+})
+
+describe('toggle', () => {
+  it('leaf toggles itself', () => {
+    let n = sample()
+    n = toggle(n, 'b1')
+    expect(checkState(n, 'b1')).toBe('all')
+    expect(checkState(n, 'B')).toBe('partial')
+    n = toggle(n, 'b1')
+    expect(checkState(n, 'b1')).toBe('none')
+    expect(checkState(n, 'B')).toBe('none')
+  })
+
+  it('checking a parent marks every descendant done', () => {
+    let n = sample()
+    n = toggle(n, 'B')
+    expect(['b1', 'b2', 'b3'].every((id) => checkState(n, id) === 'all')).toBe(true)
+    expect(checkState(n, 'B')).toBe('all')
+    expect(checkState(n, 'trip')).toBe('partial')
+  })
+
+  it('partial parent completes everything; full parent resets everything', () => {
+    let n = sample()
+    n = toggle(n, 'b2') // partial
+    n = toggle(n, 'B')
+    expect(progressOf(n, 'B').pct).toBe(100)
+    n = toggle(n, 'B')
+    expect(progressOf(n, 'B').pct).toBe(0)
+  })
+
+  it('toggling the project affects the whole tree', () => {
+    let n = sample()
+    n = toggle(n, 'trip')
+    expect(progressOf(n, 'trip').pct).toBe(100)
+    n = toggle(n, 'trip')
+    expect(progressOf(n, 'trip').pct).toBe(0)
+  })
+})
+
+describe('reopen on add', () => {
+  it('a finished task reopens when a subtask is added', () => {
+    let n = sample()
+    n = toggle(n, 'A')
+    expect(checkState(n, 'A')).toBe('all')
+    n = addNode(n, 'A', 'a3', 'a3')
+    expect(checkState(n, 'A')).toBe('partial')
+  })
+
+  it('a finished leaf becomes not-done when it gains its first child', () => {
+    let n = sample()
+    n = toggle(n, 'a1')
+    n = addNode(n, 'a1', 'sub', 'sub')
+    expect(checkState(n, 'a1')).toBe('none')
+  })
+})
+
+describe('delete', () => {
+  it('removes the whole subtree', () => {
+    const n = deleteNode(sample(), 'B')
+    expect(n.map((x) => x.id).sort()).toEqual(['A', 'a1', 'a2', 'trip'])
+  })
+
+  it('removes a project with everything under it', () => {
+    expect(deleteNode(sample(), 'trip')).toEqual([])
+  })
+
+  it('parent that loses its last child becomes a not-done leaf', () => {
+    let n = sample()
+    n = toggle(n, 'A')
+    n = deleteNode(n, 'a1')
+    n = deleteNode(n, 'a2')
+    expect(checkState(n, 'A')).toBe('none')
+  })
+
+  it('unknown id is a no-op', () => {
+    const n = sample()
+    expect(deleteNode(n, 'nope')).toBe(n)
+  })
+})

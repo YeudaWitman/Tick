@@ -1,0 +1,119 @@
+// Pure tree logic. State is a flat list of nodes; a node without parentId is a project (root).
+// Only leaves hold a meaningful `done` value; for nodes with children, "done" is derived.
+
+export const MAX_DEPTH = 3 // levels of tasks below the project (project itself is depth 0)
+
+export interface Node {
+  id: string
+  parentId: string | null
+  title: string
+  done: boolean
+  order: number
+}
+
+export interface Progress {
+  done: number
+  total: number
+  pct: number
+}
+
+export type Check = 'none' | 'partial' | 'all'
+
+export const newId = (): string =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2) + Date.now().toString(36)
+
+export function childrenOf(nodes: Node[], id: string | null): Node[] {
+  return nodes.filter((n) => n.parentId === id).sort((a, b) => a.order - b.order)
+}
+
+export function depthOf(nodes: Node[], id: string): number {
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  let d = 0
+  let cur = byId.get(id)
+  while (cur && cur.parentId !== null) {
+    d++
+    cur = byId.get(cur.parentId)
+  }
+  return d
+}
+
+export function canAddChild(nodes: Node[], id: string): boolean {
+  return depthOf(nodes, id) < MAX_DEPTH
+}
+
+export function descendantIds(nodes: Node[], id: string): string[] {
+  const out: string[] = []
+  const stack = [id]
+  while (stack.length) {
+    const cur = stack.pop()!
+    for (const c of nodes) {
+      if (c.parentId === cur) {
+        out.push(c.id)
+        stack.push(c.id)
+      }
+    }
+  }
+  return out
+}
+
+/** Progress is counted over leaves: completed leaves / all leaves under the node. */
+export function progressOf(nodes: Node[], id: string): Progress {
+  const self = nodes.find((n) => n.id === id)
+  if (!self) return { done: 0, total: 0, pct: 0 }
+  const ids = descendantIds(nodes, id)
+  const parents = new Set(nodes.map((n) => n.parentId))
+  const leaves = ids.length === 0 ? [self] : nodes.filter((n) => ids.includes(n.id) && !parents.has(n.id))
+  const total = leaves.length
+  const done = leaves.filter((l) => l.done).length
+  return { done, total, pct: total === 0 ? 0 : Math.round((done / total) * 100) }
+}
+
+/** Tri-state for a checkbox. A project with no tasks counts as 'none'. */
+export function checkState(nodes: Node[], id: string): Check {
+  const hasKids = nodes.some((n) => n.parentId === id)
+  if (!hasKids) return nodes.find((n) => n.id === id)?.done ? 'all' : 'none'
+  const p = progressOf(nodes, id)
+  if (p.done === 0) return 'none'
+  return p.done === p.total ? 'all' : 'partial'
+}
+
+/** Leaf: flip it. Parent: if everything is done, reset all; otherwise mark everything done. */
+export function toggle(nodes: Node[], id: string): Node[] {
+  const state = checkState(nodes, id)
+  const target = state !== 'all'
+  const affected = new Set([id, ...descendantIds(nodes, id)])
+  return nodes.map((n) => (affected.has(n.id) ? { ...n, done: target } : n))
+}
+
+export function addNode(nodes: Node[], parentId: string | null, title: string, id = newId()): Node[] {
+  const clean = title.trim()
+  if (!clean) return nodes
+  if (parentId !== null && !canAddChild(nodes, parentId)) return nodes
+  const siblings = nodes.filter((n) => n.parentId === parentId)
+  const order = siblings.length ? Math.max(...siblings.map((s) => s.order)) + 1 : 0
+  // A parent that just gained its first child stops being a leaf; reset its stored flag so it
+  // derives from its (new, undone) child — i.e. a finished task reopens automatically.
+  const base = parentId === null ? nodes : nodes.map((n) => (n.id === parentId ? { ...n, done: false } : n))
+  return [...base, { id, parentId, title: clean, done: false, order }]
+}
+
+export function renameNode(nodes: Node[], id: string, title: string): Node[] {
+  const clean = title.trim()
+  if (!clean) return nodes
+  return nodes.map((n) => (n.id === id ? { ...n, title: clean } : n))
+}
+
+/** Deletes the node and its whole subtree. */
+export function deleteNode(nodes: Node[], id: string): Node[] {
+  const target = nodes.find((n) => n.id === id)
+  if (!target) return nodes
+  const gone = new Set([id, ...descendantIds(nodes, id)])
+  const rest = nodes.filter((n) => !gone.has(n.id))
+  // If the parent lost its last child it becomes a leaf again: start it as not done.
+  if (target.parentId !== null && !rest.some((n) => n.parentId === target.parentId)) {
+    return rest.map((n) => (n.id === target.parentId ? { ...n, done: false } : n))
+  }
+  return rest
+}
