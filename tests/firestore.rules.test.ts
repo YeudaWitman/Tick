@@ -96,6 +96,13 @@ describe('members and nodes', () => {
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))
     await assertSucceeds(updateDoc(doc(as('owner'), 'spaces/s1'), { name: 'New name' }))
   })
+  it('lets the owner turn a demo space into a family space, never the reverse', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'spaces/s1'), { kind: 'demo' }))
+    await assertFails(updateDoc(doc(as('mallory'), 'spaces/s1'), { kind: 'family' }))
+    await assertSucceeds(updateDoc(doc(as('owner'), 'spaces/s1'), { kind: 'family', name: 'Home' }))
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { kind: 'demo' }))
+  })
 })
 
 describe('invites', () => {

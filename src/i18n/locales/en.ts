@@ -141,6 +141,10 @@ export const en = {
     copied: 'Copied',
     share: 'Share',
     shareTitle: 'Join our family space',
+    convertTitle: 'Make this your family space',
+    convertHint: 'This space holds the sample projects. Turn it into your real family space, then delete the samples you do not need and invite your family.',
+    convertName: 'Space name',
+    convertAction: 'Make it a family space',
   },
   errors: {
     saveFailed: 'Could not save your last change. Check your connection and try again.',

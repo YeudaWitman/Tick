@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test:rules": "firebase emulators:exec --only firestore --project demo-family-tasks \"vitest run --config vitest.rules.config.ts\"",
     "emulators": "firebase emulators:start --project demo-family-tasks",
-    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "deploy:all": "npm run build && firebase deploy --only hosting,firestore"
   },
   "dependencies": {
     "firebase": "^13.5.0",

@@ -40,6 +40,20 @@ Without configuration the app works on this device only. To share a family space
 3. `npx firebase login`, then `npx firebase use --add`, then `npm run deploy:rules`.
 4. Add your domain (and `localhost`) under Authentication > Settings > Authorized domains.
 
+## Deploying (Firebase Hosting)
+
+`.firebaserc` points at the `tick-main` project. After `npx firebase login`:
+
+```
+npm run deploy       # type-check, build, and publish to Firebase Hosting
+npm run deploy:all   # the same, plus the Firestore rules
+```
+
+The app is then served from `https://tick-main.web.app` (and `tick-main.firebaseapp.com`), both already authorized
+for sign-in. A custom domain is added in the console under Hosting > Add custom domain, and must also be added to
+Authentication > Settings > Authorized domains. `sw.js`, `index.html` and the manifest are served with `no-cache` so
+updates reach installed apps quickly.
+
 Local emulators (no real project needed, Java required): `npm run emulators`, then in another terminal
 `VITE_USE_EMULATORS=true npm run dev`. Rules tests: `npm run test:rules`.
 

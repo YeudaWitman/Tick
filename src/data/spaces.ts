@@ -6,6 +6,7 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  updateDoc,
   writeBatch,
   type DocumentData,
   type Firestore,
@@ -67,7 +68,12 @@ export function subscribeProfile(
 ): Unsubscribe {
   return onSnapshot(
     doc(db, 'users', uid),
+    { includeMetadataChanges: true },
     (snap) => {
+      // Wait until the server has accepted the write that created the profile. The profile and the
+      // membership are written together, and listening to the space before the membership exists on
+      // the server is refused by the rules.
+      if (snap.metadata.hasPendingWrites) return
       const data = snap.data()
       onProfile(snap.exists() && typeof data?.spaceId === 'string' ? { spaceId: data.spaceId, displayName: String(data.displayName ?? '') } : null)
     },
@@ -149,6 +155,11 @@ export async function joinSpace(db: Firestore, { uid, displayName, code }: { uid
   })
   batch.set(doc(db, 'users', uid), { spaceId: invite.spaceId, displayName, createdAt: serverTimestamp() })
   await batch.commit()
+}
+
+/** Turns a demo space into a real family space (owner only; the rules allow only demo to family). */
+export async function convertToFamilySpace(db: Firestore, spaceId: string, name: string): Promise<void> {
+  await updateDoc(doc(db, 'spaces', spaceId), { kind: 'family', name })
 }
 
 /** Creates an invite code for a space. Returns the code. */

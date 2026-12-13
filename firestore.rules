@@ -66,9 +66,12 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.createdAt == request.time;
 
+      // The owner can rename the space, and turn a demo space into a family space (never back).
       allow update: if isOwner(spaceId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-        && shortText(request.resource.data.name, 60);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'kind'])
+        && shortText(request.resource.data.name, 60)
+        && (request.resource.data.kind == resource.data.kind
+            || (resource.data.kind == 'demo' && request.resource.data.kind == 'family'));
 
       match /members/{uid} {
         allow read: if isMember(spaceId);

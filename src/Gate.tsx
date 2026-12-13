@@ -33,6 +33,12 @@ export function Gate() {
   )
 }
 
+/** A short technical hint shown under the error, such as a Firestore error code. */
+function errorDetail(e: unknown): string {
+  const code = (e as { code?: string }).code
+  return code ?? (e instanceof Error ? e.message : 'unknown')
+}
+
 function Splash() {
   const { t } = useTranslation()
   return (
@@ -42,12 +48,13 @@ function Splash() {
   )
 }
 
-function ErrorScreen() {
+function ErrorScreen({ detail }: { detail?: string }) {
   const { t } = useTranslation()
   const auth = useAuth()!
   return (
     <main className="centered standalone">
       <p className="error" role="alert">{t('errors.loadFailed')}</p>
+      {detail && <code dir="ltr" className="muted small">{detail}</code>}
       <button type="button" className="btn" onClick={() => auth.signOut()}>
         {t('account.signOut')}
       </button>
@@ -73,12 +80,12 @@ function CloudGate() {
 function SignedIn({ user, joinCode }: { user: AuthUser; joinCode: string | null }) {
   const { db } = getFirebase()
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined) // undefined = still loading
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
   const [demoFailed, setDemoFailed] = useState(false)
 
-  useEffect(() => subscribeProfile(db, user.uid, setProfile, () => setFailed(true)), [db, user.uid])
+  useEffect(() => subscribeProfile(db, user.uid, setProfile, (e) => setFailed(errorDetail(e))), [db, user.uid])
 
-  if (failed) return <ErrorScreen />
+  if (failed) return <ErrorScreen detail={failed} />
   if (profile === undefined) return <Splash />
   if (profile) return <SpaceLoader db={db} user={user} spaceId={profile.spaceId} />
   if (user.isAnonymous && hasDemoIntent() && !demoFailed) return <DemoCreator db={db} user={user} onFailed={() => setDemoFailed(true)} />
@@ -111,11 +118,11 @@ function DemoCreator({ db, user, onFailed }: { db: Firestore; user: AuthUser; on
 function SpaceLoader({ db, user, spaceId }: { db: Firestore; user: AuthUser; spaceId: string }) {
   const [space, setSpace] = useState<SpaceInfo | null | undefined>(undefined)
   const [members, setMembers] = useState<Member[]>([])
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
 
   useEffect(() => {
-    const stopSpace = subscribeSpace(db, spaceId, setSpace, () => setFailed(true))
-    const stopMembers = subscribeMembers(db, spaceId, setMembers, () => setFailed(true))
+    const stopSpace = subscribeSpace(db, spaceId, setSpace, (e) => setFailed(errorDetail(e)))
+    const stopMembers = subscribeMembers(db, spaceId, setMembers, (e) => setFailed(errorDetail(e)))
     return () => {
       stopSpace()
       stopMembers()
@@ -125,7 +132,7 @@ function SpaceLoader({ db, user, spaceId }: { db: Firestore; user: AuthUser; spa
   const repo = useMemo(() => firestoreRepository(db, spaceId), [db, spaceId])
   const session = useMemo<Session | null>(() => (space ? { user, space, members, db } : null), [user, space, members, db])
 
-  if (failed || space === null) return <ErrorScreen />
+  if (failed || space === null) return <ErrorScreen detail={failed ?? 'space-not-found'} />
   if (!session) return <Splash />
   return (
     <SessionContext.Provider value={session}>

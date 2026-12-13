@@ -4,7 +4,7 @@ import { useAuth } from './auth/AuthContext'
 import { useErrorText } from './auth/SignInScreen'
 import { Confirm } from './components'
 import { inviteLink } from './data/invite'
-import { createInvite } from './data/spaces'
+import { convertToFamilySpace, createInvite } from './data/spaces'
 import { useSession } from './session'
 
 /** Who is signed in, with sign-out, or the way to keep a guest session. Only in cloud mode. */
@@ -76,9 +76,20 @@ export function SpaceSection() {
   const [link, setLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [newName, setNewName] = useState<string>(t('onboarding.defaultSpaceName'))
 
   if (!session) return null
   const { space, members, user, db } = session
+  const canConvert = space.kind === 'demo' && !user.isAnonymous && space.ownerUid === user.uid
+
+  const convert = async () => {
+    setError(null)
+    try {
+      await convertToFamilySpace(db, space.id, newName.trim())
+    } catch {
+      setError(t('auth.errors.generic'))
+    }
+  }
 
   const makeInvite = async () => {
     setError(null)
@@ -121,6 +132,23 @@ export function SpaceSection() {
           </li>
         ))}
       </ul>
+
+      {canConvert && (
+        <>
+          <h3>{t('space.convertTitle')}</h3>
+          <p className="muted small">{t('space.convertHint')}</p>
+          <div className="stack">
+            <label className="field">
+              <span>{t('space.convertName')}</span>
+              <input value={newName} maxLength={60} onChange={(e) => setNewName(e.target.value)} />
+            </label>
+            <button type="button" className="btn btn-primary" disabled={!newName.trim()} onClick={convert}>
+              {t('space.convertAction')}
+            </button>
+          </div>
+          {error && <p className="error" role="alert">{error}</p>}
+        </>
+      )}
 
       {space.kind === 'family' && (
         <>
