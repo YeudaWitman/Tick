@@ -104,14 +104,15 @@ service cloud.firestore {
       match /nodes/{nodeId} {
         allow read: if isMember(spaceId);
         allow create, update: if isMember(spaceId)
-          && request.resource.data.keys().hasOnly(['id', 'parentId', 'title', 'done', 'order'])
+          && request.resource.data.keys().hasOnly(['id', 'parentId', 'title', 'done', 'order', 'note'])
           && request.resource.data.keys().hasAll(['id', 'parentId', 'title', 'done', 'order'])
           && request.resource.data.id == nodeId
           && (request.resource.data.parentId == null || request.resource.data.parentId is string)
           && request.resource.data.title is string
           && request.resource.data.title.size() <= 200
           && request.resource.data.done is bool
-          && request.resource.data.order is number;
+          && request.resource.data.order is number
+          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 500));
         allow delete: if isMember(spaceId);
       }
     }

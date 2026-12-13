@@ -54,6 +54,11 @@ export const he: TranslationTree = {
     expand: 'פתח',
     newSubtaskPlaceholder: 'תת-משימה חדשה',
     maxDepth: 'הגעת לעומק המקסימלי ({{levels}} רמות)',
+    addNote: 'הוסף הערה',
+    editNote: 'ערוך הערה',
+    noteLabel: 'הערה',
+    notePlaceholder: 'כתוב הערה…',
+    noteSave: 'שמור',
   },
   progress: {
     doneOfTotal: '{{done}} מתוך {{total}}',

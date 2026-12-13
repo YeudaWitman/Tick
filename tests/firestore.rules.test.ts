@@ -91,6 +91,13 @@ describe('members and nodes', () => {
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', extra: 1 }))
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', title: 'x'.repeat(201) }))
   })
+  it('accepts an optional short note, and rejects a long or non-text one', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', note: 'Remember the charger' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n3'), { ...node, id: 'n3', note: 'x'.repeat(501) }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n4'), { ...node, id: 'n4', note: 5 }))
+  })
   it('nobody can change the plan', async () => {
     await seed()
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))

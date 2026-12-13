@@ -10,6 +10,12 @@ describe('diffNodes', () => {
     expect(isEmptyChange(diffNodes(list, [...list]))).toBe(true)
   })
 
+  it('notices a note being added or removed', () => {
+    const prev = [node('a')]
+    expect(diffNodes(prev, [node('a', { note: 'hi' })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { note: 'hi' })], prev).upserts.map((n) => n.id)).toEqual(['a'])
+  })
+
   it('reports added, changed and removed nodes', () => {
     const prev = [node('a'), node('b'), node('c')]
     const next = [node('a'), node('b', { done: true }), node('d')]

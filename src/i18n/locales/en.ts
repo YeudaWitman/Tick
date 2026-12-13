@@ -52,6 +52,11 @@ export const en = {
     expand: 'Expand',
     newSubtaskPlaceholder: 'New subtask',
     maxDepth: 'Maximum depth reached ({{levels}} levels)',
+    addNote: 'Add note',
+    editNote: 'Edit note',
+    noteLabel: 'Note',
+    notePlaceholder: 'Write a note…',
+    noteSave: 'Save',
   },
   progress: {
     doneOfTotal: '{{done}} of {{total}}',

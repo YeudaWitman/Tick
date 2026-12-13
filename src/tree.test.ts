@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_DEPTH,
+  NOTE_MAX_LENGTH,
   addNode,
   canAddChild,
   checkState,
@@ -10,6 +11,7 @@ import {
   descendantIds,
   progressOf,
   renameNode,
+  setNote,
   toggle,
   type Node,
 } from './tree'
@@ -152,5 +154,30 @@ describe('delete', () => {
   it('unknown id is a no-op', () => {
     const n = sample()
     expect(deleteNode(n, 'nope')).toBe(n)
+  })
+})
+
+describe('setNote', () => {
+  it('sets a trimmed note and leaves other nodes alone', () => {
+    const n = setNote(sample(), 'A', '  bring the charger \n')
+    expect(n.find((x) => x.id === 'A')!.note).toBe('bring the charger')
+    expect(n.find((x) => x.id === 'B')!.note).toBeUndefined()
+  })
+
+  it('blank text removes the note and leaves no empty field behind', () => {
+    const withNote = setNote(sample(), 'A', 'x')
+    const cleared = setNote(withNote, 'A', '   ')
+    expect('note' in cleared.find((x) => x.id === 'A')!).toBe(false)
+  })
+
+  it('cuts very long text', () => {
+    const n = setNote(sample(), 'A', 'y'.repeat(NOTE_MAX_LENGTH + 50))
+    expect(n.find((x) => x.id === 'A')!.note).toHaveLength(NOTE_MAX_LENGTH)
+  })
+
+  it('does not change done state or progress', () => {
+    const before = sample()
+    const after = setNote(before, 'a1', 'note')
+    expect(progressOf(after, 'trip')).toEqual(progressOf(before, 'trip'))
   })
 })

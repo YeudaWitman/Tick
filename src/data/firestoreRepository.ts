@@ -7,13 +7,15 @@ const BATCH_SIZE = 400
 
 /** Converts a stored document into a node, tolerating missing fields. */
 export function toNode(id: string, data: DocumentData): Node {
-  return {
+  const node: Node = {
     id,
     parentId: typeof data.parentId === 'string' ? data.parentId : null,
     title: typeof data.title === 'string' ? data.title : '',
     done: data.done === true,
     order: typeof data.order === 'number' ? data.order : 0,
   }
+  if (typeof data.note === 'string' && data.note) node.note = data.note
+  return node
 }
 
 /** Stores nodes in `spaces/{spaceId}/nodes`, shared by every member of the space. */
@@ -38,8 +40,9 @@ export function firestoreRepository(db: Firestore, spaceId: string): NodeReposit
         const batch = writeBatch(db)
         for (const op of group) {
           if (op.kind === 'set') {
-            const { id, parentId, title, done, order } = op.node
-            batch.set(doc(nodes, id), { id, parentId, title, done, order })
+            const { id, parentId, title, done, order, note } = op.node
+            // set() replaces the whole document, so leaving `note` out removes a cleared note.
+            batch.set(doc(nodes, id), note ? { id, parentId, title, done, order, note } : { id, parentId, title, done, order })
           } else {
             batch.delete(doc(nodes, op.id))
           }

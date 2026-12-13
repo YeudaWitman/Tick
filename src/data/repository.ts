@@ -17,7 +17,7 @@ export interface NodeRepository {
 }
 
 const sameNode = (a: Node, b: Node) =>
-  a.parentId === b.parentId && a.title === b.title && a.done === b.done && a.order === b.order
+  a.parentId === b.parentId && a.title === b.title && a.done === b.done && a.order === b.order && a.note === b.note
 
 /** Computes the minimal change that turns `prev` into `next`. */
 export function diffNodes(prev: Node[], next: Node[]): NodeChange {

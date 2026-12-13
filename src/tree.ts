@@ -2,6 +2,7 @@
 // Only leaves hold a meaningful `done` value; for nodes with children, "done" is derived.
 
 export const MAX_DEPTH = 3 // levels of tasks below the project (project itself is depth 0)
+export const NOTE_MAX_LENGTH = 500
 
 export interface Node {
   id: string
@@ -9,6 +10,8 @@ export interface Node {
   title: string
   done: boolean
   order: number
+  /** Optional free text. Absent (never an empty string) when there is no note. */
+  note?: string
 }
 
 export interface Progress {
@@ -103,6 +106,16 @@ export function renameNode(nodes: Node[], id: string, title: string): Node[] {
   const clean = title.trim()
   if (!clean) return nodes
   return nodes.map((n) => (n.id === id ? { ...n, title: clean } : n))
+}
+
+/** Sets or clears a node's note. Blank text removes it; long text is cut to NOTE_MAX_LENGTH. */
+export function setNote(nodes: Node[], id: string, note: string): Node[] {
+  const clean = note.trim().slice(0, NOTE_MAX_LENGTH).trim()
+  return nodes.map((n) => {
+    if (n.id !== id) return n
+    const { note: _old, ...rest } = n
+    return clean ? { ...rest, note: clean } : rest
+  })
 }
 
 /** Deletes the node and its whole subtree. */
