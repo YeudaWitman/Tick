@@ -254,7 +254,6 @@ function Row({
   const people = usePeople(nodes)
   const [picking, setPicking] = useState(false)
   const closePicker = useCallback(() => setPicking(false), [])
-  const creator = personName(node.createdBy, node.createdByName)
   const assigneeName = node.assignee && personName(node.assignee.uid, node.assignee.name)
   const kids = childrenOf(nodes, node.id)
   const [open, setOpen] = useState(true)
@@ -278,7 +277,7 @@ function Row({
     <li
       role="treeitem"
       aria-expanded={hasKids ? open : undefined}
-      className={color !== undefined && hasKids ? `row-wrap group group-${color % 5}` : 'row-wrap'}
+      className={color !== undefined && hasKids ? `row-wrap group group-${color % 5}${open ? '' : ' is-collapsed'}` : 'row-wrap'}
       style={{ '--p': `${pr.pct}%` } as CSSProperties}
     >
       <div className={`row ${state === 'all' ? 'is-done' : ''}`}>
@@ -329,14 +328,11 @@ function Row({
 
       {hasKids && <Bar pct={pr.pct} />}
 
-      {(assigneeName || creator) && (
+      {assigneeName && (
         <div className="row-meta">
-          {assigneeName && (
-            <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
-              {assigneeName}
-            </button>
-          )}
-          {creator && <span className="creator">{t('createdBy', { name: creator })}</span>}
+          <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
+            {assigneeName}
+          </button>
         </div>
       )}
 
