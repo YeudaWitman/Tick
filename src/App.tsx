@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddForm, Bar, Checkbox, Confirm, NoteField, ProgressLabel, Tank, WaterHeader } from './components'
-import { BackIcon, ChevronIcon, MenuIcon, TrashIcon } from './icons'
+import { AddForm, Bar, Checkbox, Confirm, EditProject, NoteField, ProgressLabel, Tank, WaterHeader } from './components'
+import { BackIcon, ChevronIcon, EditIcon, MenuIcon, TrashIcon } from './icons'
 import { Menu } from './Menu'
 import type { NodeRepository } from './data/repository'
 import { SettingsScreen } from './SettingsScreen'
@@ -131,7 +131,8 @@ function ProjectsScreen({
 
 function ProjectScreen({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) {
   const { t } = useTranslation()
-  const { nodes, add, remove } = store
+  const { nodes, add, remove, rename, setNote } = store
+  const [editingProject, setEditingProject] = useState(false)
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const pr = progressOf(nodes, project.id)
   const hasTasks = descendantIds(nodes, project.id).length > 0
@@ -159,11 +160,18 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
           </button>
         }
         end={
-          <button type="button" className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
-            <TrashIcon />
-          </button>
+          <span className="water-actions-end">
+            <button type="button" className="btn-icon" onClick={() => setEditingProject(true)} aria-label={t('project.edit')}>
+              <EditIcon />
+            </button>
+            <button type="button" className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
+              <TrashIcon />
+            </button>
+          </span>
         }
       />
+
+      {project.note && <p className="project-description">{project.note}</p>}
 
       <ul className="tree" role="tree">
         {childrenOf(nodes, project.id).map((n, i) => (
@@ -172,6 +180,19 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
       </ul>
 
       <AddForm placeholder={t('project.newTaskPlaceholder')} onAdd={(title) => add(project.id, title)} />
+
+      {editingProject && (
+        <EditProject
+          title={project.title}
+          description={project.note ?? ''}
+          onSave={(title, description) => {
+            rename(project.id, title)
+            setNote(project.id, description)
+            setEditingProject(false)
+          }}
+          onCancel={() => setEditingProject(false)}
+        />
+      )}
 
       {confirmNode && (
         <Confirm
