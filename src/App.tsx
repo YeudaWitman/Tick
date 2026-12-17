@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddForm, Bar, Checkbox, Confirm, NoteField, ProgressLabel, Ring } from './components'
-import { BackIcon, ChevronIcon, MenuIcon } from './icons'
+import { AddForm, Bar, Checkbox, Confirm, NoteField, ProgressLabel, Tank, WaterHeader } from './components'
+import { BackIcon, ChevronIcon, MenuIcon, TrashIcon } from './icons'
 import { Menu } from './Menu'
 import type { NodeRepository } from './data/repository'
 import { SettingsScreen } from './SettingsScreen'
@@ -100,7 +100,7 @@ function ProjectsScreen({
           return (
             <li key={p.id}>
               <button className="card" onClick={() => onOpen(p.id)}>
-                <Ring pct={hasTasks ? pr.pct : 0} />
+                <Tank pct={hasTasks ? pr.pct : 0} />
                 <span className="card-body">
                   <span className="card-title">{p.title}</span>
                   <span className="muted">
@@ -149,27 +149,25 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
 
   return (
     <main>
-      <header className="topbar">
-        <button className="btn-icon" onClick={onBack} aria-label={t('project.back')}>
-          <BackIcon />
-        </button>
-        <h1>{project.title}</h1>
-        <button className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
-          🗑
-        </button>
-      </header>
-
-      <section className="summary">
-        <Ring pct={hasTasks ? pr.pct : 0} size={64} />
-        <div>
-          <div className="summary-title">{hasTasks ? t('project.percentDone', { pct: pr.pct }) : t('projects.noTasks')}</div>
-          {hasTasks && <div className="muted">{t('progress.doneOfTotal', { done: pr.done, total: pr.total })}</div>}
-        </div>
-      </section>
+      <WaterHeader
+        title={project.title}
+        pct={hasTasks ? pr.pct : 0}
+        detail={hasTasks ? t('progress.doneOfTotal', { done: pr.done, total: pr.total }) : t('projects.noTasks')}
+        start={
+          <button type="button" className="btn-icon" onClick={onBack} aria-label={t('project.back')}>
+            <BackIcon />
+          </button>
+        }
+        end={
+          <button type="button" className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
+            <TrashIcon />
+          </button>
+        }
+      />
 
       <ul className="tree" role="tree">
-        {childrenOf(nodes, project.id).map((n) => (
-          <Row key={n.id} node={n} store={store} onDelete={setConfirmId} />
+        {childrenOf(nodes, project.id).map((n, i) => (
+          <Row key={n.id} node={n} store={store} onDelete={setConfirmId} color={i} />
         ))}
       </ul>
 
@@ -192,7 +190,18 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
   )
 }
 
-function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (id: string) => void }) {
+function Row({
+  node,
+  store,
+  onDelete,
+  color,
+}: {
+  node: Node
+  store: Store
+  onDelete: (id: string) => void
+  /** Set on top-level tasks only: picks the color of the group header. */
+  color?: number
+}) {
   const { t } = useTranslation()
   const { nodes, add, rename, setNote, toggle } = store
   const kids = childrenOf(nodes, node.id)
@@ -214,7 +223,12 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
   }
 
   return (
-    <li role="treeitem" aria-expanded={hasKids ? open : undefined} className="row-wrap">
+    <li
+      role="treeitem"
+      aria-expanded={hasKids ? open : undefined}
+      className={color !== undefined && hasKids ? `row-wrap group group-${color % 5}` : 'row-wrap'}
+      style={{ '--p': `${pr.pct}%` } as CSSProperties}
+    >
       <div className={`row ${state === 'all' ? 'is-done' : ''}`}>
         {hasKids ? (
           <button

@@ -8,6 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         name: 'Tick',
         short_name: 'Tick',
@@ -15,8 +16,8 @@ export default defineConfig({
         dir: 'rtl',
         start_url: '.',
         display: 'standalone',
-        background_color: '#f6f7fb',
-        theme_color: '#4f46e5',
+        background_color: '#eaf0ff',
+        theme_color: '#c9d7ff',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

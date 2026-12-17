@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NOTE_MAX_LENGTH, type Check, type Progress } from './tree'
 
@@ -41,25 +41,64 @@ export function ProgressLabel({ p }: { p: Progress }) {
   )
 }
 
-export function Ring({ pct, size = 52 }: { pct: number; size?: number }) {
-  const r = (size - 8) / 2
-  const c = 2 * Math.PI * r
+/** Small square that fills with water, used on the projects list. */
+export function Tank({ pct }: { pct: number }) {
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="ring" aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} className="ring-bg" />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        className="ring-fg"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - pct / 100)}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-      <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" className="ring-text">
-        {pct}%
-      </text>
-    </svg>
+    <span className="tank" style={{ '--p': `${pct}%` } as CSSProperties} aria-hidden="true">
+      <b>{pct}%</b>
+    </span>
+  )
+}
+
+// The water surface is a clip-path polygon, so the same text can be drawn twice:
+// dark above the water and white inside it, at any percentage and header height.
+function waterClip(pct: number) {
+  const level = 100 - pct
+  const amplitude = pct === 0 || pct === 100 ? 0 : 10
+  const offset = pct === 0 ? 2 : pct === 100 ? -2 : 0
+  const steps = 24
+  const surface = Array.from({ length: steps + 1 }, (_, i) => {
+    const wave = Math.sin((i / steps) * Math.PI * 4) * amplitude
+    return `${(i * 100) / steps}% calc(${level + offset}% + ${wave.toFixed(1)}px)`
+  })
+  return `polygon(${surface.join(', ')}, 100% 110%, 0% 110%)`
+}
+
+/** Project header that fills with water as the project progresses. */
+export function WaterHeader({
+  title,
+  pct,
+  detail,
+  start,
+  end,
+}: {
+  title: string
+  pct: number
+  detail: string
+  start: ReactNode
+  end: ReactNode
+}) {
+  const content = (
+    <>
+      <div className="water-text">
+        <span className="water-title">{title}</span>
+        <span className="water-detail">{detail}</span>
+      </div>
+      <span className="water-pct">{pct}%</span>
+    </>
+  )
+  return (
+    <header className="water">
+      <h1 className="visually-hidden">{title}</h1>
+      <div className="water-content">{content}</div>
+      <div className="water-fill" style={{ clipPath: waterClip(pct) }} aria-hidden="true">
+        <div className="water-content">{content}</div>
+      </div>
+      <div className="water-actions">
+        {start}
+        {end}
+      </div>
+    </header>
   )
 }
 
