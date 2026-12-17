@@ -166,7 +166,5 @@ ul { list-style: none; margin: 0; padding: 0; }
 .auth { padding-bottom: 32px; }
 
 /* task notes */
-.note { margin: 0; padding: 0 8px 8px; padding-inline-start: 52px; color: var(--muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.note-form { display: grid; gap: 8px; padding: 4px 0 8px; padding-inline-start: 44px; }
-.note-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--primary); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; resize: vertical; }
-.note-form textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.note { display: block; width: calc(100% - 44px); margin: 0 0 6px; margin-inline-start: 44px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; resize: none; overflow: hidden; overflow-wrap: anywhere; }
+.note:focus { outline: 2px solid var(--primary); outline-offset: 0; color: inherit; }

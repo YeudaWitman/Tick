@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddForm, Bar, Checkbox, Confirm, ProgressLabel, Ring } from './components'
+import { AddForm, Bar, Checkbox, Confirm, NoteField, ProgressLabel, Ring } from './components'
 import { BackIcon, ChevronIcon, MenuIcon } from './icons'
 import { Menu } from './Menu'
 import type { NodeRepository } from './data/repository'
 import { SettingsScreen } from './SettingsScreen'
 import { useNodes } from './store'
 import { useRoute } from './useRoute'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Node } from './tree'
+import { MAX_DEPTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Node } from './tree'
 
 type Store = ReturnType<typeof useNodes>
 
@@ -201,8 +201,6 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(node.title)
-  const [editingNote, setEditingNote] = useState(false)
-  const [noteDraft, setNoteDraft] = useState(node.note ?? '')
 
   const state = checkState(nodes, node.id)
   const pr = progressOf(nodes, node.id)
@@ -213,11 +211,6 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
     rename(node.id, draft)
     setEditing(false)
     setMenu(false)
-  }
-
-  const saveNote = () => {
-    setNote(node.id, noteDraft)
-    setEditingNote(false)
   }
 
   return (
@@ -270,36 +263,8 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
 
       {hasKids && <Bar pct={pr.pct} />}
 
-      {editingNote ? (
-        <form
-          className="note-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            saveNote()
-          }}
-        >
-          <textarea
-            autoFocus
-            rows={3}
-            maxLength={NOTE_MAX_LENGTH}
-            value={noteDraft}
-            aria-label={t('task.noteLabel')}
-            placeholder={t('task.notePlaceholder')}
-            onChange={(e) => setNoteDraft(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && setEditingNote(false)}
-          />
-          <div className="actions">
-            <button type="submit" className="btn btn-primary">
-              {t('task.noteSave')}
-            </button>
-            <button type="button" className="btn" onClick={() => setEditingNote(false)}>
-              {t('common.cancel')}
-            </button>
-          </div>
-        </form>
-      ) : (
-        node.note && <p className="note">{node.note}</p>
-      )}
+      {/* An empty note only shows while the row menu is open, so the list stays clean. */}
+      {(node.note || menu) && <NoteField note={node.note ?? ''} onSave={(note) => setNote(node.id, note)} />}
 
       {menu && (
         <div className="menu">
@@ -323,16 +288,6 @@ function Row({ node, store, onDelete }: { node: Node; store: Store; onDelete: (i
             }}
           >
             ✎ {t('task.rename')}
-          </button>
-          <button
-            className="btn"
-            onClick={() => {
-              setNoteDraft(node.note ?? '')
-              setEditingNote(true)
-              setMenu(false)
-            }}
-          >
-            {node.note ? t('task.editNote') : t('task.addNote')}
           </button>
           <button className="btn btn-danger-ghost" onClick={() => (setMenu(false), onDelete(node.id))}>
             {t('common.delete')}
