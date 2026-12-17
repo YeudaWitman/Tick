@@ -98,6 +98,31 @@ describe('members and nodes', () => {
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n3'), { ...node, id: 'n3', note: 'x'.repeat(501) }))
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n4'), { ...node, id: 'n4', note: 5 }))
   })
+  it('accepts a valid assignee and rejects a malformed one', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: 'Noa' } }))
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: 'Dad', uid: 'owner' } }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: 'Noa' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: '' } }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: 'Noa', extra: 1 } }))
+  })
+  it('refuses creating a node in someone else\'s name', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', createdAt: Date.now(), createdBy: 'owner', createdByName: 'Dad' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n3'), { ...node, id: 'n3', createdBy: 'someone-else' }))
+  })
+  it('keeps creation info fixed after the node is created', async () => {
+    await seed()
+    const ref = doc(as('owner'), 'spaces/s1/nodes/n2')
+    const created = { ...node, id: 'n2', createdAt: 1000, createdBy: 'owner', createdByName: 'Dad' }
+    await assertSucceeds(setDoc(ref, created))
+    await assertSucceeds(setDoc(ref, { ...created, done: true }))
+    await assertFails(setDoc(ref, { ...created, createdAt: 2000 }))
+    await assertFails(setDoc(ref, { ...created, createdByName: 'Mom' }))
+    await assertFails(setDoc(ref, { ...node, id: 'n2' }))
+  })
   it('nobody can change the plan', async () => {
     await seed()
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))

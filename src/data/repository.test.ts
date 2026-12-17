@@ -16,6 +16,15 @@ describe('diffNodes', () => {
     expect(diffNodes([node('a', { note: 'hi' })], prev).upserts.map((n) => n.id)).toEqual(['a'])
   })
 
+  it('notices a task being assigned, reassigned or unassigned', () => {
+    const none = [node('a')]
+    const mom = [node('a', { assignee: { name: 'Mom', uid: 'u2' } })]
+    const noa = [node('a', { assignee: { name: 'Noa' } })]
+    expect(diffNodes(none, mom).upserts).toHaveLength(1)
+    expect(diffNodes(mom, noa).upserts).toHaveLength(1)
+    expect(diffNodes(noa, none).upserts).toHaveLength(1)
+  })
+
   it('reports added, changed and removed nodes', () => {
     const prev = [node('a'), node('b'), node('c')]
     const next = [node('a'), node('b', { done: true }), node('d')]

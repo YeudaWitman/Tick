@@ -135,6 +135,18 @@ ul { list-style: none; margin: 0; padding: 0; }
 .bar-fill { height: 100%; background: var(--primary); transition: width .3s; }
 .menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 4px; }
 
+/* assignee and creator */
+.row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: -8px 0 6px; padding-inline: 70px 8px; font-size: .78rem; color: var(--muted); }
+.group > .row-meta { margin-top: 2px; padding-inline-start: 10px; }
+.assignee { position: relative; border: 0; border-radius: 999px; padding: 3px 10px; background: var(--primary-soft); color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.assignee::after { content: ''; position: absolute; inset: -8px -4px; }
+.creator { min-width: 0; overflow-wrap: anywhere; }
+.project-creator { margin: -6px 4px 14px; font-size: .8rem; color: var(--muted); }
+.project-description + .project-creator { margin-top: -10px; }
+.people { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.person[aria-pressed='true'] { background: var(--primary); color: #fff; }
+.dialog .add-form { margin-bottom: 16px; }
+
 /* checkbox */
 .cb { width: 30px; height: 30px; flex: none; border: 3px solid var(--check-line); border-radius: 50%; background: var(--surface); display: grid; place-items: center; padding: 0; position: relative; transition: background .15s, border-color .15s, transform .1s; }
 .cb::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }

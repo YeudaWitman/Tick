@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  MAX_DEPTH,
-  NOTE_MAX_LENGTH,
-  addNode,
-  canAddChild,
-  checkState,
-  childrenOf,
-  deleteNode,
-  depthOf,
-  descendantIds,
-  progressOf,
-  renameNode,
-  setNote,
-  toggle,
-  type Node,
-} from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -179,5 +164,40 @@ describe('setNote', () => {
     const before = sample()
     const after = setNote(before, 'a1', 'note')
     expect(progressOf(after, 'trip')).toEqual(progressOf(before, 'trip'))
+  })
+})
+
+describe('creation info', () => {
+  it('stores who created a node and when', () => {
+    const [node] = addNode([], null, 'trip', 'p', { createdAt: 1000, createdBy: 'u1', createdByName: 'Dad' })
+    expect(node).toMatchObject({ createdAt: 1000, createdBy: 'u1', createdByName: 'Dad' })
+  })
+
+  it('survives edits, checking and assigning', () => {
+    let nodes = addNode([], null, 'trip', 'p', { createdAt: 1000, createdBy: 'u1' })
+    nodes = renameNode(nodes, 'p', 'holiday')
+    nodes = setNote(nodes, 'p', 'soon')
+    nodes = toggle(nodes, 'p')
+    nodes = setAssignee(nodes, 'p', { name: 'Mom' })
+    expect(nodes[0]).toMatchObject({ createdAt: 1000, createdBy: 'u1' })
+  })
+})
+
+describe('setAssignee', () => {
+  const nodes = addNode([], null, 'bag', 'a')
+
+  it('assigns a member or a person without an account', () => {
+    expect(setAssignee(nodes, 'a', { name: 'Mom', uid: 'u2' })[0].assignee).toEqual({ name: 'Mom', uid: 'u2' })
+    expect(setAssignee(nodes, 'a', { name: '  Noa ' })[0].assignee).toEqual({ name: 'Noa' })
+  })
+
+  it('removes the field on null or a blank name', () => {
+    const assigned = setAssignee(nodes, 'a', { name: 'Noa' })
+    expect('assignee' in setAssignee(assigned, 'a', null)[0]).toBe(false)
+    expect('assignee' in setAssignee(assigned, 'a', { name: '   ' })[0]).toBe(false)
+  })
+
+  it('cuts very long names', () => {
+    expect(setAssignee(nodes, 'a', { name: 'x'.repeat(100) })[0].assignee?.name).toHaveLength(ASSIGNEE_NAME_MAX_LENGTH)
   })
 })

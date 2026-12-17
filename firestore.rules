@@ -103,8 +103,24 @@ service cloud.firestore {
 
       match /nodes/{nodeId} {
         allow read: if isMember(spaceId);
-        allow create, update: if isMember(spaceId)
-          && request.resource.data.keys().hasOnly(['id', 'parentId', 'title', 'done', 'order', 'note'])
+        // Nobody can create a node in someone else's name, and creation info never changes.
+        allow create: if isMember(spaceId) && validNode(nodeId)
+          && (!('createdBy' in request.resource.data) || request.resource.data.createdBy == request.auth.uid);
+        allow update: if isMember(spaceId) && validNode(nodeId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt', 'createdBy', 'createdByName']);
+        allow delete: if isMember(spaceId);
+      }
+    }
+
+    function validAssignee(a) {
+      return a is map
+        && a.keys().hasOnly(['name', 'uid'])
+        && shortText(a.name, 60)
+        && (!('uid' in a) || a.uid is string);
+    }
+
+    function validNode(nodeId) {
+      return request.resource.data.keys().hasOnly(['id', 'parentId', 'title', 'done', 'order', 'note', 'assignee', 'createdAt', 'createdBy', 'createdByName'])
           && request.resource.data.keys().hasAll(['id', 'parentId', 'title', 'done', 'order'])
           && request.resource.data.id == nodeId
           && (request.resource.data.parentId == null || request.resource.data.parentId is string)
@@ -112,9 +128,11 @@ service cloud.firestore {
           && request.resource.data.title.size() <= 200
           && request.resource.data.done is bool
           && request.resource.data.order is number
-          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 500));
-        allow delete: if isMember(spaceId);
-      }
+          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 500))
+          && (!('assignee' in request.resource.data) || validAssignee(request.resource.data.assignee))
+          && (!('createdAt' in request.resource.data) || request.resource.data.createdAt is number)
+          && (!('createdBy' in request.resource.data) || request.resource.data.createdBy is string)
+          && (!('createdByName' in request.resource.data) || shortText(request.resource.data.createdByName, 100));
     }
 
     // ---- invites ------------------------------------------------------------

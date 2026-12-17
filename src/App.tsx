@@ -1,19 +1,42 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddForm, Bar, Checkbox, Confirm, EditProject, NoteField, ProgressLabel, Tank, WaterHeader } from './components'
+import { AddForm, AssigneePicker, Bar, Checkbox, Confirm, EditProject, NoteField, ProgressLabel, Tank, WaterHeader } from './components'
 import { BackIcon, ChevronIcon, EditIcon, MenuIcon, TrashIcon } from './icons'
 import { Menu } from './Menu'
 import type { NodeRepository } from './data/repository'
+import { useSession } from './session'
 import { SettingsScreen } from './SettingsScreen'
 import { useNodes } from './store'
 import { useRoute } from './useRoute'
-import { MAX_DEPTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Node } from './tree'
+import { MAX_DEPTH, canAddChild, checkState, childrenOf, descendantIds, progressOf, type Assignee, type Node } from './tree'
+
+/** The current name of a person: members can rename themselves, so prefer the live name. */
+function usePersonName() {
+  const members = useSession()?.members
+  return (uid: string | undefined, fallback: string | undefined) =>
+    members?.find((m) => m.uid === uid)?.displayName || fallback
+}
+
+/** Everyone a task can be assigned to: space members first, then names already typed in this space. */
+function usePeople(nodes: Node[]): Assignee[] {
+  const members = useSession()?.members ?? []
+  const people: Assignee[] = members.filter((m) => m.displayName).map((m) => ({ uid: m.uid, name: m.displayName }))
+  for (const { assignee } of nodes) {
+    if (assignee && !assignee.uid && !people.some((p) => p.name === assignee.name)) people.push({ name: assignee.name })
+  }
+  return people
+}
 
 type Store = ReturnType<typeof useNodes>
 
 export function App({ repo }: { repo: NodeRepository }) {
   const { t } = useTranslation()
-  const store = useNodes(repo)
+  const session = useSession()
+  const uid = session?.user.uid
+  const store = useNodes(repo, {
+    createdBy: uid,
+    createdByName: session?.members.find((m) => m.uid === uid)?.displayName || session?.user.displayName || undefined,
+  })
   const [route, navigate] = useRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
@@ -133,6 +156,7 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
   const { t } = useTranslation()
   const { nodes, add, remove, rename, setNote } = store
   const [editingProject, setEditingProject] = useState(false)
+  const creator = usePersonName()(project.createdBy, project.createdByName)
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const pr = progressOf(nodes, project.id)
   const hasTasks = descendantIds(nodes, project.id).length > 0
@@ -172,6 +196,7 @@ function ProjectScreen({ project, store, onBack }: { project: Node; store: Store
       />
 
       {project.note && <p className="project-description">{project.note}</p>}
+      {creator && <p className="project-creator">{t('createdBy', { name: creator })}</p>}
 
       <ul className="tree" role="tree">
         {childrenOf(nodes, project.id).map((n, i) => (
@@ -224,7 +249,13 @@ function Row({
   color?: number
 }) {
   const { t } = useTranslation()
-  const { nodes, add, rename, setNote, toggle } = store
+  const { nodes, add, rename, setNote, toggle, assign } = store
+  const personName = usePersonName()
+  const people = usePeople(nodes)
+  const [picking, setPicking] = useState(false)
+  const closePicker = useCallback(() => setPicking(false), [])
+  const creator = personName(node.createdBy, node.createdByName)
+  const assigneeName = node.assignee && personName(node.assignee.uid, node.assignee.name)
   const kids = childrenOf(nodes, node.id)
   const [open, setOpen] = useState(true)
   const [menu, setMenu] = useState(false)
@@ -298,6 +329,17 @@ function Row({
 
       {hasKids && <Bar pct={pr.pct} />}
 
+      {(assigneeName || creator) && (
+        <div className="row-meta">
+          {assigneeName && (
+            <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
+              {assigneeName}
+            </button>
+          )}
+          {creator && <span className="creator">{t('createdBy', { name: creator })}</span>}
+        </div>
+      )}
+
       {/* An empty note only shows while the row menu is open, so the list stays clean. */}
       {(node.note || menu) && <NoteField note={node.note ?? ''} onSave={(note) => setNote(node.id, note)} />}
 
@@ -318,6 +360,15 @@ function Row({
           <button
             className="btn"
             onClick={() => {
+              setPicking(true)
+              setMenu(false)
+            }}
+          >
+            {t('assignee.action')}
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
               setDraft(node.title)
               setEditing(true)
             }}
@@ -329,6 +380,18 @@ function Row({
           </button>
           {!addable && <span className="muted small">{t('task.maxDepth', { levels: MAX_DEPTH })}</span>}
         </div>
+      )}
+
+      {picking && (
+        <AssigneePicker
+          current={node.assignee}
+          people={people}
+          onPick={(assignee) => {
+            assign(node.id, assignee)
+            setPicking(false)
+          }}
+          onCancel={closePicker}
+        />
       )}
 
       {(hasKids || adding) && open && (

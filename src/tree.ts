@@ -3,8 +3,23 @@
 
 export const MAX_DEPTH = 3 // levels of tasks below the project (project itself is depth 0)
 export const NOTE_MAX_LENGTH = 500
+export const ASSIGNEE_NAME_MAX_LENGTH = 60
 
-export interface Node {
+/** Who is doing a task. `uid` is set for space members; people without an account have only a name. */
+export interface Assignee {
+  name: string
+  uid?: string
+}
+
+/** Who created a node and when. Set once, on creation. Nodes from older versions have none of it. */
+export interface Creation {
+  /** Milliseconds since the epoch, from the creating device. Stored, not displayed. */
+  createdAt?: number
+  createdBy?: string
+  createdByName?: string
+}
+
+export interface Node extends Creation {
   id: string
   parentId: string | null
   title: string
@@ -12,6 +27,7 @@ export interface Node {
   order: number
   /** Optional free text. Absent (never an empty string) when there is no note. */
   note?: string
+  assignee?: Assignee
 }
 
 export interface Progress {
@@ -90,7 +106,13 @@ export function toggle(nodes: Node[], id: string): Node[] {
   return nodes.map((n) => (affected.has(n.id) ? { ...n, done: target } : n))
 }
 
-export function addNode(nodes: Node[], parentId: string | null, title: string, id = newId()): Node[] {
+export function addNode(
+  nodes: Node[],
+  parentId: string | null,
+  title: string,
+  id = newId(),
+  creation: Creation = {},
+): Node[] {
   const clean = title.trim()
   if (!clean) return nodes
   if (parentId !== null && !canAddChild(nodes, parentId)) return nodes
@@ -99,7 +121,7 @@ export function addNode(nodes: Node[], parentId: string | null, title: string, i
   // A parent that just gained its first child stops being a leaf; reset its stored flag so it
   // derives from its (new, undone) child — i.e. a finished task reopens automatically.
   const base = parentId === null ? nodes : nodes.map((n) => (n.id === parentId ? { ...n, done: false } : n))
-  return [...base, { id, parentId, title: clean, done: false, order }]
+  return [...base, { ...creation, id, parentId, title: clean, done: false, order }]
 }
 
 export function renameNode(nodes: Node[], id: string, title: string): Node[] {
@@ -115,6 +137,17 @@ export function setNote(nodes: Node[], id: string, note: string): Node[] {
     if (n.id !== id) return n
     const { note: _old, ...rest } = n
     return clean ? { ...rest, note: clean } : rest
+  })
+}
+
+/** Assigns a node to a person, or unassigns it with null. A blank name also unassigns. */
+export function setAssignee(nodes: Node[], id: string, assignee: Assignee | null): Node[] {
+  const name = assignee?.name.trim().slice(0, ASSIGNEE_NAME_MAX_LENGTH).trim()
+  return nodes.map((n) => {
+    if (n.id !== id) return n
+    const { assignee: _old, ...rest } = n
+    if (!name) return rest
+    return { ...rest, assignee: assignee?.uid ? { name, uid: assignee.uid } : { name } }
   })
 }
 

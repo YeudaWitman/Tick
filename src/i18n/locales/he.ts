@@ -63,6 +63,14 @@ export const he: TranslationTree = {
     noteLabel: 'הערה',
     notePlaceholder: 'כתוב הערה…',
   },
+  createdBy: 'נוצר ע״י {{name}}',
+  assignee: {
+    action: 'שיוך',
+    title: 'מי עושה את זה?',
+    newPlaceholder: 'שם אחר',
+    remove: 'אף אחד',
+    change: 'משויך ל{{name}}. שינוי',
+  },
   progress: {
     doneOfTotal: '{{done}} מתוך {{total}}',
   },

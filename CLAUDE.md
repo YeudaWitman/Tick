@@ -54,7 +54,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`). Add new screens there first.
 - `src/i18n/`: `language.ts` has the pure detection logic (saved choice, then browser language, then English);
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.
-- Data is a flat list of nodes: `{ id, parentId, title, done, order }`. A node without a `parentId` is a project.
+- Data is a flat list of nodes: `{ id, parentId, title, done, order }`, plus optional `note`, `assignee` (`{ name, uid? }`,
+  no `uid` for people without an account) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
+  never changed). A node without a `parentId` is a project.
 
 ## Product decisions (do not change without asking)
 

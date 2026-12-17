@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
-import { addNode, deleteNode, renameNode, setNote, toggle, type Node } from './tree'
+import { addNode, deleteNode, newId, renameNode, setAssignee, setNote, toggle, type Assignee, type Creation, type Node } from './tree'
 
 /**
  * Holds the nodes for the UI. Changes are applied to the in-memory list first (so the UI answers
  * immediately) and then saved through the repository as a minimal diff.
  */
-export function useNodes(repo: NodeRepository) {
+export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy' | 'createdByName'> = {}) {
   const [nodes, setNodes] = useState<Node[]>([])
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<Error | null>(null)
@@ -39,12 +39,24 @@ export function useNodes(repo: NodeRepository) {
     [repo],
   )
 
-  const add = useCallback((parentId: string | null, title: string) => apply((n) => addNode(n, parentId, title)), [apply])
+  const { createdBy, createdByName } = author
+  const add = useCallback(
+    (parentId: string | null, title: string) =>
+      apply((n) =>
+        addNode(n, parentId, title, newId(), {
+          createdAt: Date.now(),
+          ...(createdBy ? { createdBy } : {}),
+          ...(createdByName ? { createdByName } : {}),
+        }),
+      ),
+    [apply, createdBy, createdByName],
+  )
+  const assign = useCallback((id: string, assignee: Assignee | null) => apply((n) => setAssignee(n, id, assignee)), [apply])
   const rename = useCallback((id: string, title: string) => apply((n) => renameNode(n, id, title)), [apply])
   const changeNote = useCallback((id: string, note: string) => apply((n) => setNote(n, id, note)), [apply])
   const toggleNode = useCallback((id: string) => apply((n) => toggle(n, id)), [apply])
   const remove = useCallback((id: string) => apply((n) => deleteNode(n, id)), [apply])
   const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, toggle: toggleNode, remove }
+  return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, assign, toggle: toggleNode, remove }
 }

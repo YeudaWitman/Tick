@@ -15,7 +15,31 @@ export function toNode(id: string, data: DocumentData): Node {
     order: typeof data.order === 'number' ? data.order : 0,
   }
   if (typeof data.note === 'string' && data.note) node.note = data.note
+  if (typeof data.createdAt === 'number') node.createdAt = data.createdAt
+  if (typeof data.createdBy === 'string') node.createdBy = data.createdBy
+  if (typeof data.createdByName === 'string') node.createdByName = data.createdByName
+  const assignee = data.assignee
+  if (typeof assignee?.name === 'string' && assignee.name) {
+    node.assignee = typeof assignee.uid === 'string' ? { name: assignee.name, uid: assignee.uid } : { name: assignee.name }
+  }
   return node
+}
+
+/** The document stored for a node. Optional fields are left out when empty. */
+export function toDocument(node: Node): DocumentData {
+  const { id, parentId, title, done, order, note, assignee, createdAt, createdBy, createdByName } = node
+  return {
+    id,
+    parentId,
+    title,
+    done,
+    order,
+    ...(note ? { note } : {}),
+    ...(assignee ? { assignee } : {}),
+    ...(createdAt !== undefined ? { createdAt } : {}),
+    ...(createdBy ? { createdBy } : {}),
+    ...(createdByName ? { createdByName } : {}),
+  }
 }
 
 /** Stores nodes in `spaces/{spaceId}/nodes`, shared by every member of the space. */
@@ -40,9 +64,8 @@ export function firestoreRepository(db: Firestore, spaceId: string): NodeReposit
         const batch = writeBatch(db)
         for (const op of group) {
           if (op.kind === 'set') {
-            const { id, parentId, title, done, order, note } = op.node
-            // set() replaces the whole document, so leaving `note` out removes a cleared note.
-            batch.set(doc(nodes, id), note ? { id, parentId, title, done, order, note } : { id, parentId, title, done, order })
+            // set() replaces the whole document, so leaving a field out removes a cleared value.
+            batch.set(doc(nodes, op.node.id), toDocument(op.node))
           } else {
             batch.delete(doc(nodes, op.id))
           }

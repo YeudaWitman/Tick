@@ -61,6 +61,14 @@ export const en = {
     noteLabel: 'Note',
     notePlaceholder: 'Write a note…',
   },
+  createdBy: 'Created by {{name}}',
+  assignee: {
+    action: 'Assign',
+    title: 'Who is doing this?',
+    newPlaceholder: 'Another name',
+    remove: 'No one',
+    change: 'Assigned to {{name}}. Change',
+  },
   progress: {
     doneOfTotal: '{{done}} of {{total}}',
   },
