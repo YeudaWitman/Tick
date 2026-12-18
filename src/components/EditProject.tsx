@@ -1,0 +1,60 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { NOTE_MAX_LENGTH } from '../tree'
+
+/** Edits a project's name and description. New project settings (icon, type) belong here later. */
+export function EditProject({
+  title,
+  description,
+  onSave,
+  onCancel,
+}: {
+  title: string
+  description: string
+  onSave: (title: string, description: string) => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  const [name, setName] = useState(title)
+  const [text, setText] = useState(description)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onCancel])
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (name.trim()) onSave(name, text)
+  }
+
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <form className="dialog" role="dialog" aria-modal="true" aria-label={t('project.editTitle')} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <h2>{t('project.editTitle')}</h2>
+        <label className="field">
+          <span>{t('project.nameLabel')}</span>
+          <input autoFocus value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t('project.descriptionLabel')}</span>
+          <textarea
+            rows={3}
+            maxLength={NOTE_MAX_LENGTH}
+            value={text}
+            placeholder={t('project.descriptionPlaceholder')}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </label>
+        <div className="dialog-actions">
+          <button type="submit" className="btn btn-primary" disabled={!name.trim()}>
+            {t('common.save')}
+          </button>
+          <button type="button" className="btn" onClick={onCancel}>
+            {t('common.cancel')}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

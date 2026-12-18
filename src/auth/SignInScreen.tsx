@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LanguagePicker } from '../LanguagePicker'
+import { LanguagePicker } from '../components/LanguagePicker'
 import { useAuth } from './AuthContext'
 import { setDemoIntent, setPendingJoinCode } from './pending'
 

@@ -60,3 +60,5 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
 
   return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, assign, toggle: toggleNode, remove }
 }
+
+export type Store = ReturnType<typeof useNodes>

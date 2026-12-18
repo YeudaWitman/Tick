@@ -66,7 +66,7 @@ with sample projects. A guest can later link a Google account and keep the data.
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
   My projects and Settings.
 - The settings page has one setting for now: the language. Add new settings as new sections in
-  `src/SettingsScreen.tsx`.
+  `src/screens/SettingsScreen.tsx`.
 - Supported languages: Hebrew (`he`) and English (`en`). The app picks the saved choice first, then the first
   supported browser language, then falls back to English.
 - Switching language also updates `<html lang>`, `<html dir>` (right-to-left or left-to-right) and the page title.
@@ -92,13 +92,13 @@ with sample projects. A guest can later link a Google account and keep the data.
 | `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |
 | `src/Gate.tsx` | Picks local mode, sign-in, onboarding or the app |
 | `firestore.rules`, `tests/` | Security rules and their tests |
-| `src/App.tsx` | Screens: projects list and project tree, and the app shell |
-| `src/Menu.tsx` | Side drawer menu |
-| `src/SettingsScreen.tsx` | Settings page (language) |
+| `src/App.tsx` | App shell: picks the screen from the route |
+| `src/screens/` | One file per screen: projects list, project tree, settings |
+| `src/hooks/` | Shared hooks (route, people names) |
 | `src/route.ts` | Hash routing (pure parse and build functions, with tests) |
 | `src/icons.tsx` | Inline icons; arrows mirror automatically in right-to-left layouts |
 | `src/i18n/` | i18n setup, language detection (`language.ts`) and translations (`locales/`) |
-| `src/components.tsx` | Shared UI: checkbox, progress ring and bar, add form, confirm dialog |
+| `src/components/` | One file per UI component: task row, checkbox, water header, dialogs, menu and so on |
 | `src/styles.css` | Styles (RTL-friendly, uses logical properties, supports dark mode) |
 | `vite.config.ts` | Vite, Vitest and PWA manifest configuration |
 | `CLAUDE.md` | Guidance for Claude: language rules, architecture, product decisions, roadmap |

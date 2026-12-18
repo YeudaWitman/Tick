@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { AddForm } from '../components/AddForm'
+import { Confirm } from '../components/Confirm'
+import { EditProject } from '../components/EditProject'
+import { TaskRow } from '../components/TaskRow'
+import { WaterHeader } from '../components/WaterHeader'
+import { usePersonName } from '../hooks/usePersonName'
+import { BackIcon, EditIcon, TrashIcon } from '../icons'
+import type { Store } from '../store'
+import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
+
+export function ProjectScreen({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) {
+  const { t } = useTranslation()
+  const { nodes, add, remove, rename, setNote } = store
+  const [editingProject, setEditingProject] = useState(false)
+  const creator = usePersonName()(project.createdBy, project.createdByName)
+  const [confirmId, setConfirmId] = useState<string | null>(null)
+  const pr = progressOf(nodes, project.id)
+  const hasTasks = descendantIds(nodes, project.id).length > 0
+  const confirmNode = confirmId ? nodes.find((n) => n.id === confirmId) : undefined
+
+  const doDelete = () => {
+    if (!confirmNode) return
+    const isProject = confirmNode.parentId === null
+    remove(confirmNode.id)
+    setConfirmId(null)
+    if (isProject) onBack()
+  }
+
+  const confirmCount = confirmNode ? descendantIds(nodes, confirmNode.id).length : 0
+
+  return (
+    <main>
+      <WaterHeader
+        title={project.title}
+        pct={hasTasks ? pr.pct : 0}
+        detail={hasTasks ? t('progress.doneOfTotal', { done: pr.done, total: pr.total }) : t('projects.noTasks')}
+        start={
+          <button type="button" className="btn-icon" onClick={onBack} aria-label={t('project.back')}>
+            <BackIcon />
+          </button>
+        }
+        end={
+          <span className="water-actions-end">
+            <button type="button" className="btn-icon" onClick={() => setEditingProject(true)} aria-label={t('project.edit')}>
+              <EditIcon />
+            </button>
+            <button type="button" className="btn-icon danger" onClick={() => setConfirmId(project.id)} aria-label={t('project.delete')}>
+              <TrashIcon />
+            </button>
+          </span>
+        }
+      />
+
+      {project.note && <p className="project-description">{project.note}</p>}
+      {creator && <p className="project-creator">{t('createdBy', { name: creator })}</p>}
+
+      <ul className="tree" role="tree">
+        {childrenOf(nodes, project.id).map((n, i) => (
+          <TaskRow key={n.id} node={n} store={store} onDelete={setConfirmId} color={i} />
+        ))}
+      </ul>
+
+      <AddForm placeholder={t('project.newTaskPlaceholder')} onAdd={(title) => add(project.id, title)} />
+
+      {editingProject && (
+        <EditProject
+          title={project.title}
+          description={project.note ?? ''}
+          onSave={(title, description) => {
+            rename(project.id, title)
+            setNote(project.id, description)
+            setEditingProject(false)
+          }}
+          onCancel={() => setEditingProject(false)}
+        />
+      )}
+
+      {confirmNode && (
+        <Confirm
+          title={confirmNode.parentId === null ? t('confirm.deleteProjectTitle') : t('confirm.deleteTaskTitle')}
+          body={
+            confirmCount > 0
+              ? t('confirm.bodyWithChildren', { title: confirmNode.title, count: confirmCount })
+              : t('confirm.bodyAlone', { title: confirmNode.title })
+          }
+          confirmLabel={t('common.delete')}
+          onConfirm={doDelete}
+          onCancel={() => setConfirmId(null)}
+        />
+      )}
+    </main>
+  )
+}

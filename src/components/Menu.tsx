@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CloseIcon } from './icons'
-import type { Route } from './route'
-import { useSession } from './session'
+import { CloseIcon } from '../icons'
+import type { Route } from '../route'
+import { useSession } from '../session'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
 export function Menu({

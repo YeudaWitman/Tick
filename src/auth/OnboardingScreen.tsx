@@ -5,7 +5,7 @@ import { writeNodes } from '../data/firestoreRepository'
 import { parseInviteInput } from '../data/invite'
 import { localNodesToImport, markLocalNodesImported } from '../data/localRepository'
 import { InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from '../data/spaces'
-import { LanguagePicker } from '../LanguagePicker'
+import { LanguagePicker } from '../components/LanguagePicker'
 import type { AuthUser } from './AuthContext'
 import { clearDemoIntent, clearPendingJoinCode } from './pending'
 

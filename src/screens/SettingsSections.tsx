@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from './auth/AuthContext'
-import { useErrorText } from './auth/SignInScreen'
-import { Confirm } from './components'
-import { inviteLink } from './data/invite'
-import { convertToFamilySpace, createInvite } from './data/spaces'
-import { useSession } from './session'
+import { useAuth } from '../auth/AuthContext'
+import { useErrorText } from '../auth/SignInScreen'
+import { Confirm } from '../components/Confirm'
+import { inviteLink } from '../data/invite'
+import { convertToFamilySpace, createInvite } from '../data/spaces'
+import { useSession } from '../session'
 
 /** Who is signed in, with sign-out, or the way to keep a guest session. Only in cloud mode. */
 export function AccountSection() {

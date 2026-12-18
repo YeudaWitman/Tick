@@ -15,7 +15,7 @@ import { getFirebase } from './firebase/app'
 import { isFirebaseConfigured } from './firebase/config'
 import { i18n } from './i18n'
 import { SessionContext, type Session } from './session'
-import { useRoute } from './useRoute'
+import { useRoute } from './hooks/useRoute'
 
 /**
  * Decides what to show:

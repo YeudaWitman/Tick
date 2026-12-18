@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { BackIcon } from './icons'
-import { LanguagePicker } from './LanguagePicker'
+import { BackIcon } from '../icons'
+import { LanguagePicker } from '../components/LanguagePicker'
 import { AccountSection, SpaceSection } from './SettingsSections'
 
 /** Settings page. Each setting is its own section, so new ones can be added below the language. */

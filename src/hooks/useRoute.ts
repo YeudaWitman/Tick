@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { parseRoute, routeToHash, type Route } from './route'
+import { parseRoute, routeToHash, type Route } from '../route'
 
 /** Current route from the URL hash, and a function to navigate. */
 export function useRoute(): [Route, (route: Route) => void] {
