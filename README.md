@@ -54,6 +54,23 @@ for sign-in. A custom domain is added in the console under Hosting > Add custom 
 Authentication > Settings > Authorized domains. `sw.js`, `index.html` and the manifest are served with `no-cache` so
 updates reach installed apps quickly.
 
+## Automatic deploy (GitHub Actions)
+
+`.github/workflows/ci-deploy.yml` runs on every push and pull request: unit tests, type-check and build, and the
+security rules tests (with the Firestore emulator). A push to `master` that passes is then published to Firebase
+(Hosting and Firestore rules). `npm run deploy` stays available for emergencies.
+
+One-time setup:
+
+1. In the Google Cloud console (project `tick-main`) > IAM > Service accounts, create `github-deploy` and give it the
+   roles **Firebase Hosting Admin**, **Firebase Rules Admin** and **Cloud Datastore Index Admin** (or the single role
+   **Firebase Admin**, simpler but broader). Create a JSON key for it.
+2. In the GitHub repository > Settings > Secrets and variables > Actions, add the secret `FIREBASE_SERVICE_ACCOUNT`
+   with the whole JSON as its value, and delete the downloaded JSON file afterwards.
+3. In the same page, under Variables, add the six `VITE_FIREBASE_*` values from `.env.local` (public values).
+4. Optional: Settings > Environments > `production` to require an approval before each deploy, and a branch rule on
+   `master` that requires the `verify` check.
+
 Local emulators (no real project needed, Java required): `npm run emulators`, then in another terminal
 `VITE_USE_EMULATORS=true npm run dev`. Rules tests: `npm run test:rules`.
 
