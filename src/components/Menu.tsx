@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CloseIcon } from '../icons'
 import type { Route } from '../route'
 import { useSession } from '../session'
+import { VersionLabel } from './VersionLabel'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
 export const Menu = ({
@@ -81,6 +82,7 @@ export const Menu = ({
             </button>
           </li>
         </ul>
+        <VersionLabel />
       </nav>
     </div>
   )

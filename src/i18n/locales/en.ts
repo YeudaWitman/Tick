@@ -19,6 +19,7 @@ export const en = {
     settings: 'Settings',
     signIn: 'Sign in',
     comingSoon: 'Coming soon',
+    version: 'Version {{version}}',
     account: 'Account',
   },
   settings: {

@@ -21,6 +21,7 @@ export const he: TranslationTree = {
     settings: 'הגדרות',
     signIn: 'התחברות',
     comingSoon: 'בקרוב',
+    version: 'גרסה {{version}}',
     account: 'חשבון',
   },
   settings: {
