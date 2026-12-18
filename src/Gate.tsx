@@ -24,7 +24,7 @@ import { useRoute } from './hooks/useRoute'
  *  - signed in without a space: create or join one (or build the demo space);
  *  - signed in with a space: the app, saving to that space in Firestore.
  */
-export function Gate() {
+export const Gate = () => {
   if (!isFirebaseConfigured) return <App repo={localRepository} />
   return (
     <AuthProvider>
@@ -34,12 +34,12 @@ export function Gate() {
 }
 
 /** A short technical hint shown under the error, such as a Firestore error code. */
-function errorDetail(e: unknown): string {
+const errorDetail = (e: unknown): string => {
   const code = (e as { code?: string }).code
   return code ?? (e instanceof Error ? e.message : 'unknown')
 }
 
-function Splash() {
+const Splash = () => {
   const { t } = useTranslation()
   return (
     <main className="centered standalone">
@@ -48,7 +48,7 @@ function Splash() {
   )
 }
 
-function ErrorScreen({ detail }: { detail?: string }) {
+const ErrorScreen = ({ detail }: { detail?: string }) => {
   const { t } = useTranslation()
   const auth = useAuth()!
   return (
@@ -62,7 +62,7 @@ function ErrorScreen({ detail }: { detail?: string }) {
   )
 }
 
-function CloudGate() {
+const CloudGate = () => {
   const auth = useAuth()!
   const [route] = useRoute()
   const joinCode = route.name === 'join' ? route.code : getPendingJoinCode()
@@ -77,7 +77,7 @@ function CloudGate() {
   }
 }
 
-function SignedIn({ user, joinCode }: { user: AuthUser; joinCode: string | null }) {
+const SignedIn = ({ user, joinCode }: { user: AuthUser; joinCode: string | null }) => {
   const { db } = getFirebase()
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined) // undefined = still loading
   const [failed, setFailed] = useState<string | null>(null)
@@ -93,7 +93,7 @@ function SignedIn({ user, joinCode }: { user: AuthUser; joinCode: string | null 
 }
 
 /** Creates a private sandbox space with sample projects for someone trying the app as a guest. */
-function DemoCreator({ db, user, onFailed }: { db: Firestore; user: AuthUser; onFailed: () => void }) {
+const DemoCreator = ({ db, user, onFailed }: { db: Firestore; user: AuthUser; onFailed: () => void }) => {
   const started = useRef(false)
 
   useEffect(() => {
@@ -115,7 +115,7 @@ function DemoCreator({ db, user, onFailed }: { db: Firestore; user: AuthUser; on
   return <Splash />
 }
 
-function SpaceLoader({ db, user, spaceId }: { db: Firestore; user: AuthUser; spaceId: string }) {
+const SpaceLoader = ({ db, user, spaceId }: { db: Firestore; user: AuthUser; spaceId: string }) => {
   const [space, setSpace] = useState<SpaceInfo | null | undefined>(undefined)
   const [members, setMembers] = useState<Member[]>([])
   const [failed, setFailed] = useState<string | null>(null)

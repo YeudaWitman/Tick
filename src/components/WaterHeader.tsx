@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 // The water surface is a clip-path polygon, so the same text can be drawn twice:
 // dark above the water and white inside it, at any percentage and header height.
-function waterClip(pct: number) {
+const waterClip = (pct: number) => {
   const level = 100 - pct
   const amplitude = pct === 0 || pct === 100 ? 0 : 10
   const offset = pct === 0 ? 2 : pct === 100 ? -2 : 0
@@ -15,7 +15,7 @@ function waterClip(pct: number) {
 }
 
 /** Project header that fills with water as the project progresses. */
-export function WaterHeader({
+export const WaterHeader = ({
   title,
   pct,
   detail,
@@ -27,7 +27,7 @@ export function WaterHeader({
   detail: string
   start: ReactNode
   end: ReactNode
-}) {
+}) => {
   const content = (
     <>
       <div className="water-text">

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ASSIGNEE_NAME_MAX_LENGTH, type Assignee } from '../tree'
 
 /** Chooses who is doing a task: a family member, a name used before, or a new name. */
-export function AssigneePicker({
+export const AssigneePicker = ({
   current,
   people,
   onPick,
@@ -13,7 +13,7 @@ export function AssigneePicker({
   people: Assignee[]
   onPick: (assignee: Assignee | null) => void
   onCancel: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   useEffect(() => {

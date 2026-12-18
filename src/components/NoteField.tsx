@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NOTE_MAX_LENGTH } from '../tree'
 
 /** A note that reads as plain text and is edited in place. Saves when you leave it; Escape discards the edit. */
-export function NoteField({ note, onSave }: { note: string; onSave: (note: string) => void }) {
+export const NoteField = ({ note, onSave }: { note: string; onSave: (note: string) => void }) => {
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null) // null = not being edited, so show the stored note
   const ref = useRef<HTMLTextAreaElement>(null)

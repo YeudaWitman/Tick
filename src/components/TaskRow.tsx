@@ -12,7 +12,7 @@ import { Checkbox } from './Checkbox'
 import { NoteField } from './NoteField'
 import { ProgressLabel } from './ProgressLabel'
 
-export function TaskRow({
+export const TaskRow = ({
   node,
   store,
   onDelete,
@@ -23,7 +23,7 @@ export function TaskRow({
   onDelete: (id: string) => void
   /** Set on top-level tasks only: picks the color of the group header. */
   color?: number
-}) {
+}) => {
   const { t } = useTranslation()
   const { nodes, add, rename, setNote, toggle, assign } = store
   const personName = usePersonName()

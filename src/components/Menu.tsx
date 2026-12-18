@@ -5,7 +5,7 @@ import type { Route } from '../route'
 import { useSession } from '../session'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
-export function Menu({
+export const Menu = ({
   current,
   onNavigate,
   onClose,
@@ -13,7 +13,7 @@ export function Menu({
   current: Route
   onNavigate: (route: Route) => void
   onClose: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   const session = useSession()
   const firstItem = useRef<HTMLButtonElement>(null)

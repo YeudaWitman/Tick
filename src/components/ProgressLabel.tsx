@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Progress } from '../tree'
 
 /** Percent + "done/total", so the number is never a mystery. */
-export function ProgressLabel({ p }: { p: Progress }) {
+export const ProgressLabel = ({ p }: { p: Progress }) => {
   const { t } = useTranslation()
   if (p.total === 0) return null
   const counts = t('progress.doneOfTotal', { done: p.done, total: p.total })

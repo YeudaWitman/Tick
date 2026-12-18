@@ -1,6 +1,6 @@
 import type { Check } from '../tree'
 
-export function Checkbox({ state, onClick, label }: { state: Check; onClick: () => void; label: string }) {
+export const Checkbox = ({ state, onClick, label }: { state: Check; onClick: () => void; label: string }) => {
   return (
     <button
       type="button"

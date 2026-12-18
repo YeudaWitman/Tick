@@ -9,7 +9,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { useSession } from './session'
 import { useNodes } from './store'
 
-export function App({ repo }: { repo: NodeRepository }) {
+export const App = ({ repo }: { repo: NodeRepository }) => {
   const { t } = useTranslation()
   const session = useSession()
   const uid = session?.user.uid

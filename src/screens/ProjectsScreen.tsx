@@ -6,7 +6,7 @@ import { MenuIcon } from '../icons'
 import type { Store } from '../store'
 import { childrenOf, descendantIds, progressOf } from '../tree'
 
-export function ProjectsScreen({
+export const ProjectsScreen = ({
   store,
   onOpen,
   onOpenMenu,
@@ -14,7 +14,7 @@ export function ProjectsScreen({
   store: Store
   onOpen: (id: string) => void
   onOpenMenu: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   const { nodes, add } = store
   const projects = childrenOf(nodes, null)

@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext'
 import { setDemoIntent, setPendingJoinCode } from './pending'
 
 /** Maps a Firebase error code to a translated message. */
-function useErrorText() {
+const useErrorText = () => {
   const { t } = useTranslation()
   return (code: string | undefined): string => {
     switch (code) {
@@ -28,7 +28,7 @@ function useErrorText() {
 export { useErrorText }
 
 /** Shown to signed-out people: Google, email link, or continue as a guest (the demo, or joining an invite). */
-export function SignInScreen({ joinCode }: { joinCode: string | null }) {
+export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
   const { t } = useTranslation()
   const auth = useAuth()!
   const errorText = useErrorText()

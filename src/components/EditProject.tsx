@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NOTE_MAX_LENGTH } from '../tree'
 
 /** Edits a project's name and description. New project settings (icon, type) belong here later. */
-export function EditProject({
+export const EditProject = ({
   title,
   description,
   onSave,
@@ -13,7 +13,7 @@ export function EditProject({
   description: string
   onSave: (title: string, description: string) => void
   onCancel: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   const [name, setName] = useState(title)
   const [text, setText] = useState(description)

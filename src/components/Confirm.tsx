@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function Confirm({
+export const Confirm = ({
   title,
   body,
   confirmLabel,
@@ -13,7 +13,7 @@ export function Confirm({
   confirmLabel: string
   onConfirm: () => void
   onCancel: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()

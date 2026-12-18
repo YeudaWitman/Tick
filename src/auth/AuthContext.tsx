@@ -51,11 +51,11 @@ const toAuthUser = (user: User): AuthUser => ({
 })
 
 /** Removes the one-time sign-in parameters from the address bar but keeps the #/route. */
-function cleanUrl() {
+const cleanUrl = () => {
   history.replaceState(null, '', location.pathname + location.hash)
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { auth } = getFirebase()
   const [state, setState] = useState<AuthState>({ status: 'loading' })
   const [emailLinkPending, setEmailLinkPending] = useState(false)

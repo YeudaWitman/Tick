@@ -10,7 +10,7 @@ import { BackIcon, EditIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
 import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
 
-export function ProjectScreen({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) {
+export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
   const { nodes, add, remove, rename, setNote } = store
   const [editingProject, setEditingProject] = useState(false)

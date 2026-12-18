@@ -50,7 +50,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/entitlements.ts`: plan limits in one place. Defined but not enforced yet; the paywall stays hidden.
 - `firestore.rules` + `tests/firestore.rules.test.ts`: access control. Change rules and tests together.
 - `src/App.tsx`, `src/screens/`, `src/components/`, `src/hooks/`: UI only. One component per file, named after it
-  (`components/TaskRow.tsx`), imported directly, no barrel files. Components render state and
+  (`components/TaskRow.tsx`), imported directly, no barrel files. Components and hooks are arrow functions
+  (`export const Tank = (...) => {...}`). Components render state and
   call store actions; they contain no business rules.
 - `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`). Add new screens there first.
 - `src/i18n/`: `language.ts` has the pure detection logic (saved choice, then browser language, then English);

@@ -8,7 +8,7 @@ import { convertToFamilySpace, createInvite } from '../data/spaces'
 import { useSession } from '../session'
 
 /** Who is signed in, with sign-out, or the way to keep a guest session. Only in cloud mode. */
-export function AccountSection() {
+export const AccountSection = () => {
   const { t } = useTranslation()
   const session = useSession()
   const auth = useAuth()
@@ -70,7 +70,7 @@ export function AccountSection() {
 }
 
 /** The family space: its members and an invite link. Only in cloud mode. */
-export function SpaceSection() {
+export const SpaceSection = () => {
   const { t } = useTranslation()
   const session = useSession()
   const [link, setLink] = useState<string | null>(null)

@@ -10,7 +10,7 @@ import type { AuthUser } from './AuthContext'
 import { clearDemoIntent, clearPendingJoinCode } from './pending'
 
 /** First screen for someone with no space yet: create a family space, or join one with an invite. */
-export function OnboardingScreen({ db, user, joinCode }: { db: Firestore; user: AuthUser; joinCode: string | null }) {
+export const OnboardingScreen = ({ db, user, joinCode }: { db: Firestore; user: AuthUser; joinCode: string | null }) => {
   const { t } = useTranslation()
   const [displayName, setDisplayName] = useState(user.displayName ?? '')
   const [spaceName, setSpaceName] = useState<string>(t('onboarding.defaultSpaceName'))

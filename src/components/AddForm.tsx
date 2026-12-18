@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function AddForm({
+export const AddForm = ({
   placeholder,
   onAdd,
   autoFocus = false,
@@ -11,7 +11,7 @@ export function AddForm({
   onAdd: (title: string) => void
   autoFocus?: boolean
   onCancel?: () => void
-}) {
+}) => {
   const { t } = useTranslation()
   const [value, setValue] = useState('')
   const ref = useRef<HTMLInputElement>(null)

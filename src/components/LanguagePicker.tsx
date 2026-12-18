@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SUPPORTED_LANGUAGES, setLanguage } from '../i18n'
 
 /** Radio choice of the app language. Each language is named in its own language and direction. */
-export function LanguagePicker() {
+export const LanguagePicker = () => {
   const { i18n } = useTranslation()
   return (
     <div className="choices" role="radiogroup">

@@ -4,7 +4,7 @@ import { LanguagePicker } from '../components/LanguagePicker'
 import { AccountSection, SpaceSection } from './SettingsSections'
 
 /** Settings page. Each setting is its own section, so new ones can be added below the language. */
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+export const SettingsScreen = ({ onBack }: { onBack: () => void }) => {
   const { t } = useTranslation()
 
   return (
