@@ -75,6 +75,14 @@ describe('chunk', () => {
     expect(chunk([], 3)).toEqual([])
   })
 
+  it('notices a due date change', () => {
+    const base = [node('a')]
+    expect(diffNodes(base, [node('a', { dueDate: '2026-12-25' })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { dueDate: '2026-12-25' })], [node('a', { dueDate: '2026-12-26' })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { dueDate: '2026-12-25' })], base).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(isEmptyChange(diffNodes([node('a', { dueDate: '2026-12-25' })], [node('a', { dueDate: '2026-12-25' })]))).toBe(true)
+  })
+
   it('notices a quantity or unit change', () => {
     const base = [node('a')]
     expect(diffNodes(base, [node('a', { quantity: 2 })]).upserts.map((n) => n.id)).toEqual(['a'])

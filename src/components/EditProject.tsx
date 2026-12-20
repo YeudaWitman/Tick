@@ -1,22 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NOTE_MAX_LENGTH } from '../tree'
+import { NOTE_MAX_LENGTH, isValidDueDate } from '../tree'
 
 /** Edits a project's name and description. New project settings (icon, type) belong here later. */
 export const EditProject = ({
   title,
   description,
+  dueDate,
   onSave,
   onCancel,
 }: {
   title: string
   description: string
-  onSave: (title: string, description: string) => void
+  dueDate: string | undefined
+  onSave: (title: string, description: string, dueDate: string | null) => void
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
   const [name, setName] = useState(title)
   const [text, setText] = useState(description)
+  const [due, setDue] = useState(dueDate ?? '')
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     window.addEventListener('keydown', onKey)
@@ -25,7 +28,7 @@ export const EditProject = ({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim()) onSave(name, text)
+    if (name.trim()) onSave(name, text, isValidDueDate(due) ? due : null)
   }
 
   return (
@@ -45,6 +48,10 @@ export const EditProject = ({
             placeholder={t('project.descriptionPlaceholder')}
             onChange={(e) => setText(e.target.value)}
           />
+        </label>
+        <label className="field">
+          <span>{t('project.dueDateLabel')}</span>
+          <input type="date" dir="ltr" value={due} onChange={(e) => setDue(e.target.value)} />
         </label>
         <div className="dialog-actions">
           <button type="submit" className="btn btn-primary" disabled={!name.trim()}>

@@ -49,6 +49,7 @@ export const en = {
     nameLabel: 'Name',
     descriptionLabel: 'Description',
     descriptionPlaceholder: 'What is this project about?',
+    dueDateLabel: 'Due date (optional)',
   },
   task: {
     addSubtask: '+ Subtask',
@@ -81,6 +82,17 @@ export const en = {
     save: 'Done',
     remove: 'Remove',
     change: 'Quantity {{value}}. Change',
+  },
+  dueDate: {
+    action: 'Due date',
+    label: 'Due date',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    yesterday: 'Yesterday',
+    save: 'Done',
+    remove: 'Remove',
+    change: 'Due {{value}}. Change',
+    changeOverdue: 'Overdue, due {{value}}. Change',
   },
   progress: {
     doneOfTotal: '{{done}} of {{total}}',

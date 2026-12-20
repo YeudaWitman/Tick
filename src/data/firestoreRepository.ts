@@ -1,5 +1,5 @@
 import { collection, doc, onSnapshot, writeBatch, type DocumentData, type Firestore } from 'firebase/firestore'
-import type { Node } from '../tree'
+import { isValidDueDate, type Node } from '../tree'
 import { chunk, type NodeRepository } from './repository'
 
 // Firestore allows 500 operations per batch; stay well below it.
@@ -26,12 +26,13 @@ export function toNode(id: string, data: DocumentData): Node {
     node.quantity = data.quantity
     if (typeof data.unit === 'string' && data.unit) node.unit = data.unit
   }
+  if (typeof data.dueDate === 'string' && isValidDueDate(data.dueDate)) node.dueDate = data.dueDate
   return node
 }
 
 /** The document stored for a node. Optional fields are left out when empty. */
 export function toDocument(node: Node): DocumentData {
-  const { id, parentId, title, done, order, note, assignee, quantity, unit, createdAt, createdBy, createdByName } = node
+  const { id, parentId, title, done, order, note, assignee, quantity, unit, dueDate, createdAt, createdBy, createdByName } = node
   return {
     id,
     parentId,
@@ -41,6 +42,7 @@ export function toDocument(node: Node): DocumentData {
     ...(note ? { note } : {}),
     ...(assignee ? { assignee } : {}),
     ...(quantity ? { quantity, ...(unit ? { unit } : {}) } : {}),
+    ...(dueDate ? { dueDate } : {}),
     ...(createdAt !== undefined ? { createdAt } : {}),
     ...(createdBy ? { createdBy } : {}),
     ...(createdByName ? { createdByName } : {}),
