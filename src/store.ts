@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
-import { addNode, deleteNode, newId, renameNode, setAssignee, setNote, toggle, type Assignee, type Creation, type Node } from './tree'
+import { addNode, deleteNode, newId, renameNode, setAssignee, setNote, setQuantity, toggle, type Assignee, type Creation, type Node } from './tree'
 
 /**
  * Holds the nodes for the UI. Changes are applied to the in-memory list first (so the UI answers
@@ -54,11 +54,15 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
   const assign = useCallback((id: string, assignee: Assignee | null) => apply((n) => setAssignee(n, id, assignee)), [apply])
   const rename = useCallback((id: string, title: string) => apply((n) => renameNode(n, id, title)), [apply])
   const changeNote = useCallback((id: string, note: string) => apply((n) => setNote(n, id, note)), [apply])
+  const changeQuantity = useCallback(
+    (id: string, quantity: number | null, unit?: string) => apply((n) => setQuantity(n, id, quantity, unit)),
+    [apply],
+  )
   const toggleNode = useCallback((id: string) => apply((n) => toggle(n, id)), [apply])
   const remove = useCallback((id: string) => apply((n) => deleteNode(n, id)), [apply])
   const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, assign, toggle: toggleNode, remove }
+  return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, setQuantity: changeQuantity, assign, toggle: toggleNode, remove }
 }
 
 export type Store = ReturnType<typeof useNodes>

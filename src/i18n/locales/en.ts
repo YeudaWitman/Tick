@@ -70,6 +70,18 @@ export const en = {
     remove: 'No one',
     change: 'Assigned to {{name}}. Change',
   },
+  quantity: {
+    action: 'Quantity',
+    title: 'Quantity',
+    amountLabel: 'Amount',
+    unitLabel: 'Unit (optional)',
+    unitPlaceholder: 'kg, liters, packs…',
+    increase: 'One more',
+    decrease: 'One less',
+    save: 'Done',
+    remove: 'Remove',
+    change: 'Quantity {{value}}. Change',
+  },
   progress: {
     doneOfTotal: '{{done}} of {{total}}',
   },

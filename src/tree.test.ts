@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -199,5 +199,69 @@ describe('setAssignee', () => {
 
   it('cuts very long names', () => {
     expect(setAssignee(nodes, 'a', { name: 'x'.repeat(100) })[0].assignee?.name).toHaveLength(ASSIGNEE_NAME_MAX_LENGTH)
+  })
+})
+
+describe('quantity', () => {
+  const nodes = addNode(addNode([], null, 'list', 'p'), 'p', 'milk', 'm')
+
+  it('sets an amount with an optional unit', () => {
+    const withUnit = setQuantity(nodes, 'm', 2, ' liters ').find((n) => n.id === 'm')!
+    expect(withUnit.quantity).toBe(2)
+    expect(withUnit.unit).toBe('liters')
+    const plain = setQuantity(nodes, 'm', 3).find((n) => n.id === 'm')!
+    expect(plain.quantity).toBe(3)
+    expect('unit' in plain).toBe(false)
+  })
+
+  it('rounds to two decimals and caps very large amounts', () => {
+    expect(setQuantity(nodes, 'm', 1.2345).find((n) => n.id === 'm')!.quantity).toBe(1.23)
+    expect(setQuantity(nodes, 'm', 5_000_000).find((n) => n.id === 'm')!.quantity).toBe(QUANTITY_MAX)
+  })
+
+  it('clears both fields for null, zero, negative or invalid amounts', () => {
+    const set = setQuantity(nodes, 'm', 2, 'kg')
+    for (const bad of [null, 0, -1, NaN, Infinity, 0.004]) {
+      const cleared = setQuantity(set, 'm', bad, 'kg').find((n) => n.id === 'm')!
+      expect('quantity' in cleared).toBe(false)
+      expect('unit' in cleared).toBe(false)
+    }
+  })
+
+  it('cuts a long unit and drops a blank one', () => {
+    expect(setQuantity(nodes, 'm', 1, 'x'.repeat(50)).find((n) => n.id === 'm')!.unit).toHaveLength(QUANTITY_UNIT_MAX_LENGTH)
+    expect('unit' in setQuantity(nodes, 'm', 1, '   ').find((n) => n.id === 'm')!).toBe(false)
+  })
+
+  it('does not touch other nodes or progress', () => {
+    const after = setQuantity(nodes, 'm', 4, 'kg')
+    expect(after.find((n) => n.id === 'p')).toEqual(nodes.find((n) => n.id === 'p'))
+    expect(progressOf(after, 'p')).toEqual(progressOf(nodes, 'p'))
+  })
+
+  it('formats with and without a unit', () => {
+    expect(formatQuantity(2)).toBe('2')
+    expect(formatQuantity(0.5, 'l')).toBe('0.5 l')
+  })
+
+  it('is ignored for a node that has subtasks', () => {
+    const withKid = addNode(nodes, 'm', 'organic', 'o')
+    expect(setQuantity(withKid, 'm', 2, 'l')).toBe(withKid)
+  })
+
+  it('is dropped from a task when it gets its first subtask', () => {
+    const withQty = setQuantity(nodes, 'm', 2, 'l')
+    const parent = addNode(withQty, 'm', 'organic', 'o').find((n) => n.id === 'm')!
+    expect('quantity' in parent).toBe(false)
+    expect('unit' in parent).toBe(false)
+    expect(setQuantity(nodes, 'm', 2, 'l').find((n) => n.id === 'm')!.quantity).toBe(2)
+  })
+
+  it('lists units by how often they are used', () => {
+    let n = addNode(nodes, 'p', 'rice', 'r')
+    n = addNode(n, 'p', 'beans', 'b')
+    n = setQuantity(setQuantity(setQuantity(n, 'm', 1, 'l'), 'r', 2, 'kg'), 'b', 1, 'kg')
+    expect(unitsInUse(n)).toEqual(['kg', 'l'])
+    expect(unitsInUse(nodes)).toEqual([])
   })
 })

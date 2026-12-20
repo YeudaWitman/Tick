@@ -4,6 +4,8 @@
 export const MAX_DEPTH = 3 // levels of tasks below the project (project itself is depth 0)
 export const NOTE_MAX_LENGTH = 500
 export const ASSIGNEE_NAME_MAX_LENGTH = 60
+export const QUANTITY_UNIT_MAX_LENGTH = 20
+export const QUANTITY_MAX = 1_000_000
 
 /** Who is doing a task. `uid` is set for space members; people without an account have only a name. */
 export interface Assignee {
@@ -28,6 +30,10 @@ export interface Node extends Creation {
   /** Optional free text. Absent (never an empty string) when there is no note. */
   note?: string
   assignee?: Assignee
+  /** Optional amount, such as 3 (shirts) or 2 with the unit "kg". Always positive; absent when not set. */
+  quantity?: number
+  /** Optional unit text. Only ever present together with `quantity`. */
+  unit?: string
 }
 
 export interface Progress {
@@ -120,7 +126,15 @@ export function addNode(
   const order = siblings.length ? Math.max(...siblings.map((s) => s.order)) + 1 : 0
   // A parent that just gained its first child stops being a leaf; reset its stored flag so it
   // derives from its (new, undone) child — i.e. a finished task reopens automatically.
-  const base = parentId === null ? nodes : nodes.map((n) => (n.id === parentId ? { ...n, done: false } : n))
+  // Quantity belongs to leaves only, so the parent gives it up as well.
+  const base =
+    parentId === null
+      ? nodes
+      : nodes.map((n) => {
+          if (n.id !== parentId) return n
+          const { quantity: _q, unit: _u, ...rest } = n
+          return { ...rest, done: false }
+        })
   return [...base, { ...creation, id, parentId, title: clean, done: false, order }]
 }
 
@@ -149,6 +163,33 @@ export function setAssignee(nodes: Node[], id: string, assignee: Assignee | null
     if (!name) return rest
     return { ...rest, assignee: assignee?.uid ? { name, uid: assignee.uid } : { name } }
   })
+}
+
+/**
+ * Sets a leaf's quantity and unit; nodes with children are left alone. A missing, zero, negative or non-numeric amount clears both.
+ * The amount is rounded to two decimals and capped at QUANTITY_MAX; the unit is trimmed and cut to
+ * QUANTITY_UNIT_MAX_LENGTH, and is dropped when blank.
+ */
+export function setQuantity(nodes: Node[], id: string, quantity: number | null, unit = ''): Node[] {
+  if (nodes.some((n) => n.parentId === id)) return nodes
+  const amount = quantity !== null && Number.isFinite(quantity) ? Math.min(Math.round(quantity * 100) / 100, QUANTITY_MAX) : 0
+  const cleanUnit = unit.trim().slice(0, QUANTITY_UNIT_MAX_LENGTH).trim()
+  return nodes.map((n) => {
+    if (n.id !== id) return n
+    const { quantity: _q, unit: _u, ...rest } = n
+    if (!(amount > 0)) return rest
+    return cleanUnit ? { ...rest, quantity: amount, unit: cleanUnit } : { ...rest, quantity: amount }
+  })
+}
+
+/** Text for a quantity chip: "2" or "2 kg". */
+export const formatQuantity = (quantity: number, unit?: string): string => (unit ? `${quantity} ${unit}` : `${quantity}`)
+
+/** The units used in the list, most used first. Offered as suggestions when typing a unit. */
+export function unitsInUse(nodes: Node[]): string[] {
+  const counts = new Map<string, number>()
+  for (const n of nodes) if (n.unit) counts.set(n.unit, (counts.get(n.unit) ?? 0) + 1)
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([unit]) => unit)
 }
 
 /** Deletes the node and its whole subtree. */
