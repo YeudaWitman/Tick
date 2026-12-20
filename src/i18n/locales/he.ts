@@ -72,6 +72,18 @@ export const he: TranslationTree = {
     remove: 'אף אחד',
     change: 'משויך ל{{name}}. שינוי',
   },
+  quantity: {
+    action: 'כמות',
+    title: 'כמות',
+    amountLabel: 'מספר',
+    unitLabel: 'יחידה (לא חובה)',
+    unitPlaceholder: 'ק״ג, ליטר, חבילות…',
+    increase: 'אחד יותר',
+    decrease: 'אחד פחות',
+    save: 'סיום',
+    remove: 'הסר',
+    change: 'כמות {{value}}. שינוי',
+  },
   progress: {
     doneOfTotal: '{{done}} מתוך {{total}}',
   },

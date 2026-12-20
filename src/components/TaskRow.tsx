@@ -4,13 +4,14 @@ import { usePeople } from '../hooks/usePeople'
 import { usePersonName } from '../hooks/usePersonName'
 import { ChevronIcon } from '../icons'
 import type { Store } from '../store'
-import { MAX_DEPTH, canAddChild, checkState, childrenOf, progressOf, type Node } from '../tree'
+import { MAX_DEPTH, canAddChild, checkState, childrenOf, formatQuantity, progressOf, unitsInUse, type Node } from '../tree'
 import { AddForm } from './AddForm'
 import { AssigneePicker } from './AssigneePicker'
 import { Bar } from './Bar'
 import { Checkbox } from './Checkbox'
 import { NoteField } from './NoteField'
 import { ProgressLabel } from './ProgressLabel'
+import { QuantityEditor } from './QuantityEditor'
 
 export const TaskRow = ({
   node,
@@ -25,11 +26,13 @@ export const TaskRow = ({
   color?: number
 }) => {
   const { t } = useTranslation()
-  const { nodes, add, rename, setNote, toggle, assign } = store
+  const { nodes, add, rename, setNote, setQuantity, toggle, assign } = store
   const personName = usePersonName()
   const people = usePeople(nodes)
   const [picking, setPicking] = useState(false)
   const closePicker = useCallback(() => setPicking(false), [])
+  const [quantifying, setQuantifying] = useState(false)
+  const closeQuantity = useCallback(() => setQuantifying(false), [])
   const assigneeName = node.assignee && personName(node.assignee.uid, node.assignee.name)
   const kids = childrenOf(nodes, node.id)
   const [open, setOpen] = useState(true)
@@ -104,12 +107,37 @@ export const TaskRow = ({
 
       {hasKids && <Bar pct={pr.pct} />}
 
-      {assigneeName && (
+      {(assigneeName || (!hasKids && node.quantity !== undefined)) && (
         <div className="row-meta">
-          <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
-            {assigneeName}
-          </button>
+          {!hasKids && node.quantity !== undefined && (
+            <button
+              type="button"
+              className="quantity"
+              onClick={() => setQuantifying(true)}
+              aria-label={t('quantity.change', { value: formatQuantity(node.quantity, node.unit) })}
+            >
+              {formatQuantity(node.quantity, node.unit)}
+            </button>
+          )}
+          {assigneeName && (
+            <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
+              {assigneeName}
+            </button>
+          )}
         </div>
+      )}
+
+      {quantifying && !hasKids && (
+        <QuantityEditor
+          quantity={node.quantity}
+          unit={node.unit}
+          units={unitsInUse(nodes)}
+          onSave={(quantity, unit) => {
+            setQuantity(node.id, quantity, unit)
+            setQuantifying(false)
+          }}
+          onCancel={closeQuantity}
+        />
       )}
 
       {/* An empty note only shows while the row menu is open, so the list stays clean. */}
@@ -127,6 +155,17 @@ export const TaskRow = ({
               }}
             >
               {t('task.addSubtask')}
+            </button>
+          )}
+          {!hasKids && (
+            <button
+              className="btn"
+              onClick={() => {
+                setQuantifying(true)
+                setMenu(false)
+              }}
+            >
+              {t('quantity.action')}
             </button>
           )}
           <button

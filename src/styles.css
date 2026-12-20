@@ -242,3 +242,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* task notes */
 .note { display: block; width: calc(100% - 44px); margin: 0 0 6px; margin-inline-start: 44px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; resize: none; overflow: hidden; overflow-wrap: anywhere; }
 .note:focus { outline: 2px solid var(--primary); outline-offset: 0; color: inherit; }
+
+/* quantity */
+.quantity { position: relative; border: 0; border-radius: 999px; padding: 3px 10px; background: var(--line); color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.quantity::after { content: ''; position: absolute; inset: -8px -4px; }
+.quantity-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; margin-inline-start: 44px; }
+.stepper { direction: ltr; display: flex; align-items: center; gap: 4px; }
+.stepper input { width: 4.5rem; padding: 8px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
+.quantity-editor .unit { flex: 1; min-width: 7rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
+.quantity-editor input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.quantity-editor .actions { flex-basis: 100%; }
+

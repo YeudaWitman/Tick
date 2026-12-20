@@ -107,6 +107,18 @@ describe('members and nodes', () => {
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: '' } }))
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', assignee: { name: 'Noa', extra: 1 } }))
   })
+  it('accepts a valid quantity and rejects malformed ones', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 2 }))
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 0.5, unit: 'kg' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 0 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: -3 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: '2' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 2000000 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', unit: 'kg' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 1, unit: 'x'.repeat(21) }))
+  })
   it('refuses creating a node in someone else\'s name', async () => {
     await seed()
     const db = as('owner')

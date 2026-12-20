@@ -74,4 +74,12 @@ describe('chunk', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
     expect(chunk([], 3)).toEqual([])
   })
+
+  it('notices a quantity or unit change', () => {
+    const base = [node('a')]
+    expect(diffNodes(base, [node('a', { quantity: 2 })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { quantity: 2 })], [node('a', { quantity: 2, unit: 'kg' })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { quantity: 2 })], base).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(isEmptyChange(diffNodes([node('a', { quantity: 2, unit: 'kg' })], [node('a', { quantity: 2, unit: 'kg' })]))).toBe(true)
+  })
 })

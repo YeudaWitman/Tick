@@ -22,12 +22,16 @@ export function toNode(id: string, data: DocumentData): Node {
   if (typeof assignee?.name === 'string' && assignee.name) {
     node.assignee = typeof assignee.uid === 'string' ? { name: assignee.name, uid: assignee.uid } : { name: assignee.name }
   }
+  if (typeof data.quantity === 'number' && data.quantity > 0) {
+    node.quantity = data.quantity
+    if (typeof data.unit === 'string' && data.unit) node.unit = data.unit
+  }
   return node
 }
 
 /** The document stored for a node. Optional fields are left out when empty. */
 export function toDocument(node: Node): DocumentData {
-  const { id, parentId, title, done, order, note, assignee, createdAt, createdBy, createdByName } = node
+  const { id, parentId, title, done, order, note, assignee, quantity, unit, createdAt, createdBy, createdByName } = node
   return {
     id,
     parentId,
@@ -36,6 +40,7 @@ export function toDocument(node: Node): DocumentData {
     order,
     ...(note ? { note } : {}),
     ...(assignee ? { assignee } : {}),
+    ...(quantity ? { quantity, ...(unit ? { unit } : {}) } : {}),
     ...(createdAt !== undefined ? { createdAt } : {}),
     ...(createdBy ? { createdBy } : {}),
     ...(createdByName ? { createdByName } : {}),
