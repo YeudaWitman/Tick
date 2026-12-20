@@ -34,6 +34,8 @@ export interface Node extends Creation {
   quantity?: number
   /** Optional unit text. Only ever present together with `quantity`. */
   unit?: string
+  /** Optional due date: a calendar day as "YYYY-MM-DD", no time and no time zone. Absent when not set. */
+  dueDate?: string
 }
 
 export interface Progress {
@@ -190,6 +192,41 @@ export function unitsInUse(nodes: Node[]): string[] {
   const counts = new Map<string, number>()
   for (const n of nodes) if (n.unit) counts.set(n.unit, (counts.get(n.unit) ?? 0) + 1)
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([unit]) => unit)
+}
+
+/** True for a real calendar day written as "YYYY-MM-DD" (so "2026-02-30" is not valid). */
+export function isValidDueDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d
+}
+
+/** Sets or clears a node's due date. A missing or invalid date removes it. Works on any node, projects included. */
+export function setDueDate(nodes: Node[], id: string, dueDate: string | null): Node[] {
+  return nodes.map((n) => {
+    if (n.id !== id) return n
+    const { dueDate: _old, ...rest } = n
+    return dueDate !== null && isValidDueDate(dueDate) ? { ...rest, dueDate } : rest
+  })
+}
+
+/** The given moment as a "YYYY-MM-DD" day on this device's calendar. */
+export const toDateKey = (date: Date = new Date()): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+/** Whole days from `from` to `to` (both "YYYY-MM-DD"); negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  const [fy, fm, fd] = from.split('-').map(Number)
+  const [ty, tm, td] = to.split('-').map(Number)
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000)
+}
+
+/** A node is overdue when its due date is before `today` and it is not completely done. */
+export function isOverdue(nodes: Node[], id: string, today: string): boolean {
+  const node = nodes.find((n) => n.id === id)
+  if (!node?.dueDate || node.dueDate >= today) return false
+  return checkState(nodes, id) !== 'all'
 }
 
 /** Deletes the node and its whole subtree. */

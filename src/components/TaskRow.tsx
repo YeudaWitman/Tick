@@ -4,11 +4,13 @@ import { usePeople } from '../hooks/usePeople'
 import { usePersonName } from '../hooks/usePersonName'
 import { ChevronIcon } from '../icons'
 import type { Store } from '../store'
-import { MAX_DEPTH, canAddChild, checkState, childrenOf, formatQuantity, progressOf, unitsInUse, type Node } from '../tree'
+import { MAX_DEPTH, canAddChild, checkState, childrenOf, formatQuantity, isOverdue, progressOf, toDateKey, unitsInUse, type Node } from '../tree'
 import { AddForm } from './AddForm'
 import { AssigneePicker } from './AssigneePicker'
 import { Bar } from './Bar'
 import { Checkbox } from './Checkbox'
+import { DueDateChip } from './DueDateChip'
+import { DueDateEditor } from './DueDateEditor'
 import { NoteField } from './NoteField'
 import { ProgressLabel } from './ProgressLabel'
 import { QuantityEditor } from './QuantityEditor'
@@ -26,13 +28,15 @@ export const TaskRow = ({
   color?: number
 }) => {
   const { t } = useTranslation()
-  const { nodes, add, rename, setNote, setQuantity, toggle, assign } = store
+  const { nodes, add, rename, setNote, setQuantity, setDueDate, toggle, assign } = store
   const personName = usePersonName()
   const people = usePeople(nodes)
   const [picking, setPicking] = useState(false)
   const closePicker = useCallback(() => setPicking(false), [])
   const [quantifying, setQuantifying] = useState(false)
   const closeQuantity = useCallback(() => setQuantifying(false), [])
+  const [dating, setDating] = useState(false)
+  const closeDate = useCallback(() => setDating(false), [])
   const assigneeName = node.assignee && personName(node.assignee.uid, node.assignee.name)
   const kids = childrenOf(nodes, node.id)
   const [open, setOpen] = useState(true)
@@ -107,7 +111,7 @@ export const TaskRow = ({
 
       {hasKids && <Bar pct={pr.pct} />}
 
-      {(assigneeName || (!hasKids && node.quantity !== undefined)) && (
+      {(assigneeName || node.dueDate || (!hasKids && node.quantity !== undefined)) && (
         <div className="row-meta">
           {!hasKids && node.quantity !== undefined && (
             <button
@@ -118,6 +122,9 @@ export const TaskRow = ({
             >
               {formatQuantity(node.quantity, node.unit)}
             </button>
+          )}
+          {node.dueDate && (
+            <DueDateChip dueDate={node.dueDate} overdue={isOverdue(nodes, node.id, toDateKey())} onClick={() => setDating(true)} />
           )}
           {assigneeName && (
             <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
@@ -137,6 +144,17 @@ export const TaskRow = ({
             setQuantifying(false)
           }}
           onCancel={closeQuantity}
+        />
+      )}
+
+      {dating && (
+        <DueDateEditor
+          dueDate={node.dueDate}
+          onSave={(dueDate) => {
+            setDueDate(node.id, dueDate)
+            setDating(false)
+          }}
+          onCancel={closeDate}
         />
       )}
 
@@ -168,6 +186,15 @@ export const TaskRow = ({
               {t('quantity.action')}
             </button>
           )}
+          <button
+            className="btn"
+            onClick={() => {
+              setDating(true)
+              setMenu(false)
+            }}
+          >
+            {t('dueDate.action')}
+          </button>
           <button
             className="btn"
             onClick={() => {

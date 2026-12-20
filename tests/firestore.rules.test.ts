@@ -119,6 +119,15 @@ describe('members and nodes', () => {
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', unit: 'kg' }))
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', quantity: 1, unit: 'x'.repeat(21) }))
   })
+  it('accepts a valid due date and rejects malformed ones', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: '2026-12-25' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: '2026-12-25T10:00' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: '25/12/2026' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: 20261225 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: '' }))
+  })
   it('refuses creating a node in someone else\'s name', async () => {
     await seed()
     const db = as('owner')
