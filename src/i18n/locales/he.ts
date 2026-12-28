@@ -51,7 +51,6 @@ export const he: TranslationTree = {
     nameLabel: 'שם',
     descriptionLabel: 'תיאור',
     descriptionPlaceholder: 'על מה הפרויקט?',
-    dueDateLabel: 'תאריך יעד (לא חובה)',
   },
   task: {
     addSubtask: '+ תת-משימה',
@@ -95,6 +94,15 @@ export const he: TranslationTree = {
     remove: 'הסר',
     change: 'יעד: {{value}}. שינוי',
     changeOverdue: 'באיחור, יעד: {{value}}. שינוי',
+    cardToday: 'יעד: היום',
+    cardTomorrow: 'יעד: מחר',
+    inDays_one: 'בעוד יום',
+    inDays_two: 'בעוד יומיים',
+    inDays_other: 'בעוד {{count}} ימים',
+    overdueDays_one: 'באיחור של יום',
+    overdueDays_two: 'באיחור של יומיים',
+    overdueDays_other: 'באיחור של {{count}} ימים',
+    on: 'תאריך יעד: {{date}}',
   },
   progress: {
     doneOfTotal: '{{done}} מתוך {{total}}',

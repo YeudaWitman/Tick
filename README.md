@@ -129,6 +129,8 @@ with sample projects. A guest can later link a Google account and keep the data.
   follow the app language). No Hebrew in comments, tests or anywhere else.
 - The UI works right-to-left and left-to-right. Use logical CSS properties (`margin-inline-start`, `inset-inline`)
   rather than left and right, and use the icons in `src/icons.tsx` for arrows.
+- Every feature, hotfix or release bumps the app version in `package.json` and `package-lock.json`: middle number for a
+  feature, last number for a hotfix.
 - Keep the core model minimal. New fields must be optional and hidden until needed.
 - Keep business logic in `src/tree.ts` as pure functions with tests. Components should only render and call actions.
 

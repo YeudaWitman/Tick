@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -323,5 +323,48 @@ describe('due date', () => {
     const dated = setDueDate(nodes, 'b', '2026-12-19')
     expect(isOverdue(dated, 'b', '2026-12-20')).toBe(true)
     expect(isOverdue(toggle(dated, 'b'), 'b', '2026-12-20')).toBe(false)
+  })
+})
+
+describe('project due date display', () => {
+  const today = '2026-12-20'
+  const project = addNode(addNode([], null, 'trip', 'p'), 'p', 'bag', 'b')
+  const urgency = (date: string, nodes = project) => dueUrgency(setDueDate(nodes, 'p', date), 'p', today)
+
+  it('turns soon within 7 days and overdue after the day', () => {
+    expect(urgency('2026-12-28')).toBe('normal')
+    expect(urgency('2026-12-27')).toBe('soon')
+    expect(urgency('2026-12-20')).toBe('soon')
+    expect(urgency('2026-12-19')).toBe('overdue')
+    expect(dueUrgency(project, 'p', today)).toBe('normal')
+  })
+
+  it('is never urgent when finished', () => {
+    const done = toggle(project, 'p')
+    expect(urgency('2026-12-19', done)).toBe('normal')
+    expect(urgency('2026-12-21', done)).toBe('normal')
+  })
+
+  it('counts days up to 30 either way, then shows the date', () => {
+    expect(dueLabel('2026-12-20', today, false)).toEqual({ kind: 'today' })
+    expect(dueLabel('2026-12-21', today, false)).toEqual({ kind: 'tomorrow' })
+    expect(dueLabel('2026-12-23', today, false)).toEqual({ kind: 'in', count: 3 })
+    expect(dueLabel('2027-01-19', today, false)).toEqual({ kind: 'in', count: 30 })
+    expect(dueLabel('2027-01-20', today, false)).toEqual({ kind: 'date' })
+    expect(dueLabel('2026-12-18', today, false)).toEqual({ kind: 'overdue', count: 2 })
+    expect(dueLabel('2026-11-19', today, false)).toEqual({ kind: 'date' })
+  })
+
+  it('does not call a finished project overdue', () => {
+    expect(dueLabel('2026-12-18', today, true)).toEqual({ kind: 'date' })
+  })
+
+  it('lists dated projects first, earliest on top, and keeps the order of the rest', () => {
+    let nodes: Node[] = []
+    for (const id of ['a', 'b', 'c', 'd', 'e']) nodes = addNode(nodes, null, id, id)
+    nodes = setDueDate(nodes, 'b', '2027-01-01')
+    nodes = setDueDate(nodes, 'd', '2026-12-01')
+    nodes = setDueDate(nodes, 'e', '2027-01-01')
+    expect(sortByDueDate(childrenOf(nodes, null)).map((n) => n.id)).toEqual(['d', 'b', 'e', 'a', 'c'])
   })
 })

@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddForm } from '../components/AddForm'
 import { Confirm } from '../components/Confirm'
-import { DueDateChip } from '../components/DueDateChip'
 import { EditProject } from '../components/EditProject'
 import { TaskRow } from '../components/TaskRow'
 import { WaterHeader } from '../components/WaterHeader'
+import { useFullDate } from '../hooks/useFullDate'
 import { usePersonName } from '../hooks/usePersonName'
 import { BackIcon, EditIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
-import { childrenOf, descendantIds, isOverdue, progressOf, toDateKey, type Node } from '../tree'
+import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
   const { nodes, add, remove, rename, setNote, setDueDate } = store
+  const fullDate = useFullDate()
   const [editingProject, setEditingProject] = useState(false)
   const creator = usePersonName()(project.createdBy, project.createdByName)
   const [confirmId, setConfirmId] = useState<string | null>(null)
@@ -55,12 +56,8 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
       />
 
       {project.note && <p className="project-description">{project.note}</p>}
-      {project.dueDate && (
-        <p className="project-due">
-          <DueDateChip dueDate={project.dueDate} overdue={isOverdue(nodes, project.id, toDateKey())} onClick={() => setEditingProject(true)} />
-        </p>
-      )}
-      {creator && <p className="project-creator">{t('createdBy', { name: creator })}</p>}
+      {project.dueDate && <p className="project-meta">{t('dueDate.on', { date: fullDate(project.dueDate) })}</p>}
+      {creator && <p className="project-meta">{t('createdBy', { name: creator })}</p>}
 
       <ul className="tree" role="tree">
         {childrenOf(nodes, project.id).map((n, i) => (

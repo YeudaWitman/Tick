@@ -229,6 +229,38 @@ export function isOverdue(nodes: Node[], id: string, today: string): boolean {
   return checkState(nodes, id) !== 'all'
 }
 
+/** How close a due date is. A finished node is never urgent. */
+export type Urgency = 'normal' | 'soon' | 'overdue'
+export const DUE_SOON_DAYS = 7
+/** Further away than this, the date itself reads better than a count of days. */
+export const DUE_COUNTDOWN_DAYS = 30
+
+export function dueUrgency(nodes: Node[], id: string, today: string): Urgency {
+  if (isOverdue(nodes, id, today)) return 'overdue'
+  const due = nodes.find((n) => n.id === id)?.dueDate
+  if (!due || checkState(nodes, id) === 'all') return 'normal'
+  return daysBetween(today, due) <= DUE_SOON_DAYS ? 'soon' : 'normal'
+}
+
+export type DueLabel = { kind: 'today' | 'tomorrow' | 'date' } | { kind: 'in' | 'overdue'; count: number }
+
+/** What to say about a due date. A finished node is never called overdue: it just shows the date. */
+export function dueLabel(dueDate: string, today: string, finished: boolean): DueLabel {
+  const days = daysBetween(today, dueDate)
+  if (Math.abs(days) > DUE_COUNTDOWN_DAYS || (finished && days < 0)) return { kind: 'date' }
+  if (days < 0) return { kind: 'overdue', count: -days }
+  if (days === 0) return { kind: 'today' }
+  if (days === 1) return { kind: 'tomorrow' }
+  return { kind: 'in', count: days }
+}
+
+/** Dated nodes first, earliest first (so overdue ones lead); the rest keep the order they came in. */
+export function sortByDueDate(list: Node[]): Node[] {
+  // "~" sorts after every digit, so undated nodes land at the end. The sort is stable.
+  const key = (n: Node) => n.dueDate ?? '~'
+  return [...list].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
+}
+
 /** Deletes the node and its whole subtree. */
 export function deleteNode(nodes: Node[], id: string): Node[] {
   const target = nodes.find((n) => n.id === id)
