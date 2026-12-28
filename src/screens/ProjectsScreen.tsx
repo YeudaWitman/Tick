@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddForm } from '../components/AddForm'
+import { MyTasksBoard } from '../components/MyTasksBoard'
 import { Tank } from '../components/Tank'
+import { ViewSwitch } from '../components/ViewSwitch'
+import { WaterHeader } from '../components/WaterHeader'
 import { useFullDate } from '../hooks/useFullDate'
+import { useTaskView } from '../hooks/useTaskView'
 import { MenuIcon } from '../icons'
+import { useSession } from '../session'
 import type { Store } from '../store'
-import { checkState, childrenOf, descendantIds, dueLabel, dueUrgency, progressOf, sortByDueDate, toDateKey, type Node } from '../tree'
+import { assignedTo, checkState, childrenOf, descendantIds, dueLabel, dueUrgency, progressOf, sortByDueDate, toDateKey, type Node } from '../tree'
 
 export const ProjectsScreen = ({
   store,
@@ -17,7 +22,10 @@ export const ProjectsScreen = ({
   onOpenMenu: () => void
 }) => {
   const { t } = useTranslation()
-  const { nodes, add } = store
+  const { nodes, add, toggle } = store
+  // "My tasks" needs to know who is looking, so there is no switch in local-only mode.
+  const uid = useSession()?.user.uid
+  const [view, setView] = useTaskView(uid)
   const projects = sortByDueDate(childrenOf(nodes, null))
   const fullDate = useFullDate()
   const today = toDateKey()
@@ -39,14 +47,39 @@ export const ProjectsScreen = ({
     }
   }
 
+  const menuButton = (
+    <button type="button" className="btn-icon" onClick={onOpenMenu} aria-label={t('menu.open')} aria-haspopup="dialog">
+      <MenuIcon />
+    </button>
+  )
+
+  if (uid && view === 'mine') {
+    const groups = assignedTo(nodes, uid)
+    const done = groups.reduce((sum, g) => sum + g.done, 0)
+    const total = groups.reduce((sum, g) => sum + g.total, 0)
+    return (
+      <main>
+        <WaterHeader
+          title={t('projects.viewMine')}
+          pct={total ? Math.round((done / total) * 100) : 0}
+          detail={total ? t('progress.doneOfTotal', { done, total }) : t('projects.noTasks')}
+          start={menuButton}
+          end={null}
+        />
+        <ViewSwitch view={view} onChange={setView} />
+        <MyTasksBoard groups={groups} onToggle={toggle} onOpen={onOpen} />
+      </main>
+    )
+  }
+
   return (
     <main>
       <header className="topbar">
-        <button type="button" className="btn-icon" onClick={onOpenMenu} aria-label={t('menu.open')} aria-haspopup="dialog">
-          <MenuIcon />
-        </button>
+        {menuButton}
         <h1>{t('projects.title')}</h1>
       </header>
+
+      {uid && <ViewSwitch view={view} onChange={setView} />}
 
       {projects.length === 0 && !adding && (
         <div className="empty">

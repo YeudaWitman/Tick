@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -366,5 +366,51 @@ describe('project due date display', () => {
     nodes = setDueDate(nodes, 'd', '2026-12-01')
     nodes = setDueDate(nodes, 'e', '2027-01-01')
     expect(sortByDueDate(childrenOf(nodes, null)).map((n) => n.id)).toEqual(['d', 'b', 'e', 'a', 'c'])
+  })
+})
+
+describe('tasks assigned to a member', () => {
+  const me = { name: 'Me', uid: 'me' }
+  const other = { name: 'Other', uid: 'other' }
+  const titles = (nodes: Node[]) => assignedTo(nodes, 'me').flatMap((g) => g.tasks.map((t) => t.node.title))
+
+  it('lists only my leaves, with the tasks above them', () => {
+    const nodes = setAssignee(sample(), 'A', me)
+    const [group] = assignedTo(nodes, 'me')
+    expect(group.project.id).toBe('trip')
+    expect(group.tasks.map((t) => t.node.title)).toEqual(['a1', 'a2'])
+    expect(group.tasks[0].path).toEqual(['bag A'])
+  })
+
+  it('lets the closest assignee win', () => {
+    const b = childrenOf(sample(), 'B')
+    let nodes = setAssignee(sample(), 'A', me)
+    nodes = setAssignee(nodes, childrenOf(nodes, 'A')[0].id, other)
+    nodes = setAssignee(nodes, 'B', other)
+    nodes = setAssignee(nodes, b[1].id, me)
+    expect(titles(nodes)).toEqual(['a2', 'b2'])
+  })
+
+  it('leaves out a task given to someone without an account', () => {
+    let nodes = setAssignee(sample(), 'A', me)
+    nodes = setAssignee(nodes, childrenOf(nodes, 'A')[0].id, { name: 'Kid' })
+    expect(titles(nodes)).toEqual(['a2'])
+  })
+
+  it('counts progress over my tasks only', () => {
+    let nodes = setAssignee(sample(), 'A', me)
+    nodes = toggle(nodes, childrenOf(nodes, 'A')[0].id)
+    expect(assignedTo(nodes, 'me')[0]).toMatchObject({ done: 1, total: 2, pct: 50 })
+  })
+
+  it('takes the closest due date from the task or the ones above it', () => {
+    let nodes = setAssignee(sample(), 'A', me)
+    nodes = setDueDate(nodes, 'A', '2027-01-05')
+    nodes = setDueDate(nodes, childrenOf(nodes, 'A')[1].id, '2027-01-02')
+    expect(assignedTo(nodes, 'me')[0].tasks.map((t) => t.dueDate)).toEqual(['2027-01-05', '2027-01-02'])
+  })
+
+  it('has no groups when nothing is assigned to me', () => {
+    expect(assignedTo(sample(), 'me')).toEqual([])
   })
 })

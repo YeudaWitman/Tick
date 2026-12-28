@@ -267,3 +267,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 .date-row { display: flex; gap: 8px; align-items: center; }
 .date-row input { flex: 1; min-width: 0; }
 
+
+/* all / my tasks */
+.view-switch { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--surface); border-radius: 999px; }
+.view-switch button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; font-weight: 500; }
+.view-switch button[aria-pressed='true'] { background: var(--action); color: var(--action-text); }
+.group > .mine-head { width: calc(100% + 16px); border: 0; text-align: start; }
+.mine-head .title { font-size: 1.15rem; font-weight: 600; }
+.mine-head .progress-label { padding-inline-end: 8px; }
+.group .row .due, .group .row .quantity { flex: none; font-size: .78rem; }
+.group li.row { padding-inline: 4px; gap: 10px; }
+.mine-sub { display: block; font-size: .8rem; color: var(--muted); white-space: pre-wrap; }

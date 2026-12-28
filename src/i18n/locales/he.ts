@@ -40,6 +40,11 @@ export const he: TranslationTree = {
     newPlaceholder: 'שם הפרויקט',
     noTasks: 'אין משימות עדיין',
     completedCount: '{{done}} מתוך {{total}} הושלמו',
+    viewLabel: 'אילו משימות להציג',
+    viewAll: 'הכול',
+    viewMine: 'המשימות שלי',
+    mineEmpty: 'עוד אין משימות ששויכו אליך.',
+    mineEmptyHint: 'פתח פרויקט ובחר את עצמך ב"שיוך" של משימה.',
   },
   project: {
     back: 'חזרה לפרויקטים',
