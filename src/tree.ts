@@ -261,6 +261,43 @@ export function sortByDueDate(list: Node[]): Node[] {
   return [...list].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
 }
 
+/** A task someone has to do, as listed on their own board. */
+export interface AssignedTask {
+  node: Node
+  /** Titles of the tasks between the project and this one, outermost first. */
+  path: string[]
+  /** Its own due date, or else the closest one set on a task above it. */
+  dueDate?: string
+}
+
+export interface AssignedGroup extends Progress {
+  project: Node
+  tasks: AssignedTask[]
+}
+
+/**
+ * The leaves a member is responsible for, grouped by project (projects in the same order as the list).
+ * A task belongs to whoever is assigned closest to it: itself first, then the tasks above it.
+ * So assigning a task covers everything under it, except what is assigned to someone else.
+ */
+export function assignedTo(nodes: Node[], uid: string): AssignedGroup[] {
+  return sortByDueDate(childrenOf(nodes, null)).flatMap((project) => {
+    const tasks: AssignedTask[] = []
+    const walk = (parent: Node, path: string[], owner: string | undefined, due: string | undefined) => {
+      for (const node of childrenOf(nodes, parent.id)) {
+        const nodeOwner = node.assignee ? node.assignee.uid : owner
+        const dueDate = node.dueDate ?? due
+        if (nodes.some((n) => n.parentId === node.id)) walk(node, [...path, node.title], nodeOwner, dueDate)
+        else if (nodeOwner === uid) tasks.push({ node, path, ...(dueDate ? { dueDate } : {}) })
+      }
+    }
+    walk(project, [], project.assignee?.uid, undefined) // a project's own date is not copied onto every task
+    if (tasks.length === 0) return []
+    const done = tasks.filter((t) => t.node.done).length
+    return [{ project, tasks, done, total: tasks.length, pct: Math.round((done / tasks.length) * 100) }]
+  })
+}
+
 /** Deletes the node and its whole subtree. */
 export function deleteNode(nodes: Node[], id: string): Node[] {
   const target = nodes.find((n) => n.id === id)

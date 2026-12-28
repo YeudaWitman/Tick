@@ -38,6 +38,11 @@ export const en = {
     newPlaceholder: 'Project name',
     noTasks: 'No tasks yet',
     completedCount: '{{done}} of {{total}} completed',
+    viewLabel: 'Which tasks to show',
+    viewAll: 'All',
+    viewMine: 'My tasks',
+    mineEmpty: 'No tasks are assigned to you yet.',
+    mineEmptyHint: 'Open a project and use "Assign" on a task to choose yourself.',
   },
   project: {
     back: 'Back to projects',

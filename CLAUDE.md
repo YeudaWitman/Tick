@@ -53,6 +53,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
   (`components/TaskRow.tsx`), imported directly, no barrel files. Components and hooks are arrow functions
   (`export const Tank = (...) => {...}`). Components render state and
   call store actions; they contain no business rules.
+- The projects screen has an "All / My tasks" switch (signed-in members only). "My tasks" lists the leaves assigned to
+  you, where the closest assignee wins (`assignedTo` in `src/tree.ts`). The choice is a per-device view preference, not a
+  permission: everyone can still see and edit everything.
 - `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`). Add new screens there first.
 - `src/i18n/`: `language.ts` has the pure detection logic (saved choice, then browser language, then English);
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.

@@ -78,6 +78,12 @@ Sign-in options: Google, a passwordless email link, or "Continue without an acco
 with sample projects. A guest can later link a Google account and keep the data. Children join through an invite link
 (valid for 7 days) created in Settings.
 
+## My tasks
+
+Signed-in members can switch the projects screen between "All" and "My tasks". "My tasks" puts every task assigned to
+them on one screen, grouped by project. Assigning a task also covers what is under it, unless a subtask is assigned to
+someone else. It is a filter only: nothing is hidden from anyone.
+
 ## Menu, settings and languages
 
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
