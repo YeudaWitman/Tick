@@ -58,7 +58,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.
 - Data is a flat list of nodes: `{ id, parentId, title, done, order }`, plus optional `note`, `assignee` (`{ name, uid? }`,
   no `uid` for people without an account), `quantity` and `unit` (leaves only), `dueDate` (a "YYYY-MM-DD" day, any node,
-  no time and no time zone) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
+  no time and no time zone; projects with one are listed first) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
   never changed). A node without a `parentId` is a project.
 
 ## Product decisions (do not change without asking)
@@ -107,4 +107,6 @@ invites/{code}                   { spaceId, spaceName, createdBy, expiresAt, act
 - Prefer small, focused changes. Do not refactor unrelated code.
 - Do not add dependencies without a clear reason.
 - Keep accessibility in mind: real buttons, `aria-*` labels, visible focus, keyboard support.
+- Bump the app version (`package.json` and `package-lock.json`) for every feature, hotfix or release: middle number for
+  a feature, last number for a hotfix. Suggest the new version when starting, and ask before changing it.
 - Commit messages are in English, imperative mood, for example `Add confirm dialog for branch delete`.

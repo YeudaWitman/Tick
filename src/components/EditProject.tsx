@@ -49,10 +49,17 @@ export const EditProject = ({
             onChange={(e) => setText(e.target.value)}
           />
         </label>
-        <label className="field">
-          <span>{t('project.dueDateLabel')}</span>
-          <input type="date" dir="ltr" value={due} onChange={(e) => setDue(e.target.value)} />
-        </label>
+        <div className="field">
+          <label htmlFor="project-due">{t('dueDate.label')}</label>
+          <div className="date-row">
+            <input id="project-due" type="date" dir="ltr" value={due} onChange={(e) => setDue(e.target.value)} />
+            {due && (
+              <button type="button" className="btn btn-danger-ghost" onClick={() => setDue('')}>
+                {t('dueDate.remove')}
+              </button>
+            )}
+          </div>
+        </div>
         <div className="dialog-actions">
           <button type="submit" className="btn btn-primary" disabled={!name.trim()}>
             {t('common.save')}

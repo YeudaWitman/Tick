@@ -31,6 +31,8 @@
   --tank: #afc4ff;
   --check-line: #7d8fd0;
   --danger: #c81e1e;
+  --due-soon: #b45309;
+  --due-overdue: #c81e1e;
   --band-alpha: 33%;
   --radius: 24px;
   --to-end: to right;
@@ -142,8 +144,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .group > .row-meta { margin-top: 2px; padding-inline-start: 10px; }
 .assignee { position: relative; border: 0; border-radius: 999px; padding: 3px 10px; background: var(--primary-soft); color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
 .assignee::after { content: ''; position: absolute; inset: -8px -4px; }
-.project-creator { margin: -6px 4px 14px; font-size: .8rem; color: var(--muted); }
-.project-description + .project-creator { margin-top: -10px; }
+.project-meta { margin: -6px 4px 14px; font-size: .8rem; color: var(--muted); }
+.project-description + .project-meta, .project-meta + .project-meta { margin-top: -10px; }
 .people { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
 .person[aria-pressed='true'] { background: var(--primary); color: #fff; }
 .dialog .add-form { margin-bottom: 16px; }
@@ -175,6 +177,7 @@ ul { list-style: none; margin: 0; padding: 0; }
     --action: #c9d7ff; --action-text: #0e1b4d; --action-hover: #afc4ff;
     --water-empty: #1c2a6e; --water: #2447e0; --tank: #2f4fd0; --check-line: #6d7fc4;
     --danger: #e0484d; --band-alpha: 14%;
+    --due-soon: #ffb454; --due-overdue: #ff8a8e;
   }
   .group > .row { background: linear-gradient(var(--to-end), color-mix(in srgb, var(--c) 42%, var(--surface)) var(--p), color-mix(in srgb, var(--c) var(--band-alpha), var(--surface)) var(--p)); }
   .btn:hover { filter: brightness(1.15); }
@@ -259,5 +262,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .due.overdue { background: var(--danger); color: #fff; }
 .due-editor input[type='date'] { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
 .due-editor input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
-.project-due { margin: -6px 4px 12px; }
+.due-text.soon { color: var(--due-soon); font-weight: 600; }
+.due-text.overdue { color: var(--due-overdue); font-weight: 600; }
+.date-row { display: flex; gap: 8px; align-items: center; }
+.date-row input { flex: 1; min-width: 0; }
 
