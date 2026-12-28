@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddForm } from '../components/AddForm'
 import { Confirm } from '../components/Confirm'
+import { DueDateChip } from '../components/DueDateChip'
 import { EditProject } from '../components/EditProject'
 import { TaskRow } from '../components/TaskRow'
 import { WaterHeader } from '../components/WaterHeader'
 import { usePersonName } from '../hooks/usePersonName'
 import { BackIcon, EditIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
-import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
+import { childrenOf, descendantIds, isOverdue, progressOf, toDateKey, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
-  const { nodes, add, remove, rename, setNote } = store
+  const { nodes, add, remove, rename, setNote, setDueDate } = store
   const [editingProject, setEditingProject] = useState(false)
   const creator = usePersonName()(project.createdBy, project.createdByName)
   const [confirmId, setConfirmId] = useState<string | null>(null)
@@ -54,6 +55,11 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
       />
 
       {project.note && <p className="project-description">{project.note}</p>}
+      {project.dueDate && (
+        <p className="project-due">
+          <DueDateChip dueDate={project.dueDate} overdue={isOverdue(nodes, project.id, toDateKey())} onClick={() => setEditingProject(true)} />
+        </p>
+      )}
       {creator && <p className="project-creator">{t('createdBy', { name: creator })}</p>}
 
       <ul className="tree" role="tree">
@@ -68,9 +74,11 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
         <EditProject
           title={project.title}
           description={project.note ?? ''}
-          onSave={(title, description) => {
+          dueDate={project.dueDate}
+          onSave={(title, description, dueDate) => {
             rename(project.id, title)
             setNote(project.id, description)
+            setDueDate(project.id, dueDate)
             setEditingProject(false)
           }}
           onCancel={() => setEditingProject(false)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -263,5 +263,65 @@ describe('quantity', () => {
     n = setQuantity(setQuantity(setQuantity(n, 'm', 1, 'l'), 'r', 2, 'kg'), 'b', 1, 'kg')
     expect(unitsInUse(n)).toEqual(['kg', 'l'])
     expect(unitsInUse(nodes)).toEqual([])
+  })
+})
+
+describe('due date', () => {
+  const nodes = addNode(addNode(addNode([], null, 'trip', 'p'), 'p', 'bag', 'b'), 'b', 'socks', 's')
+
+  it('sets and clears a date on any node, projects and parents included', () => {
+    for (const id of ['p', 'b', 's']) {
+      const set = setDueDate(nodes, id, '2026-12-25')
+      expect(set.find((n) => n.id === id)!.dueDate).toBe('2026-12-25')
+      const cleared = setDueDate(set, id, null).find((n) => n.id === id)!
+      expect('dueDate' in cleared).toBe(false)
+    }
+  })
+
+  it('keeps a parent\'s date when it gains a subtask', () => {
+    const withDate = setDueDate(addNode([], null, 'p', 'p'), 'p', '2026-12-25')
+    expect(addNode(withDate, 'p', 'a', 'a').find((n) => n.id === 'p')!.dueDate).toBe('2026-12-25')
+  })
+
+  it('treats an invalid date as clearing it', () => {
+    const set = setDueDate(nodes, 's', '2026-12-25')
+    for (const bad of ['', 'tomorrow', '2026-2-3', '2026-02-30', '2026-13-01', '25/12/2026']) {
+      expect('dueDate' in setDueDate(set, 's', bad).find((n) => n.id === 's')!).toBe(false)
+    }
+  })
+
+  it('validates calendar days', () => {
+    expect(isValidDueDate('2026-12-25')).toBe(true)
+    expect(isValidDueDate('2028-02-29')).toBe(true)
+    expect(isValidDueDate('2026-02-29')).toBe(false)
+    expect(isValidDueDate('0000-01-01')).toBe(false)
+  })
+
+  it('counts days between two dates, across month and year ends', () => {
+    expect(daysBetween('2026-12-20', '2026-12-20')).toBe(0)
+    expect(daysBetween('2026-12-20', '2026-12-21')).toBe(1)
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1)
+    expect(daysBetween('2026-12-20', '2026-12-19')).toBe(-1)
+    expect(daysBetween('2026-03-01', '2026-02-01')).toBe(-28)
+  })
+
+  it('formats a device day as YYYY-MM-DD', () => {
+    expect(toDateKey(new Date(2026, 0, 5))).toBe('2026-01-05')
+    expect(toDateKey(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31')
+  })
+
+  it('is overdue only when the date has passed and the task is not done', () => {
+    const dated = setDueDate(nodes, 's', '2026-12-19')
+    expect(isOverdue(dated, 's', '2026-12-20')).toBe(true)
+    expect(isOverdue(dated, 's', '2026-12-19')).toBe(false)
+    expect(isOverdue(dated, 's', '2026-12-18')).toBe(false)
+    expect(isOverdue(toggle(dated, 's'), 's', '2026-12-20')).toBe(false)
+    expect(isOverdue(nodes, 's', '2026-12-20')).toBe(false)
+  })
+
+  it('judges a parent by its progress', () => {
+    const dated = setDueDate(nodes, 'b', '2026-12-19')
+    expect(isOverdue(dated, 'b', '2026-12-20')).toBe(true)
+    expect(isOverdue(toggle(dated, 'b'), 'b', '2026-12-20')).toBe(false)
   })
 })

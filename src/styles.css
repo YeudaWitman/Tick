@@ -253,3 +253,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .quantity-editor input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
 .quantity-editor .actions { flex-basis: 100%; }
 
+/* due date */
+.due { position: relative; border: 0; border-radius: 999px; padding: 3px 10px; background: var(--line); color: var(--text); font-weight: 600; }
+.due::after { content: ''; position: absolute; inset: -8px -4px; }
+.due.overdue { background: var(--danger); color: #fff; }
+.due-editor input[type='date'] { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font: inherit; }
+.due-editor input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.project-due { margin: -6px 4px 12px; }
+
