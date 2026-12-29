@@ -114,6 +114,17 @@ export function toggle(nodes: Node[], id: string): Node[] {
   return nodes.map((n) => (affected.has(n.id) ? { ...n, done: target } : n))
 }
 
+/** True when toggling this node is what takes its whole project from unfinished to 100%. */
+export function finishesProject(nodes: Node[], id: string): boolean {
+  let root = nodes.find((n) => n.id === id)
+  while (root && root.parentId !== null) {
+    const { parentId } = root
+    root = nodes.find((n) => n.id === parentId)
+  }
+  if (!root) return false
+  return checkState(nodes, root.id) !== 'all' && checkState(toggle(nodes, id), root.id) === 'all'
+}
+
 export function addNode(
   nodes: Node[],
   parentId: string | null,

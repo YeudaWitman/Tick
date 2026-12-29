@@ -11,6 +11,7 @@ import {
   type DocumentData,
   type Firestore,
 } from 'firebase/firestore'
+import { isAvatarId, type AvatarId } from '../avatars'
 import { isPlan, type Plan } from '../entitlements'
 import { INVITE_VALID_DAYS, generateInviteCode } from './invite'
 
@@ -34,6 +35,8 @@ export interface Member {
   uid: string
   displayName: string
   role: Role
+  /** The animal this person picked. Absent until they pick one: they then get an automatic one. */
+  avatar?: AvatarId
 }
 
 export interface InviteInfo {
@@ -100,6 +103,15 @@ export function subscribeSpace(
   return onSnapshot(doc(db, 'spaces', spaceId), (snap) => onSpace(snap.exists() ? toSpace(snap.id, snap.data()) : null), onError)
 }
 
+function toMember(uid: string, data: DocumentData): Member {
+  return {
+    uid,
+    displayName: String(data.displayName ?? ''),
+    role: data.role === 'owner' ? 'owner' : 'member',
+    ...(isAvatarId(data.avatar) ? { avatar: data.avatar } : {}),
+  }
+}
+
 export function subscribeMembers(
   db: Firestore,
   spaceId: string,
@@ -111,7 +123,7 @@ export function subscribeMembers(
     (snap) =>
       onMembers(
         snap.docs
-          .map((d) => ({ uid: d.id, displayName: String(d.data().displayName ?? ''), role: d.data().role === 'owner' ? ('owner' as const) : ('member' as const) }))
+          .map((d) => toMember(d.id, d.data()))
           .sort((a, b) => (a.role === b.role ? a.displayName.localeCompare(b.displayName) : a.role === 'owner' ? -1 : 1)),
       ),
     onError,
@@ -160,6 +172,11 @@ export async function joinSpace(db: Firestore, { uid, displayName, code }: { uid
 /** Turns a demo space into a real family space (owner only; the rules allow only demo to family). */
 export async function convertToFamilySpace(db: Firestore, spaceId: string, name: string): Promise<void> {
   await updateDoc(doc(db, 'spaces', spaceId), { kind: 'family', name })
+}
+
+/** Saves the avatar a member picked for themselves (the rules refuse changing anyone else's). */
+export async function setMemberAvatar(db: Firestore, { spaceId, uid, avatar }: { spaceId: string; uid: string; avatar: AvatarId }): Promise<void> {
+  await updateDoc(doc(db, 'spaces', spaceId, 'members', uid), { avatar })
 }
 
 /** Creates an invite code for a space. Returns the code. */

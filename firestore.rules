@@ -97,6 +97,11 @@ service cloud.firestore {
             )
           );
 
+        // Members can change only their own avatar. The app ignores values it does not know.
+        allow update: if isMember(spaceId) && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
+          && shortText(request.resource.data.avatar, 20);
+
         // People can leave; the owner can remove others.
         allow delete: if signedIn() && (request.auth.uid == uid || isOwner(spaceId));
       }

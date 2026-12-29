@@ -1,5 +1,6 @@
 import { useCallback, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAvatars } from '../hooks/useAvatars'
 import { usePeople } from '../hooks/usePeople'
 import { usePersonName } from '../hooks/usePersonName'
 import { ChevronIcon } from '../icons'
@@ -7,6 +8,7 @@ import type { Store } from '../store'
 import { MAX_DEPTH, canAddChild, checkState, childrenOf, formatQuantity, isOverdue, progressOf, toDateKey, unitsInUse, type Node } from '../tree'
 import { AddForm } from './AddForm'
 import { AssigneePicker } from './AssigneePicker'
+import { AvatarBadge } from './AvatarBadge'
 import { Bar } from './Bar'
 import { Checkbox } from './Checkbox'
 import { DueDateChip } from './DueDateChip'
@@ -31,6 +33,7 @@ export const TaskRow = ({
   const { nodes, add, rename, setNote, setQuantity, setDueDate, toggle, assign } = store
   const personName = usePersonName()
   const people = usePeople(nodes)
+  const avatarOf = useAvatars(people)
   const [picking, setPicking] = useState(false)
   const closePicker = useCallback(() => setPicking(false), [])
   const [quantifying, setQuantifying] = useState(false)
@@ -126,8 +129,9 @@ export const TaskRow = ({
           {node.dueDate && (
             <DueDateChip dueDate={node.dueDate} overdue={isOverdue(nodes, node.id, toDateKey())} onClick={() => setDating(true)} />
           )}
-          {assigneeName && (
+          {node.assignee && assigneeName && (
             <button type="button" className="assignee" onClick={() => setPicking(true)} aria-label={t('assignee.change', { name: assigneeName })}>
+              <AvatarBadge avatar={avatarOf(node.assignee)} />
               {assigneeName}
             </button>
           )}

@@ -2,9 +2,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { useErrorText } from '../auth/SignInScreen'
+import type { AvatarId } from '../avatars'
+import { AvatarBadge } from '../components/AvatarBadge'
+import { AvatarPicker } from '../components/AvatarPicker'
 import { Confirm } from '../components/Confirm'
 import { inviteLink } from '../data/invite'
-import { convertToFamilySpace, createInvite } from '../data/spaces'
+import { convertToFamilySpace, createInvite, setMemberAvatar } from '../data/spaces'
+import { useAvatars } from '../hooks/useAvatars'
 import { useSession } from '../session'
 
 /** Who is signed in, with sign-out, or the way to keep a guest session. Only in cloud mode. */
@@ -69,10 +73,42 @@ export const AccountSection = () => {
   )
 }
 
+/** Lets a member pick the animal that stands for them. Only in cloud mode. */
+export const AvatarSection = () => {
+  const { t } = useTranslation()
+  const session = useSession()
+  const avatarOf = useAvatars()
+  const [error, setError] = useState<string | null>(null)
+
+  const me = session?.members.find((m) => m.uid === session.user.uid)
+  if (!session || !me) return null
+  const { db, space, members } = session
+  const taken = new Set(members.filter((m) => m.uid !== me.uid).map((m) => avatarOf({ uid: m.uid, name: m.displayName }).id))
+
+  const pick = async (avatar: AvatarId) => {
+    setError(null)
+    try {
+      await setMemberAvatar(db, { spaceId: space.id, uid: me.uid, avatar })
+    } catch {
+      setError(t('auth.errors.generic'))
+    }
+  }
+
+  return (
+    <section className="setting">
+      <h2>{t('avatar.title')}</h2>
+      <p className="muted small">{t('avatar.hint')}</p>
+      <AvatarPicker current={avatarOf({ uid: me.uid, name: me.displayName }).id} taken={taken} onPick={pick} />
+      {error && <p className="error" role="alert">{error}</p>}
+    </section>
+  )
+}
+
 /** The family space: its members and an invite link. Only in cloud mode. */
 export const SpaceSection = () => {
   const { t } = useTranslation()
   const session = useSession()
+  const avatarOf = useAvatars()
   const [link, setLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -125,7 +161,8 @@ export const SpaceSection = () => {
       <ul className="members">
         {members.map((m) => (
           <li key={m.uid}>
-            <span>
+            <span className="member-name">
+              <AvatarBadge avatar={avatarOf({ uid: m.uid, name: m.displayName })} />
               {m.displayName} {m.uid === user.uid && <span className="muted">{t('space.you')}</span>}
             </span>
             {m.role === 'owner' && <span className="badge">{t('space.owner')}</span>}

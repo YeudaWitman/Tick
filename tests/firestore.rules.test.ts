@@ -144,6 +144,23 @@ describe('members and nodes', () => {
     await assertFails(setDoc(ref, { ...created, createdByName: 'Mom' }))
     await assertFails(setDoc(ref, { ...node, id: 'n2' }))
   })
+  it('lets members change their own avatar and nothing else about members', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'spaces/s1/members/kid'), { displayName: 'Kid', role: 'member', joinedAt: Timestamp.now() }),
+    )
+    const own = doc(as('kid'), 'spaces/s1/members/kid')
+    await assertSucceeds(updateDoc(own, { avatar: 'cat' }))
+    await assertSucceeds(updateDoc(own, { avatar: 'fox' }))
+    await assertFails(updateDoc(own, { avatar: 5 }))
+    await assertFails(updateDoc(own, { avatar: '' }))
+    await assertFails(updateDoc(own, { avatar: 'x'.repeat(21) }))
+    await assertFails(updateDoc(own, { role: 'owner' }))
+    await assertFails(updateDoc(own, { avatar: 'cat', role: 'owner' }))
+    await assertFails(updateDoc(doc(as('kid'), 'spaces/s1/members/owner'), { avatar: 'cat' }))
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1/members/kid'), { avatar: 'cat' }))
+    await assertFails(updateDoc(doc(as('mallory'), 'spaces/s1/members/kid'), { avatar: 'cat' }))
+  })
   it('nobody can change the plan', async () => {
     await seed()
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))

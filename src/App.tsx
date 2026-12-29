@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Celebration } from './components/Celebration'
 import { Menu } from './components/Menu'
 import type { NodeRepository } from './data/repository'
+import { useCelebration } from './hooks/useCelebration'
 import { useRoute } from './hooks/useRoute'
 import { ProjectScreen } from './screens/ProjectScreen'
 import { ProjectsScreen } from './screens/ProjectsScreen'
@@ -13,10 +15,12 @@ export const App = ({ repo }: { repo: NodeRepository }) => {
   const { t } = useTranslation()
   const session = useSession()
   const uid = session?.user.uid
-  const store = useNodes(repo, {
+  const nodeStore = useNodes(repo, {
     createdBy: uid,
     createdByName: session?.members.find((m) => m.uid === uid)?.displayName || session?.user.displayName || undefined,
   })
+  const celebration = useCelebration(nodeStore)
+  const store = { ...nodeStore, toggle: celebration.toggle }
   const [route, navigate] = useRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
@@ -61,6 +65,7 @@ export const App = ({ repo }: { repo: NodeRepository }) => {
         </div>
       )}
       {screen}
+      <Celebration run={celebration.run} />
       {menuOpen && <Menu current={route} onNavigate={navigate} onClose={closeMenu} />}
     </div>
   )

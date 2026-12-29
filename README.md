@@ -84,11 +84,21 @@ Signed-in members can switch the projects screen between "All" and "My tasks". "
 them on one screen, grouped by project. Assigning a task also covers what is under it, unless a subtask is assigned to
 someone else. It is a filter only: nothing is hidden from anyone.
 
+## Avatars and animations
+
+Everyone gets a colored animal, shown next to the tasks assigned to them. It is picked automatically and is the same on
+every device; signed-in members can choose another one in Settings. People without an account always get the automatic
+one. Avatars are animals and not initials, because initials collide (in Hebrew especially) and small children cannot
+read them.
+
+Ticking a task has a short animation, and the tap that brings a project to 100% shows confetti and a message. When the
+device asks for reduced motion, the message still shows but nothing moves.
+
 ## Menu, settings and languages
 
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
   My projects and Settings.
-- The settings page has one setting for now: the language. Add new settings as new sections in
+- The settings page has the language and, for signed-in members, the avatar, account and family space. Add new settings as new sections in
   `src/screens/SettingsScreen.tsx`.
 - Supported languages: Hebrew (`he`) and English (`en`). The app picks the saved choice first, then the first
   supported browser language, then falls back to English.
@@ -110,6 +120,7 @@ someone else. It is a filter only: nothing is hidden from anyone.
 |---|---|
 | `src/tree.ts` | Pure tree logic (progress, toggle, add, rename, delete). No React, no storage. |
 | `src/tree.test.ts` | Unit tests for the tree logic |
+| `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
 | `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |

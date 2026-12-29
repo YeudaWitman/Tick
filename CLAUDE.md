@@ -41,6 +41,10 @@ Before saying a change is done, run `npm test` and `npm run build`.
 
 - `src/tree.ts`: pure tree logic. No React, no storage, no side effects. All business rules live here.
 - `src/tree.test.ts`: unit tests. Every change to tree logic needs a test.
+- `src/avatars.ts`: pure avatar logic, with tests. Animal ids are stored in Firestore, so never rename one. Only a member's
+  own choice is stored; automatic avatars are computed from the uid or the name.
+- `src/hooks/useCelebration.ts`: starts the 100% animation from the tap that finishes a project (`finishesProject` in
+  `src/tree.ts`), so loading data or someone else's change stays quiet. Every animation needs a reduced-motion variant.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.
@@ -92,7 +96,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
 ```
 users/{uid}                      { spaceId, displayName }
 spaces/{spaceId}                 { name, kind: family|demo, plan, ownerUid }
-  members/{uid}                  { displayName, role, inviteCode? }
+  members/{uid}                  { displayName, role, inviteCode?, avatar? }
   nodes/{nodeId}                 # same flat node shape as always
 invites/{code}                   { spaceId, spaceName, createdBy, expiresAt, active }
 ```
