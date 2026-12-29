@@ -288,6 +288,7 @@ export const SpaceSection = () => {
           confirmLabel={t('space.remove')}
           onConfirm={() => {
             setRemoving(null)
+            setLink(null) // it may be the invite that is about to be switched off
             void changeMembers(() => removeMember(db, { spaceId: space.id, uid: removing.uid }))
           }}
           onCancel={closeRemoving}
