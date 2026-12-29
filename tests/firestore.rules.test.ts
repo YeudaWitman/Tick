@@ -128,6 +128,15 @@ describe('members and nodes', () => {
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: 20261225 }))
     await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', dueDate: '' }))
   })
+  it('accepts a project color and icon and rejects malformed ones', async () => {
+    await seed()
+    const db = as('owner')
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', color: 'cyan', icon: 'beach' }))
+    await assertSucceeds(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', color: 5 }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', color: '' }))
+    await assertFails(setDoc(doc(db, 'spaces/s1/nodes/n2'), { ...node, id: 'n2', icon: 'x'.repeat(21) }))
+  })
   it('refuses creating a node in someone else\'s name', async () => {
     await seed()
     const db = as('owner')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -428,5 +428,58 @@ describe('tasks assigned to a member', () => {
 
   it('has no groups when nothing is assigned to me', () => {
     expect(assignedTo(sample(), 'me')).toEqual([])
+  })
+})
+
+describe('project look', () => {
+  it('sets, replaces and clears the color and icon of a project', () => {
+    let n = setLook(sample(), 'trip', { color: 'pink', icon: 'beach' })
+    expect(n.find((x) => x.id === 'trip')).toMatchObject({ color: 'pink', icon: 'beach' })
+    n = setLook(n, 'trip', { color: 'cyan' })
+    expect(n.find((x) => x.id === 'trip')).toMatchObject({ color: 'cyan' })
+    expect(n.find((x) => x.id === 'trip')).not.toHaveProperty('icon')
+    expect(setLook(n, 'trip', {})).toEqual(sample())
+  })
+
+  it('leaves tasks alone', () => {
+    expect(setLook(sample(), 'A', { color: 'pink' })).toEqual(sample())
+  })
+})
+
+describe('nextOrder', () => {
+  it('comes after the last sibling, also when one in the middle is gone', () => {
+    expect(nextOrder([], null)).toBe(0)
+    expect(nextOrder(deleteNode(sample(), 'A'), 'trip')).toBe(2)
+  })
+})
+
+describe('overallProgress', () => {
+  it('counts every leaf of every project once, and skips projects with no tasks', () => {
+    let n = toggle(sample(), 'A')
+    n = addNode(n, null, 'empty', 'empty')
+    n = addNode(n, null, 'other', 'other')
+    n = addNode(n, 'other', 'o1', 'o1')
+    expect(overallProgress(n)).toEqual({ done: 2, total: 6, pct: 33 })
+  })
+
+  it('is zero without projects', () => {
+    expect(overallProgress([])).toEqual({ done: 0, total: 0, pct: 0 })
+  })
+})
+
+describe('assigneesOf', () => {
+  it('lists everyone once, where the closest assignee wins', () => {
+    let n = setAssignee(sample(), 'A', { name: 'Dad', uid: 'u1' })
+    n = setAssignee(n, 'a2', { name: 'Noa' })
+    n = setAssignee(n, 'b1', { name: 'Daddy', uid: 'u1' })
+    expect(assigneesOf(n, 'trip')).toEqual([{ name: 'Dad', uid: 'u1' }, { name: 'Noa' }])
+  })
+
+  it('leaves out someone whose tasks all belong to others', () => {
+    let n = setAssignee(sample(), 'A', { name: 'Dad' })
+    n = setAssignee(n, 'a1', { name: 'Noa' })
+    n = setAssignee(n, 'a2', { name: 'Noa' })
+    expect(assigneesOf(n, 'trip')).toEqual([{ name: 'Noa' }])
+    expect(assigneesOf(sample(), 'trip')).toEqual([])
   })
 })

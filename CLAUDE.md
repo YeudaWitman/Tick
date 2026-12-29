@@ -43,6 +43,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/tree.test.ts`: unit tests. Every change to tree logic needs a test.
 - `src/avatars.ts`: pure avatar logic, with tests. Animal ids are stored in Firestore, so never rename one. Only a member's
   own choice is stored; automatic avatars are computed from the uid or the name.
+- `src/projectLook.ts`: pure logic for a project's color and icon, with tests. Their ids are stored in Firestore, so never
+  rename one. Only a picked color or icon is stored; the automatic color is computed from the project's `order`.
 - `src/hooks/useCelebration.ts`: starts the 100% animation from the tap that finishes a project (`finishesProject` in
   `src/tree.ts`), so loading data or someone else's change stays quiet. Every animation needs a reduced-motion variant.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
@@ -67,7 +69,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.
 - Data is a flat list of nodes: `{ id, parentId, title, done, order }`, plus optional `note`, `assignee` (`{ name, uid? }`,
   no `uid` for people without an account), `quantity` and `unit` (leaves only), `dueDate` (a "YYYY-MM-DD" day, any node,
-  no time and no time zone; projects with one are listed first) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
+  no time and no time zone; projects with one are listed first), `color` and `icon` (projects only) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
   never changed). A node without a `parentId` is a project.
 
 ## Product decisions (do not change without asking)
