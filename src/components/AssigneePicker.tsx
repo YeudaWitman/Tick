@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAvatars } from '../hooks/useAvatars'
 import { ASSIGNEE_NAME_MAX_LENGTH, type Assignee } from '../tree'
+import { AvatarBadge } from './AvatarBadge'
 
 /** Chooses who is doing a task: a family member, a name used before, or a new name. */
 export const AssigneePicker = ({
@@ -15,6 +17,7 @@ export const AssigneePicker = ({
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
+  const avatarOf = useAvatars(people)
   const [name, setName] = useState('')
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
@@ -40,6 +43,7 @@ export const AssigneePicker = ({
             {people.map((p) => (
               <li key={p.uid ?? `name:${p.name}`}>
                 <button type="button" className="btn person" aria-pressed={isCurrent(p)} onClick={() => onPick(p)}>
+                  <AvatarBadge avatar={avatarOf(p)} />
                   {p.name}
                 </button>
               </li>

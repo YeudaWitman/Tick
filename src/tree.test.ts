@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -366,6 +366,22 @@ describe('project due date display', () => {
     nodes = setDueDate(nodes, 'd', '2026-12-01')
     nodes = setDueDate(nodes, 'e', '2027-01-01')
     expect(sortByDueDate(childrenOf(nodes, null)).map((n) => n.id)).toEqual(['d', 'b', 'e', 'a', 'c'])
+  })
+})
+
+describe('finishesProject', () => {
+  it('is true only for the tap that completes the last task', () => {
+    let n = toggle(sample(), 'A')
+    expect(finishesProject(n, 'b1')).toBe(false)
+    expect(finishesProject(n, 'B')).toBe(true)
+    n = toggle(toggle(n, 'b1'), 'b2')
+    expect(finishesProject(n, 'b3')).toBe(true)
+  })
+
+  it('is false when a finished project is reopened, and for an unknown node', () => {
+    const n = toggle(sample(), 'trip')
+    expect(finishesProject(n, 'b1')).toBe(false)
+    expect(finishesProject(n, 'missing')).toBe(false)
   })
 })
 
