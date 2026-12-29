@@ -1,8 +1,11 @@
 import {
   Timestamp,
   collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
+  getDocsFromServer,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -12,6 +15,7 @@ import {
   type Firestore,
 } from 'firebase/firestore'
 import { isAvatarId, type AvatarId } from '../avatars'
+import { chunk } from './repository'
 import { isPlan, type Plan } from '../entitlements'
 import { INVITE_VALID_DAYS, generateInviteCode } from './invite'
 
@@ -50,6 +54,14 @@ export class InviteError extends Error {
   constructor() {
     super('invalid-invite')
     this.name = 'InviteError'
+  }
+}
+
+/** Thrown when someone joined in the meantime, so the space may no longer be deleted. */
+export class SpaceNotEmptyError extends Error {
+  constructor() {
+    super('space-not-empty')
+    this.name = 'SpaceNotEmptyError'
   }
 }
 
@@ -177,6 +189,66 @@ export async function convertToFamilySpace(db: Firestore, spaceId: string, name:
 /** Saves the avatar a member picked for themselves (the rules refuse changing anyone else's). */
 export async function setMemberAvatar(db: Firestore, { spaceId, uid, avatar }: { spaceId: string; uid: string; avatar: AvatarId }): Promise<void> {
   await updateDoc(doc(db, 'spaces', spaceId, 'members', uid), { avatar })
+}
+
+/**
+ * Ends a person's own membership and forgets the space, in one atomic write. An owner names the
+ * member who takes over. The tasks stay in the space.
+ */
+export async function leaveSpace(db: Firestore, { spaceId, uid, newOwnerUid }: { spaceId: string; uid: string; newOwnerUid?: string }): Promise<void> {
+  const space = doc(db, 'spaces', spaceId)
+  await getDocFromServer(space) // fails right away when offline, where a write would wait without an end
+  const batch = writeBatch(db)
+  if (newOwnerUid) {
+    batch.update(space, { ownerUid: newOwnerUid })
+    batch.update(doc(space, 'members', newOwnerUid), { role: 'owner' })
+  }
+  batch.delete(doc(space, 'members', uid))
+  batch.delete(doc(db, 'users', uid))
+  await batch.commit()
+}
+
+/** Deletes a space with everything in it. Only for its owner, and only when nobody else is in it. */
+export async function deleteSpace(db: Firestore, { spaceId, uid }: { spaceId: string; uid: string }): Promise<void> {
+  const space = doc(db, 'spaces', spaceId)
+  // Ask the server: the members known on this device may be out of date.
+  const members = await getDocsFromServer(collection(space, 'members'))
+  if (members.docs.some((m) => m.id !== uid)) throw new SpaceNotEmptyError()
+  const nodes = await getDocsFromServer(collection(space, 'nodes'))
+  for (const group of chunk(nodes.docs, 400)) {
+    const batch = writeBatch(db)
+    for (const node of group) batch.delete(node.ref)
+    await batch.commit()
+  }
+  // The membership goes last: without it the rules refuse the writes above.
+  const batch = writeBatch(db)
+  batch.delete(space)
+  batch.delete(doc(space, 'members', uid))
+  batch.delete(doc(db, 'users', uid))
+  await batch.commit()
+}
+
+/** The owner removes someone else. The invite that person used is switched off, so they cannot walk back in. */
+export async function removeMember(db: Firestore, { spaceId, uid }: { spaceId: string; uid: string }): Promise<void> {
+  const member = doc(db, 'spaces', spaceId, 'members', uid)
+  const code: unknown = (await getDocFromServer(member)).data()?.inviteCode
+  const invite = typeof code === 'string' ? await getDocFromServer(doc(db, 'invites', code)) : null
+  const batch = writeBatch(db)
+  batch.delete(member)
+  if (invite?.exists()) batch.update(invite.ref, { active: false })
+  await batch.commit()
+}
+
+/**
+ * For someone who lost access to their space. When they were removed (or the space is gone), forgets
+ * the space so they can create or join another one, and returns true.
+ */
+export async function forgetLostSpace(db: Firestore, { spaceId, uid }: { spaceId: string; uid: string }): Promise<boolean> {
+  const profile = doc(db, 'users', uid)
+  const [member, saved] = await Promise.all([getDocFromServer(doc(db, 'spaces', spaceId, 'members', uid)), getDocFromServer(profile)])
+  if (member.exists() || saved.data()?.spaceId !== spaceId) return false
+  await deleteDoc(profile)
+  return true
 }
 
 /** Creates an invite code for a space. Returns the code. */

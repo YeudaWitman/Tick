@@ -223,6 +223,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* sign-in, onboarding and other full-page forms */
 .auth { padding-top: calc(32px + env(safe-area-inset-top)); display: grid; gap: 12px; }
+.auth .setting .actions { margin-top: 10px; }
 .auth h1 { margin: 0; font-size: 1.6rem; }
 .auth h2 { margin: 0 0 8px; font-size: 1.05rem; }
 .auth p { margin: 0; }
@@ -247,6 +248,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .members { display: grid; gap: 6px; }
 .members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.actions.leave { margin-top: 16px; }
+.dialog .successors { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+.successors legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.btn-danger:disabled { opacity: .45; cursor: default; }
 .link-box { width: 100%; padding: 10px 12px; min-height: 44px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; font-size: .85rem; }
 
 .auth, .standalone { max-width: 640px; margin: 0 auto; padding-inline: 16px; }

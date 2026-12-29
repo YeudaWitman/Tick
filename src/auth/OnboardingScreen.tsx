@@ -5,12 +5,24 @@ import { writeNodes } from '../data/firestoreRepository'
 import { parseInviteInput } from '../data/invite'
 import { localNodesToImport, markLocalNodesImported } from '../data/localRepository'
 import { InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from '../data/spaces'
+import { AccountSection } from '../screens/SettingsSections'
 import { LanguagePicker } from '../components/LanguagePicker'
 import type { AuthUser } from './AuthContext'
 import { clearDemoIntent, clearPendingJoinCode } from './pending'
 
 /** First screen for someone with no space yet: create a family space, or join one with an invite. */
-export const OnboardingScreen = ({ db, user, joinCode }: { db: Firestore; user: AuthUser; joinCode: string | null }) => {
+export const OnboardingScreen = ({
+  db,
+  user,
+  joinCode,
+  removed,
+}: {
+  db: Firestore
+  user: AuthUser
+  joinCode: string | null
+  /** True when the person just lost their space because its owner removed them. */
+  removed: boolean
+}) => {
   const { t } = useTranslation()
   const [displayName, setDisplayName] = useState(user.displayName ?? '')
   const [spaceName, setSpaceName] = useState<string>(t('onboarding.defaultSpaceName'))
@@ -117,6 +129,8 @@ export const OnboardingScreen = ({ db, user, joinCode }: { db: Firestore; user: 
     <main className="auth">
       <h1>{t('onboarding.title')}</h1>
 
+      {removed && <p className="notice" role="status">{t('onboarding.removed')}</p>}
+
       <label className="field">
         <span>{t('onboarding.yourName')}</span>
         <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} autoFocus={hasInvite} />
@@ -135,6 +149,8 @@ export const OnboardingScreen = ({ db, user, joinCode }: { db: Firestore; user: 
           {joinSection}
         </>
       )}
+
+      <AccountSection />
 
       <section className="auth-language">
         <LanguagePicker />

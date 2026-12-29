@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { useAuth } from './AuthContext'
+import { SIGN_IN_AGAIN, useAuth } from './AuthContext'
 import { setDemoIntent, setPendingJoinCode } from './pending'
 
 /** Maps a Firebase error code to a translated message. */
@@ -19,6 +19,9 @@ const useErrorText = () => {
       case 'auth/invalid-action-code':
       case 'auth/expired-action-code':
         return t('auth.errors.expiredLink')
+      case SIGN_IN_AGAIN:
+      case 'auth/requires-recent-login':
+        return t('auth.errors.signInAgain')
       default:
         return t('auth.errors.generic')
     }
