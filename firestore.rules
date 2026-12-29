@@ -49,6 +49,11 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 60
         && request.resource.data.createdAt == request.time
         && existsAfter(memberPath(request.resource.data.spaceId, uid));
+
+      // Forgets the space, only once the membership is gone: after leaving, being removed, or in
+      // the same batch. A new space can be created or joined afterwards.
+      allow delete: if signedIn() && request.auth.uid == uid
+        && !existsAfter(memberPath(resource.data.spaceId, uid));
     }
 
     // ---- spaces -------------------------------------------------------------
@@ -73,8 +78,20 @@ service cloud.firestore {
         && (request.resource.data.kind == resource.data.kind
             || (resource.data.kind == 'demo' && request.resource.data.kind == 'family'));
 
+      // An owner who leaves hands the space to another member, in the batch that ends their own membership.
+      allow update: if isOwner(spaceId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid'])
+        && request.resource.data.ownerUid is string
+        && existsAfter(memberPath(spaceId, request.resource.data.ownerUid))
+        && !existsAfter(memberPath(spaceId, request.auth.uid));
+
+      // The app deletes the projects and tasks first, and only when nobody else is in the space.
+      allow delete: if isOwner(spaceId);
+
       match /members/{uid} {
         allow read: if isMember(spaceId);
+        // Someone who was removed can find out that they are no longer a member.
+        allow get: if signedIn() && request.auth.uid == uid;
 
         // Either the founding owner (same batch as the space), or someone holding a valid invite.
         allow create: if signedIn() && request.auth.uid == uid
@@ -102,8 +119,21 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
           && shortText(request.resource.data.avatar, 20);
 
-        // People can leave; the owner can remove others.
-        allow delete: if signedIn() && (request.auth.uid == uid || isOwner(spaceId));
+        // The leaving owner makes their successor the owner, together with the space itself.
+        allow update: if isOwner(spaceId) && request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role == 'owner'
+          && getAfter(spacePath(spaceId)).data.ownerUid == uid;
+
+        // People can leave and the owner can remove others. The owner can leave only when the space
+        // goes to someone else or is deleted, so a space never stays without an owner.
+        allow delete: if signedIn() && (
+          (request.auth.uid != uid && isOwner(spaceId))
+          || (request.auth.uid == uid && (
+            !existsAfter(spacePath(spaceId))
+            || getAfter(spacePath(spaceId)).data.ownerUid != uid
+          ))
+        );
       }
 
       match /nodes/{nodeId} {
@@ -148,7 +178,9 @@ service cloud.firestore {
       let invite = get(/databases/$(database)/documents/invites/$(code)).data;
       return invite.active == true
         && invite.spaceId == spaceId
-        && invite.expiresAt > request.time;
+        && invite.expiresAt > request.time
+        // Invites stop working when the person who made them leaves or is removed.
+        && exists(memberPath(spaceId, invite.createdBy));
     }
 
     match /invites/{code} {

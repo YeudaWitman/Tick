@@ -175,6 +175,83 @@ describe('members and nodes', () => {
   })
 })
 
+describe('leaving, removing and deleting', () => {
+  /** 's1' with its owner and a member 'kid', both with a profile. */
+  async function seedFamily() {
+    await seed()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await setDoc(doc(db, 'spaces/s1/members/kid'), { displayName: 'Kid', role: 'member', inviteCode: code, joinedAt: Timestamp.now() })
+      await setDoc(doc(db, 'users/owner'), { spaceId: 's1', displayName: 'Dad', createdAt: Timestamp.now() })
+      await setDoc(doc(db, 'users/kid'), { spaceId: 's1', displayName: 'Kid', createdAt: Timestamp.now() })
+    })
+  }
+  const leave = (uid: string, newOwner?: string) => {
+    const db = as(uid)
+    const batch = writeBatch(db)
+    if (newOwner) {
+      batch.update(doc(db, 'spaces/s1'), { ownerUid: newOwner })
+      batch.update(doc(db, `spaces/s1/members/${newOwner}`), { role: 'owner' })
+    }
+    batch.delete(doc(db, `spaces/s1/members/${uid}`))
+    batch.delete(doc(db, `users/${uid}`))
+    return batch.commit()
+  }
+
+  it('lets a member leave, but not forget the space while still in it', async () => {
+    await seedFamily()
+    await assertFails(deleteDoc(doc(as('kid'), 'users/kid')))
+    await assertSucceeds(leave('kid'))
+  })
+  it('lets the owner leave only after handing the space to a member', async () => {
+    await seedFamily()
+    await assertFails(leave('owner'))
+    await assertFails(leave('owner', 'stranger'))
+    await assertSucceeds(leave('owner', 'kid'))
+    await assertSucceeds(updateDoc(doc(as('kid'), 'spaces/s1'), { name: 'Kid runs it' }))
+  })
+  it('refuses taking or giving away ownership in any other way', async () => {
+    await seedFamily()
+    await assertFails(updateDoc(doc(as('kid'), 'spaces/s1'), { ownerUid: 'kid' }))
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { ownerUid: 'kid' }))
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1/members/kid'), { role: 'owner' }))
+  })
+  it('lets only the owner remove someone, who can then forget the space', async () => {
+    await seedFamily()
+    await assertFails(deleteDoc(doc(as('kid'), 'spaces/s1/members/owner')))
+    await assertFails(deleteDoc(doc(as('mallory'), 'spaces/s1/members/kid')))
+    await assertSucceeds(deleteDoc(doc(as('owner'), 'spaces/s1/members/kid')))
+    await assertFails(getDoc(doc(as('kid'), 'spaces/s1')))
+    await assertSucceeds(getDoc(doc(as('kid'), 'spaces/s1/members/kid')))
+    await assertFails(getDoc(doc(as('kid'), 'spaces/s1/members/owner')))
+    await assertFails(deleteDoc(doc(as('owner'), 'users/kid')))
+    await assertSucceeds(deleteDoc(doc(as('kid'), 'users/kid')))
+  })
+  it('lets only the owner delete the space', async () => {
+    await seedFamily()
+    await assertFails(deleteDoc(doc(as('kid'), 'spaces/s1')))
+    const db = as('owner')
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'spaces/s1'))
+    batch.delete(doc(db, 'spaces/s1/members/owner'))
+    batch.delete(doc(db, 'users/owner'))
+    await assertSucceeds(batch.commit())
+  })
+  it('stops invites made by someone who is no longer in the space', async () => {
+    await seedFamily()
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'invites', code), { createdBy: 'kid' }))
+    const join = () => {
+      const db = as('friend')
+      const batch = writeBatch(db)
+      batch.set(doc(db, 'spaces/s1/members/friend'), { displayName: 'F', role: 'member', inviteCode: code, joinedAt: serverTimestamp() })
+      batch.set(doc(db, 'users/friend'), { spaceId: 's1', displayName: 'F', createdAt: serverTimestamp() })
+      return batch.commit()
+    }
+    await assertSucceeds(deleteDoc(doc(as('owner'), 'spaces/s1/members/kid')))
+    await assertFails(join())
+  })
+})
+
 describe('invites', () => {
   const join = (uid: string, inviteCode = code) => {
     const db = as(uid)

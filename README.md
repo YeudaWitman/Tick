@@ -94,6 +94,15 @@ read them.
 Ticking a task has a short animation, and the tap that brings a project to 100% shows confetti and a message. When the
 device asks for reduced motion, the message still shows but nothing moves.
 
+## Leaving a space and deleting an account
+
+In Settings, members can leave the space and the owner can remove someone. The tasks stay, with the person's name on them.
+An owner who leaves picks a new owner first; the last member to leave deletes the space with everything in it. Removing
+someone switches off the invite link they joined with, and invites made by someone who left stop working.
+
+"Delete account" does the same as leaving, and then deletes the sign-in account. Signing out of a guest session deletes
+the guest's data and account, because nobody can come back to it.
+
 ## Menu, settings and languages
 
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),

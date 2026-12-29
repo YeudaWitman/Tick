@@ -161,6 +161,7 @@ export const en = {
       popupClosed: 'The sign-in window was closed before finishing.',
       credentialInUse: 'That Google account already exists. Sign out and sign in with it directly.',
       expiredLink: 'This sign-in link has expired or was already used.',
+      signInAgain: 'To delete your account, sign out, sign in again, and delete it within a few minutes.',
     },
   },
   onboarding: {
@@ -177,6 +178,7 @@ export const en = {
     join: 'Join',
     joiningTo: 'Joining "{{name}}"',
     invalidInvite: 'This invite is not valid, or it has expired.',
+    removed: 'You are no longer in your previous space. You can create a new one or join with an invite.',
     demoSpaceName: 'Demo',
   },
   demo: {
@@ -203,6 +205,11 @@ export const en = {
     leaveGuestTitle: 'Leave the guest session?',
     leaveGuestBody: 'You will not be able to get back to this data afterwards.',
     leave: 'Leave',
+    delete: 'Delete account',
+    deleteTitle: 'Delete your account?',
+    deleteBody: 'Your account will be permanently deleted. This cannot be undone.',
+    deleteBodyMember: 'Your account will be permanently deleted. The projects stay in "{{space}}", and tasks you created or were assigned keep your name. This cannot be undone.',
+    deleteBodyWithSpace: 'Your account and the space "{{space}}", with all its projects and tasks, will be permanently deleted. This cannot be undone.',
   },
   space: {
     title: 'Family space',
@@ -220,6 +227,18 @@ export const en = {
     convertHint: 'This space holds the sample projects. Turn it into your real family space, then delete the samples you do not need and invite your family.',
     convertName: 'Space name',
     convertAction: 'Make it a family space',
+    remove: 'Remove',
+    removeLabel: 'Remove {{name}}',
+    removeTitle: 'Remove {{name}} from the space?',
+    removeBody: 'They will no longer see its projects. Tasks assigned to them keep their name. The invite link they joined with stops working.',
+  },
+  leave: {
+    action: 'Leave space',
+    title: 'Leave "{{space}}"?',
+    body: 'You will no longer see its projects. Tasks assigned to you keep your name. You need a new invite to come back.',
+    bodyAlone: 'You are the only member, so the space and all its projects and tasks will be permanently deleted. This cannot be undone.',
+    confirmAlone: 'Delete space',
+    newOwner: 'Who will be the new owner?',
   },
   errors: {
     saveFailed: 'Could not save your last change. Check your connection and try again.',

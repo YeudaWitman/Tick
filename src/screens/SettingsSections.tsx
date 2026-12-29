@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { useErrorText } from '../auth/SignInScreen'
@@ -6,23 +6,27 @@ import type { AvatarId } from '../avatars'
 import { AvatarBadge } from '../components/AvatarBadge'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { Confirm } from '../components/Confirm'
+import { LeaveDialog } from '../components/LeaveDialog'
 import { inviteLink } from '../data/invite'
-import { convertToFamilySpace, createInvite, setMemberAvatar } from '../data/spaces'
+import { convertToFamilySpace, createInvite, removeMember, setMemberAvatar, type Member } from '../data/spaces'
 import { useAvatars } from '../hooks/useAvatars'
+import { useLeaving } from '../hooks/useLeaving'
 import { useSession } from '../session'
 
-/** Who is signed in, with sign-out, or the way to keep a guest session. Only in cloud mode. */
+/** Who is signed in, with sign-out and account deletion. Also shown while someone has no space yet. Only in cloud mode. */
 export const AccountSection = () => {
   const { t } = useTranslation()
-  const session = useSession()
   const auth = useAuth()
+  const leaving = useLeaving()
   const errorText = useErrorText()
   const [error, setError] = useState<string | null>(null)
-  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const cancel = useCallback(() => setConfirming(false), [])
 
-  if (!session || !auth) return null
-  const { user } = session
+  if (auth?.state.status !== 'signedIn') return null
+  const { user } = auth.state
   const guest = user.isAnonymous
+  const shownError = error ?? (auth.deleteError && errorText(auth.deleteError))
 
   const upgrade = async () => {
     setError(null)
@@ -31,6 +35,13 @@ export const AccountSection = () => {
     } catch (e) {
       setError(errorText((e as { code?: string }).code))
     }
+  }
+
+  const deleteBody = () => {
+    if (!leaving) return t('account.deleteBody')
+    return leaving.kind === 'deleteSpace'
+      ? t('account.deleteBodyWithSpace', { space: leaving.spaceName })
+      : t('account.deleteBodyMember', { space: leaving.spaceName })
   }
 
   return (
@@ -43,7 +54,8 @@ export const AccountSection = () => {
             <button type="button" className="btn btn-primary" onClick={upgrade}>
               {t('account.signInToKeep')}
             </button>
-            <button type="button" className="btn btn-danger-ghost" onClick={() => setConfirmLeave(true)}>
+            {/* Nobody can come back to a guest account, so signing out deletes it. */}
+            <button type="button" className="btn btn-danger-ghost" onClick={() => setConfirming(true)}>
               {t('account.signOut')}
             </button>
           </div>
@@ -55,18 +67,26 @@ export const AccountSection = () => {
             <button type="button" className="btn" onClick={() => auth.signOut()}>
               {t('account.signOut')}
             </button>
+            <button type="button" className="btn btn-danger-ghost" onClick={() => setConfirming(true)}>
+              {t('account.delete')}
+            </button>
           </div>
         </>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
+      {shownError && <p className="error" role="alert">{shownError}</p>}
 
-      {confirmLeave && (
-        <Confirm
-          title={t('account.leaveGuestTitle')}
-          body={t('account.leaveGuestBody')}
-          confirmLabel={t('account.leave')}
-          onConfirm={() => auth.signOut()}
-          onCancel={() => setConfirmLeave(false)}
+      {confirming && (
+        <LeaveDialog
+          title={guest ? t('account.leaveGuestTitle') : t('account.deleteTitle')}
+          body={guest ? t('account.leaveGuestBody') : deleteBody()}
+          confirmLabel={guest ? t('account.leave') : t('account.delete')}
+          successors={leaving?.successors ?? []}
+          onConfirm={(newOwnerUid) => {
+            setConfirming(false)
+            setError(null)
+            void auth.deleteAccount(async () => leaving?.leave(newOwnerUid))
+          }}
+          onCancel={cancel}
         />
       )}
     </section>
@@ -109,12 +129,18 @@ export const SpaceSection = () => {
   const { t } = useTranslation()
   const session = useSession()
   const avatarOf = useAvatars()
+  const leaving = useLeaving()
+  const [leavingOpen, setLeavingOpen] = useState(false)
+  const closeLeaving = useCallback(() => setLeavingOpen(false), [])
+  const [removing, setRemoving] = useState<Member | null>(null)
+  const closeRemoving = useCallback(() => setRemoving(null), [])
+  const [memberError, setMemberError] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [newName, setNewName] = useState<string>(t('onboarding.defaultSpaceName'))
 
-  if (!session) return null
+  if (!session || !leaving) return null
   const { space, members, user, db } = session
   const canConvert = space.kind === 'demo' && !user.isAnonymous && space.ownerUid === user.uid
 
@@ -124,6 +150,19 @@ export const SpaceSection = () => {
       await convertToFamilySpace(db, space.id, newName.trim())
     } catch {
       setError(t('auth.errors.generic'))
+    }
+  }
+
+  const isOwner = space.ownerUid === user.uid
+  // A guest's demo space goes away with the guest session, so there is nothing to leave.
+  const canLeave = !(user.isAnonymous && space.kind === 'demo')
+
+  const changeMembers = async (action: () => Promise<void>) => {
+    setMemberError(null)
+    try {
+      await action()
+    } catch {
+      setMemberError(t('auth.errors.generic'))
     }
   }
 
@@ -166,9 +205,15 @@ export const SpaceSection = () => {
               {m.displayName} {m.uid === user.uid && <span className="muted">{t('space.you')}</span>}
             </span>
             {m.role === 'owner' && <span className="badge">{t('space.owner')}</span>}
+            {isOwner && m.uid !== user.uid && (
+              <button type="button" className="btn btn-danger-ghost" aria-label={t('space.removeLabel', { name: m.displayName })} onClick={() => setRemoving(m)}>
+                {t('space.remove')}
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {memberError && <p className="error" role="alert">{memberError}</p>}
 
       {canConvert && (
         <>
@@ -212,6 +257,41 @@ export const SpaceSection = () => {
           )}
           {error && <p className="error" role="alert">{error}</p>}
         </>
+      )}
+
+      {canLeave && (
+        <div className="actions leave">
+          <button type="button" className="btn btn-danger-ghost" onClick={() => setLeavingOpen(true)}>
+            {t('leave.action')}
+          </button>
+        </div>
+      )}
+
+      {leavingOpen && (
+        <LeaveDialog
+          title={t('leave.title', { space: space.name })}
+          body={leaving.kind === 'deleteSpace' ? t('leave.bodyAlone') : t('leave.body')}
+          confirmLabel={leaving.kind === 'deleteSpace' ? t('leave.confirmAlone') : t('leave.action')}
+          successors={leaving.successors}
+          onConfirm={(newOwnerUid) => {
+            setLeavingOpen(false)
+            void changeMembers(() => leaving.leave(newOwnerUid))
+          }}
+          onCancel={closeLeaving}
+        />
+      )}
+
+      {removing && (
+        <Confirm
+          title={t('space.removeTitle', { name: removing.displayName })}
+          body={t('space.removeBody')}
+          confirmLabel={t('space.remove')}
+          onConfirm={() => {
+            setRemoving(null)
+            void changeMembers(() => removeMember(db, { spaceId: space.id, uid: removing.uid }))
+          }}
+          onCancel={closeRemoving}
+        />
       )}
     </section>
   )

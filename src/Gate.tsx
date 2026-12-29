@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase/firestore'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { App } from './App'
 import { AuthProvider, useAuth, type AuthUser } from './auth/AuthContext'
@@ -10,7 +10,7 @@ import { writeNodes, firestoreRepository } from './data/firestoreRepository'
 import { localRepository } from './data/localRepository'
 import { demoTrees } from './data/demo'
 import { buildNodes } from './data/seed'
-import { createSpace, subscribeMembers, subscribeProfile, subscribeSpace, type Member, type Profile, type SpaceInfo } from './data/spaces'
+import { createSpace, forgetLostSpace, subscribeMembers, subscribeProfile, subscribeSpace, type Member, type Profile, type SpaceInfo } from './data/spaces'
 import { getFirebase } from './firebase/app'
 import { isFirebaseConfigured } from './firebase/config'
 import { i18n } from './i18n'
@@ -81,15 +81,23 @@ const SignedIn = ({ user, joinCode }: { user: AuthUser; joinCode: string | null 
   const { db } = getFirebase()
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined) // undefined = still loading
   const [failed, setFailed] = useState<string | null>(null)
+  const [removed, setRemoved] = useState(false)
+  const markRemoved = useCallback(() => setRemoved(true), [])
   const [demoFailed, setDemoFailed] = useState(false)
 
   useEffect(() => subscribeProfile(db, user.uid, setProfile, (e) => setFailed(errorDetail(e))), [db, user.uid])
 
+  // Joining a space again makes an earlier removal old news.
+  const spaceId = profile?.spaceId
+  useEffect(() => {
+    if (spaceId) setRemoved(false)
+  }, [spaceId])
+
   if (failed) return <ErrorScreen detail={failed} />
   if (profile === undefined) return <Splash />
-  if (profile) return <SpaceLoader db={db} user={user} spaceId={profile.spaceId} />
+  if (profile) return <SpaceLoader db={db} user={user} spaceId={profile.spaceId} onRemoved={markRemoved} />
   if (user.isAnonymous && hasDemoIntent() && !demoFailed) return <DemoCreator db={db} user={user} onFailed={() => setDemoFailed(true)} />
-  return <OnboardingScreen db={db} user={user} joinCode={joinCode} />
+  return <OnboardingScreen db={db} user={user} joinCode={joinCode} removed={removed} />
 }
 
 /** Creates a private sandbox space with sample projects for someone trying the app as a guest. */
@@ -115,19 +123,48 @@ const DemoCreator = ({ db, user, onFailed }: { db: Firestore; user: AuthUser; on
   return <Splash />
 }
 
-const SpaceLoader = ({ db, user, spaceId }: { db: Firestore; user: AuthUser; spaceId: string }) => {
+const SpaceLoader = ({
+  db,
+  user,
+  spaceId,
+  onRemoved,
+}: {
+  db: Firestore
+  user: AuthUser
+  spaceId: string
+  /** Called when this person turns out to be no longer in the space. */
+  onRemoved: () => void
+}) => {
   const [space, setSpace] = useState<SpaceInfo | null | undefined>(undefined)
   const [members, setMembers] = useState<Member[]>([])
   const [failed, setFailed] = useState<string | null>(null)
 
   useEffect(() => {
-    const stopSpace = subscribeSpace(db, spaceId, setSpace, (e) => setFailed(errorDetail(e)))
-    const stopMembers = subscribeMembers(db, spaceId, setMembers, (e) => setFailed(errorDetail(e)))
+    let stopped = false
+    // Losing access usually means the owner removed this person. Then onboarding follows by itself,
+    // because the saved profile is forgotten.
+    const checkAccess = async (error?: Error) => {
+      const lost = await forgetLostSpace(db, { spaceId, uid: user.uid }).catch(() => false)
+      // Forgetting the profile already unmounts this component, so report it even when stopped.
+      if (lost) onRemoved()
+      else if (error && !stopped) setFailed(errorDetail(error))
+    }
+    const stopSpace = subscribeSpace(db, spaceId, setSpace, checkAccess)
+    const stopMembers = subscribeMembers(
+      db,
+      spaceId,
+      (list) => {
+        setMembers(list)
+        if (list.length > 0 && !list.some((m) => m.uid === user.uid)) void checkAccess()
+      },
+      checkAccess,
+    )
     return () => {
+      stopped = true
       stopSpace()
       stopMembers()
     }
-  }, [db, spaceId])
+  }, [db, spaceId, user.uid, onRemoved])
 
   const repo = useMemo(() => firestoreRepository(db, spaceId), [db, spaceId])
   const session = useMemo<Session | null>(() => (space ? { user, space, members, db } : null), [user, space, members, db])

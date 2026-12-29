@@ -48,6 +48,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.
+- `src/data/leaving.ts` + `src/hooks/useLeaving.ts`: leaving a space and deleting an account share one path: leave, hand over
+  the ownership, or delete the space with its last member. A space never stays without an owner (enforced in the rules).
 - `src/firebase/`: config from `VITE_FIREBASE_*` and the lazy app singleton. With no config the app runs local-only.
 - `src/auth/`: `AuthContext` (Google, email link, anonymous guest), sign-in and onboarding screens.
 - `src/Gate.tsx`: chooses what to show: local mode, sign-in, onboarding (create or join a space), or the app.
