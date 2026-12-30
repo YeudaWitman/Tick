@@ -16,6 +16,12 @@ const realConfig = {
   appId: env.VITE_FIREBASE_APP_ID as string | undefined,
 }
 
+/**
+ * Public reCAPTCHA Enterprise key for App Check, which proves to Firebase that requests come from this app.
+ * Without a key (and with the emulators) App Check stays off.
+ */
+export const recaptchaKey: string | undefined = useEmulators ? undefined : (env.VITE_RECAPTCHA_KEY as string | undefined) || undefined
+
 const emulatorConfig = {
   apiKey: 'demo-api-key',
   authDomain: 'localhost',

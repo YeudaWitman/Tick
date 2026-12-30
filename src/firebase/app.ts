@@ -1,4 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
+import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check'
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
 import {
   connectFirestoreEmulator,
@@ -8,12 +9,21 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore'
-import { firebaseConfig, useEmulators } from './config'
+import { firebaseConfig, recaptchaKey, useEmulators } from './config'
 
 interface Firebase {
   app: FirebaseApp
   auth: Auth
   db: Firestore
+}
+
+/** Must run before anything else uses Firebase, so that every request carries the proof. */
+function startAppCheck(app: FirebaseApp) {
+  if (!recaptchaKey) return
+  // reCAPTCHA does not accept localhost. The dev server uses a debug token instead: it is printed in
+  // the browser console and has to be registered once in the Firebase console (see README).
+  if (import.meta.env.DEV) (self as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(recaptchaKey), isTokenAutoRefreshEnabled: true })
 }
 
 let instance: Firebase | null = null
@@ -23,6 +33,7 @@ export function getFirebase(): Firebase {
   if (instance) return instance
 
   const app = initializeApp(firebaseConfig)
+  startAppCheck(app)
   const auth = getAuth(app)
 
   let db: Firestore

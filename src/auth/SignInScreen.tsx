@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { WaterScene } from '../components/WaterScene'
 import { LegalLinks } from '../components/LegalLinks'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { recaptchaKey } from '../firebase/config'
 import { SUPPORT_EMAIL } from '../support'
 import { SIGN_IN_AGAIN, useAuth } from './AuthContext'
 import { setDemoIntent, setPendingJoinCode } from './pending'
@@ -144,6 +145,7 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
         {!joinCode && <p className="muted small">{t('auth.demoHint')}</p>}
         <p className="muted small">{t('legal.agree')}</p>
         <LegalLinks />
+        {recaptchaKey && <p className="muted small">{t('legal.recaptcha')}</p>}
       </div>
 
       <section className="auth-language">

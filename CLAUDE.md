@@ -32,7 +32,7 @@ npm test           # unit tests (Vitest)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + production build
 npm run emulators  # Firebase Auth + Firestore emulators (needs Java)
-npm run test:rules # security rules tests, start the emulator themselves (needs Java)
+npm run test:rules # security rules and cleanup tests, start the emulators themselves (needs Java)
 ```
 
 Before saying a change is done, run `npm test` and `npm run build`.
@@ -55,6 +55,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/data/leaving.ts` + `src/hooks/useLeaving.ts`: leaving a space and deleting an account share one path: leave, hand over
   the ownership, or delete the space with its last member. A space never stays without an owner (enforced in the rules).
 - `src/firebase/`: config from `VITE_FIREBASE_*` and the lazy app singleton. With no config the app runs local-only.
+- App Check (`src/firebase/app.ts`) is on only when `VITE_RECAPTCHA_KEY` is set. It must start before any other Firebase use.
+- `scripts/demoCleanup.ts` + `tests/demoCleanup.test.ts`: the daily removal of unused demo spaces, run by GitHub Actions with admin
+  access. The logs are public: print only numbers. A new collection or per-person document must be removed there too.
 - `src/auth/`: `AuthContext` (Google, email link, anonymous guest), sign-in and onboarding screens.
 - `src/Gate.tsx`: chooses what to show: local mode, sign-in, onboarding (create or join a space), or the app.
 - `src/entitlements.ts`: plan limits in one place. Defined but not enforced yet; the paywall stays hidden.
@@ -110,8 +113,8 @@ invites/{code}                   { spaceId, spaceName, createdBy, expiresAt, act
 ```
 
 - `plan` is never client-writable (rules enforce `free` on create and forbid updates).
-- Rules cannot enforce tree depth or per-space quotas. Anonymous sign-in can be abused: add App Check and a cleanup
-  of old demo spaces before a public launch.
+- Rules cannot enforce tree depth or per-space quotas. Anonymous sign-in can be abused: App Check and the cleanup
+  of old demo spaces limit that.
 
 - Compute progress on the client. Trees are small, so do not store counters.
 - Keep the storage layer behind a small interface so `localStorage` and Firestore can be swapped without touching
