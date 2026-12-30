@@ -42,6 +42,38 @@ export const en = {
       text: 'Invite your family from Settings, and choose who does each task.',
     },
   },
+  install: {
+    title: 'Install as app',
+    why: 'Tick gets its own icon and opens like any other app.',
+    guides: {
+      ios: {
+        step1: 'Tap the Share button. In Safari it can be behind the three dots next to the address.',
+        step2: 'Scroll down and tap "Add to Home Screen".',
+        step3: 'Leave "Open as Web App" on if you see it, and tap "Add".',
+      },
+      android: {
+        step1: 'Open the browser menu (usually three dots).',
+        step2: 'Tap "Install app" or "Add to Home screen".',
+        step3: 'Confirm, and Tick appears with your other apps.',
+      },
+      macSafari: {
+        step1: 'In the menu bar, choose File, and then "Add to Dock".',
+        step2: 'Click "Add".',
+      },
+      firefoxWindows: {
+        step1: 'Click the web apps button in the address bar.',
+        step2: 'If Firefox asks to pin Tick to the taskbar, click "Yes".',
+      },
+      desktop: {
+        step1: 'Click the install icon at the end of the address bar, or look for "Install" in the browser menu.',
+        step2: 'Click "Install".',
+      },
+    },
+    signInNote: 'The app will ask you to sign in once more. If it does, continue with Google: a sign-in link from an email opens in the browser and not in the app.',
+    guestNote: 'You are a guest, and your lists do not move to the app by themselves. First sign in with Google in Settings, and then sign in the same way in the app.',
+    already: 'If you do not see this option, Tick may already be installed. Look for it among your apps.',
+    unsupported: 'This browser cannot install Tick. Open Tick in Chrome, Edge or Safari and try again from there.',
+  },
   settings: {
     title: 'Settings',
     back: 'Back',
@@ -302,7 +334,7 @@ export const en = {
     // In the texts below, every line is a paragraph, and a line that starts with "- " is a list item.
     privacy: {
       title: 'Privacy policy',
-      intro: 'Tick is a shared task list for families. This page explains what information Tick keeps about you, why, and what you can do about it. Tick has no ads, does not sell information, and does not use analytics tools.',
+      intro: 'Tick is a shared task list for families. This page explains what information Tick keeps about you, why, and what you can do about it. Tick has no ads, does not sell information, and does not use analytics or tracking tools.',
       sections: {
         who: {
           title: 'Who is responsible',
@@ -315,7 +347,6 @@ export const en = {
 - Projects and tasks: everything the members write, such as titles, notes, quantities, due dates and the name of the person a task is assigned to, and who created each item and when.
 - Invites: the invite code, the name of the space, who created the invite and when it expires.
 - Technical information: Google, which hosts Tick, records IP addresses and browser details to run the service and protect it from abuse.
-- Abuse protection: Google reCAPTCHA checks that requests come from the real app and not from a robot. For this it collects technical information about your device, your browser and how you use the page, and stores a cookie.
 - Messages: if you write to us, we get your email address and what you wrote.`,
         },
         why: {
@@ -334,7 +365,7 @@ You do not have to give us any information, and no law requires you to. Without 
         where: {
           title: 'Where it is stored',
           body: `The database with the spaces, projects and tasks is stored in Google's data center in Israel. The sign-in service runs in the United States, and Google may process technical information in other countries.
-Tick also keeps information in your browser: your sign-in, your language and other choices, and a copy of your lists so that they work offline. We do not use it for tracking. The reCAPTCHA cookie is used only for protection against abuse. The copy can stay on the device after you sign out, so on a shared device, clear the site data in the browser.`,
+Tick also keeps information in your browser: your sign-in, your language and other choices, and a copy of your lists so that they work offline. We do not use it for tracking. The copy can stay on the device after you sign out, so on a shared device, clear the site data in the browser.`,
         },
         keep: {
           title: 'How long we keep it',
