@@ -66,7 +66,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - The projects screen has an "All / My tasks" switch (signed-in members only). "My tasks" lists the leaves assigned to
   you, where the closest assignee wins (`assignedTo` in `src/tree.ts`). The choice is a per-device view preference, not a
   permission: everyone can still see and edit everything.
-- `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`). Add new screens there first.
+- `src/screens/LegalScreen.tsx` + `src/legal.ts`: the privacy policy and terms, open to everyone (`Gate.tsx` shows them first).
+  A change to what is stored, who sees it or which services are used must also update the texts and `LEGAL_UPDATED`.
+- `src/route.ts`: pure hash-route parsing and building (`#/`, `#/p/<id>`, `#/settings`, `#/privacy`, `#/terms`). Add new screens there first.
 - `src/i18n/`: `language.ts` has the pure detection logic (saved choice, then browser language, then English);
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.
 - Data is a flat list of nodes: `{ id, parentId, title, done, order }`, plus optional `note`, `assignee` (`{ name, uid? }`,

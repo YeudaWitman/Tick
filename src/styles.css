@@ -123,6 +123,16 @@ button.card:hover { filter: brightness(.97); }
 .welcome .scene { height: calc(260px + env(safe-area-inset-top)); margin-bottom: 6px; }
 .welcome .scene h1 { font-size: 2.6rem; line-height: 1.1; font-weight: 600; }
 .welcome .scene p { font-size: 1.1rem; }
+/* privacy policy and terms */
+.legal { padding-bottom: 48px; line-height: 1.6; overflow-wrap: anywhere; }
+.legal h2 { margin: 24px 0 6px; font-size: 1.1rem; }
+.legal p { margin: 0 0 10px; }
+.legal section ul { margin: 0 0 10px; padding-inline-start: 22px; list-style: disc; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: inherit; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; font-size: .9rem; }
+.legal-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.legal .legal-links { margin-top: 24px; }
 .contact { justify-self: center; padding: 12px; color: inherit; }
 .guide { text-align: center; }
 .guide .scene { margin: -22px -22px 20px; }
@@ -245,7 +255,8 @@ form.dialog > .dialog-actions { position: sticky; bottom: -22px; margin: 0 -22px
 [dir='rtl'] .drawer { --from: 100%; }
 @keyframes drawer-in { from { transform: translateX(var(--from)); } }
 .drawer { display: flex; flex-direction: column; }
-.version { margin-top: auto; padding: 16px 12px 0; font-size: .8rem; color: var(--muted); }
+.drawer-foot { margin-top: auto; padding: 16px 12px 0; }
+.version { margin: 0; font-size: .8rem; color: var(--muted); }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-inline-start: 8px; margin-bottom: 8px; }
 .drawer-title { font-weight: 700; font-size: 1.15rem; }
 .drawer-list { display: grid; gap: 4px; }

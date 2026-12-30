@@ -16,15 +16,19 @@ import { isFirebaseConfigured } from './firebase/config'
 import { i18n } from './i18n'
 import { SessionContext, type Session } from './session'
 import { useRoute } from './hooks/useRoute'
+import { LegalScreen } from './screens/LegalScreen'
 
 /**
  * Decides what to show:
+ *  - the privacy policy and the terms of use: for everyone, before anything else;
  *  - no Firebase configured: the app, saving on this device only;
  *  - signed out: sign-in screen;
  *  - signed in without a space: create or join one (or build the demo space);
  *  - signed in with a space: the app, saving to that space in Firestore.
  */
 export const Gate = () => {
+  const [route, navigate] = useRoute()
+  if (route.name === 'privacy' || route.name === 'terms') return <LegalScreen doc={route.name} onBack={() => navigate({ name: 'projects' })} />
   if (!isFirebaseConfigured) return <App repo={localRepository} />
   return (
     <AuthProvider>

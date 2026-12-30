@@ -84,6 +84,13 @@ The sign-in screen shows the water and a few of the animals. Someone who creates
 sees a guide of three short steps once. "How Tick works" in the menu opens it again. The contact links (menu and sign-in
 screen) use `SUPPORT_EMAIL` in `src/support.ts` and are hidden while it is empty.
 
+## Privacy policy and terms
+
+`#/privacy` and `#/terms` show the privacy policy and the terms of use, signed in or not. The sign-in screen and the menu
+link to them. The texts are translations (`legal` in `src/i18n/locales/`). When their meaning changes, change every
+language and `LEGAL_UPDATED` in `src/legal.ts`. They describe what Tick stores and who can see it, so check them with
+every change to the data, the hosting or the services Tick uses.
+
 ## Projects list
 
 Every project is a card that fills up with its own color, with its icon, its due date and the avatars of the people
@@ -145,6 +152,7 @@ the guest's data and account, because nobody can come back to it.
 | `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
 | `src/projectLook.ts` | Pure logic for a project's color and icon |
 | `src/water.ts` | The shape of the water surface |
+| `src/legal.ts` | The date of the legal texts, and how a text is split into paragraphs and lists |
 | `src/support.ts` | The public contact address |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
