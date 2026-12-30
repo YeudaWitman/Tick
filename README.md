@@ -68,7 +68,9 @@ One-time setup:
 2. In the GitHub repository > Settings > Secrets and variables > Actions, add the secret `FIREBASE_SERVICE_ACCOUNT`
    with the whole JSON as its value, and delete the downloaded JSON file afterwards.
 3. In the same page, under Variables, add the six `VITE_FIREBASE_*` values from `.env.local` (public values).
-4. Optional: Settings > Environments > `production` to require an approval before each deploy, and a branch rule on
+4. Optional: add the secret `SUPPORT_EMAIL` with the contact address. It is a secret only to keep it out of the public
+   workflow logs; everyone using the app can see it.
+5. Optional: Settings > Environments > `production` to require an approval before each deploy, and a branch rule on
    `master` that requires the `verify` check.
 
 Local emulators (no real project needed, Java required): `npm run emulators`, then in another terminal
@@ -82,7 +84,8 @@ with sample projects. A guest can later link a Google account and keep the data.
 
 The sign-in screen shows the water and a few of the animals. Someone who creates or joins a space, or tries the demo,
 sees a guide of three short steps once. "How Tick works" in the menu opens it again. The contact links (menu and sign-in
-screen) use `SUPPORT_EMAIL` in `src/support.ts` and are hidden while it is empty.
+screen) open an email to `VITE_SUPPORT_EMAIL`, and are hidden without it. Set it in `.env.local` for this computer and as
+the GitHub Actions secret `SUPPORT_EMAIL` for the live app. A change goes live with the next deploy.
 
 ## Projects list
 
@@ -145,7 +148,7 @@ the guest's data and account, because nobody can come back to it.
 | `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
 | `src/projectLook.ts` | Pure logic for a project's color and icon |
 | `src/water.ts` | The shape of the water surface |
-| `src/support.ts` | The public contact address |
+| `src/support.ts` | The contact address, from the build settings |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
 | `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |
