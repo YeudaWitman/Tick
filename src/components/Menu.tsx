@@ -3,16 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { CloseIcon } from '../icons'
 import type { Route } from '../route'
 import { useSession } from '../session'
+import { SUPPORT_EMAIL } from '../support'
 import { VersionLabel } from './VersionLabel'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
 export const Menu = ({
   current,
   onNavigate,
+  onOpenGuide,
   onClose,
 }: {
   current: Route
   onNavigate: (route: Route) => void
+  onOpenGuide: () => void
   onClose: () => void
 }) => {
   const { t } = useTranslation()
@@ -81,6 +84,25 @@ export const Menu = ({
               {t('menu.settings')}
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              className="drawer-item"
+              onClick={() => {
+                onClose()
+                onOpenGuide()
+              }}
+            >
+              {t('guide.title')}
+            </button>
+          </li>
+          {SUPPORT_EMAIL && (
+            <li>
+              <a className="drawer-item" href={`mailto:${SUPPORT_EMAIL}`}>
+                {t('menu.contact')}
+              </a>
+            </li>
+          )}
         </ul>
         <VersionLabel />
       </nav>

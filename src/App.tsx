@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { clearGuidePending, isGuidePending } from './auth/pending'
 import { Celebration } from './components/Celebration'
+import { Guide } from './components/Guide'
 import { Menu } from './components/Menu'
 import type { NodeRepository } from './data/repository'
 import { useCelebration } from './hooks/useCelebration'
@@ -23,6 +25,11 @@ export const App = ({ repo }: { repo: NodeRepository }) => {
   const store = { ...nodeStore, toggle: celebration.toggle }
   const [route, navigate] = useRoute()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(isGuidePending)
+  const closeGuide = useCallback(() => {
+    clearGuidePending()
+    setGuideOpen(false)
+  }, [])
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // An invite link has no meaning once you are in a space: go to the projects list.
@@ -66,7 +73,8 @@ export const App = ({ repo }: { repo: NodeRepository }) => {
       )}
       {screen}
       <Celebration run={celebration.run} />
-      {menuOpen && <Menu current={route} onNavigate={navigate} onClose={closeMenu} />}
+      {menuOpen && <Menu current={route} onNavigate={navigate} onOpenGuide={() => setGuideOpen(true)} onClose={closeMenu} />}
+      {guideOpen && <Guide onClose={closeGuide} />}
     </div>
   )
 }
