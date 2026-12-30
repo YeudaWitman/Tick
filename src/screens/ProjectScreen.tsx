@@ -13,7 +13,7 @@ import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
-  const { nodes, add, remove, rename, setNote, setDueDate } = store
+  const { nodes, add, remove, rename, setNote, setDueDate, setLook } = store
   const fullDate = useFullDate()
   const [editingProject, setEditingProject] = useState(false)
   const creator = usePersonName()(project.createdBy, project.createdByName)
@@ -72,10 +72,13 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
           title={project.title}
           description={project.note ?? ''}
           dueDate={project.dueDate}
-          onSave={(title, description, dueDate) => {
+          order={project.order}
+          look={{ color: project.color, icon: project.icon }}
+          onSave={(title, description, dueDate, look) => {
             rename(project.id, title)
             setNote(project.id, description)
             setDueDate(project.id, dueDate)
+            setLook(project.id, look)
             setEditingProject(false)
           }}
           onCancel={() => setEditingProject(false)}

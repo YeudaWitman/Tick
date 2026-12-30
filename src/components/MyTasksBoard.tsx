@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { projectColor } from '../projectLook'
 import { formatQuantity, toDateKey, type AssignedGroup } from '../tree'
 import { Checkbox } from './Checkbox'
 import { useDueDateText } from './DueDateChip'
@@ -29,8 +30,8 @@ export const MyTasksBoard = ({
 
   return (
     <ul className="tree">
-      {groups.map((group, i) => (
-        <li key={group.project.id} className={`row-wrap group group-${i % 5}`} style={{ '--p': `${group.pct}%` } as CSSProperties}>
+      {groups.map((group) => (
+        <li key={group.project.id} className="row-wrap group" style={{ '--c': projectColor(group.project).hex, '--p': `${group.pct}%` } as CSSProperties}>
           <button type="button" className="row mine-head" onClick={() => onOpen(group.project.id)}>
             <span className="title">{group.project.title}</span>
             <span className="progress-label">{t('progress.doneOfTotal', { done: group.done, total: group.total })}</span>

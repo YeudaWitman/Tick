@@ -1,3 +1,5 @@
+import type { ProjectLook } from './projectLook'
+
 // Pure tree logic. State is a flat list of nodes; a node without parentId is a project (root).
 // Only leaves hold a meaningful `done` value; for nodes with children, "done" is derived.
 
@@ -21,7 +23,8 @@ export interface Creation {
   createdByName?: string
 }
 
-export interface Node extends Creation {
+/** A project's own color and icon (`ProjectLook`) are optional and never set on tasks. */
+export interface Node extends Creation, ProjectLook {
   id: string
   parentId: string | null
   title: string
@@ -85,6 +88,8 @@ export function descendantIds(nodes: Node[], id: string): string[] {
   return out
 }
 
+export const hasChildren = (nodes: Node[], id: string): boolean => nodes.some((n) => n.parentId === id)
+
 /** Progress is counted over leaves: completed leaves / all leaves under the node. */
 export function progressOf(nodes: Node[], id: string): Progress {
   const self = nodes.find((n) => n.id === id)
@@ -96,6 +101,17 @@ export function progressOf(nodes: Node[], id: string): Progress {
   const done = leaves.filter((l) => l.done).length
   return { done, total, pct: total === 0 ? 0 : Math.round((done / total) * 100) }
 }
+
+/** Adds up progress, counting every leaf once. Not an average of percentages. */
+export function sumProgress(parts: Pick<Progress, 'done' | 'total'>[]): Progress {
+  const done = parts.reduce((sum, p) => sum + p.done, 0)
+  const total = parts.reduce((sum, p) => sum + p.total, 0)
+  return { done, total, pct: total === 0 ? 0 : Math.round((done / total) * 100) }
+}
+
+/** Progress of all projects together. A project with no tasks has nothing to count. */
+export const overallProgress = (nodes: Node[]): Progress =>
+  sumProgress(childrenOf(nodes, null).filter((p) => hasChildren(nodes, p.id)).map((p) => progressOf(nodes, p.id)))
 
 /** Tri-state for a checkbox. A project with no tasks counts as 'none'. */
 export function checkState(nodes: Node[], id: string): Check {
@@ -125,6 +141,12 @@ export function finishesProject(nodes: Node[], id: string): boolean {
   return checkState(nodes, root.id) !== 'all' && checkState(toggle(nodes, id), root.id) === 'all'
 }
 
+/** The `order` a new child gets: after all its siblings. */
+export function nextOrder(nodes: Node[], parentId: string | null): number {
+  const siblings = nodes.filter((n) => n.parentId === parentId)
+  return siblings.length ? Math.max(...siblings.map((s) => s.order)) + 1 : 0
+}
+
 export function addNode(
   nodes: Node[],
   parentId: string | null,
@@ -135,8 +157,7 @@ export function addNode(
   const clean = title.trim()
   if (!clean) return nodes
   if (parentId !== null && !canAddChild(nodes, parentId)) return nodes
-  const siblings = nodes.filter((n) => n.parentId === parentId)
-  const order = siblings.length ? Math.max(...siblings.map((s) => s.order)) + 1 : 0
+  const order = nextOrder(nodes, parentId)
   // A parent that just gained its first child stops being a leaf; reset its stored flag so it
   // derives from its (new, undone) child — i.e. a finished task reopens automatically.
   // Quantity belongs to leaves only, so the parent gives it up as well.
@@ -155,6 +176,15 @@ export function renameNode(nodes: Node[], id: string, title: string): Node[] {
   const clean = title.trim()
   if (!clean) return nodes
   return nodes.map((n) => (n.id === id ? { ...n, title: clean } : n))
+}
+
+/** Sets a project's picked color and icon. Leaving one out clears it, back to the automatic one. Tasks are left alone. */
+export function setLook(nodes: Node[], id: string, { color, icon }: ProjectLook): Node[] {
+  return nodes.map((n) => {
+    if (n.id !== id || n.parentId !== null) return n
+    const { color: _c, icon: _i, ...rest } = n
+    return { ...rest, ...(color ? { color } : {}), ...(icon ? { icon } : {}) }
+  })
 }
 
 /** Sets or clears a node's note. Blank text removes it; long text is cut to NOTE_MAX_LENGTH. */
@@ -307,6 +337,26 @@ export function assignedTo(nodes: Node[], uid: string): AssignedGroup[] {
     const done = tasks.filter((t) => t.node.done).length
     return [{ project, tasks, done, total: tasks.length, pct: Math.round((done / tasks.length) * 100) }]
   })
+}
+
+/**
+ * Everyone doing something in a project, in the order of its tasks. As in `assignedTo`, a leaf belongs
+ * to whoever is assigned closest to it.
+ */
+export function assigneesOf(nodes: Node[], projectId: string): Assignee[] {
+  const people = new Map<string, Assignee>()
+  const walk = (parentId: string, owner: Assignee | undefined) => {
+    for (const node of childrenOf(nodes, parentId)) {
+      const nodeOwner = node.assignee ?? owner
+      if (hasChildren(nodes, node.id)) walk(node.id, nodeOwner)
+      else if (nodeOwner) {
+        const key = nodeOwner.uid ? `uid:${nodeOwner.uid}` : `name:${nodeOwner.name}`
+        if (!people.has(key)) people.set(key, nodeOwner)
+      }
+    }
+  }
+  walk(projectId, nodes.find((n) => n.id === projectId)?.assignee)
+  return [...people.values()]
 }
 
 /** Deletes the node and its whole subtree. */

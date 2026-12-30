@@ -83,6 +83,13 @@ describe('chunk', () => {
     expect(isEmptyChange(diffNodes([node('a', { dueDate: '2026-12-25' })], [node('a', { dueDate: '2026-12-25' })]))).toBe(true)
   })
 
+  it('notices a color or icon change', () => {
+    const base = [node('a')]
+    expect(diffNodes(base, [node('a', { color: 'pink' })]).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(diffNodes([node('a', { icon: 'cake' })], base).upserts.map((n) => n.id)).toEqual(['a'])
+    expect(isEmptyChange(diffNodes([node('a', { color: 'pink', icon: 'cake' })], [node('a', { color: 'pink', icon: 'cake' })]))).toBe(true)
+  })
+
   it('notices a quantity or unit change', () => {
     const base = [node('a')]
     expect(diffNodes(base, [node('a', { quantity: 2 })]).upserts.map((n) => n.id)).toEqual(['a'])

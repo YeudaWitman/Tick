@@ -1,25 +1,32 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { ProjectLook } from '../projectLook'
 import { NOTE_MAX_LENGTH, isValidDueDate } from '../tree'
+import { ProjectLookPicker } from './ProjectLookPicker'
 
-/** Edits a project's name and description. New project settings (icon, type) belong here later. */
+/** Edits a project's name, description, due date, color and icon. New project settings (type) belong here later. */
 export const EditProject = ({
   title,
   description,
   dueDate,
+  order,
+  look: savedLook,
   onSave,
   onCancel,
 }: {
   title: string
   description: string
   dueDate: string | undefined
-  onSave: (title: string, description: string, dueDate: string | null) => void
+  order: number
+  look: ProjectLook
+  onSave: (title: string, description: string, dueDate: string | null, look: ProjectLook) => void
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
   const [name, setName] = useState(title)
   const [text, setText] = useState(description)
   const [due, setDue] = useState(dueDate ?? '')
+  const [look, setLook] = useState(savedLook)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     window.addEventListener('keydown', onKey)
@@ -28,7 +35,7 @@ export const EditProject = ({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim()) onSave(name, text, isValidDueDate(due) ? due : null)
+    if (name.trim()) onSave(name, text, isValidDueDate(due) ? due : null, look)
   }
 
   return (
@@ -60,6 +67,7 @@ export const EditProject = ({
             )}
           </div>
         </div>
+        <ProjectLookPicker title={name} order={order} look={look} onChange={setLook} />
         <div className="dialog-actions">
           <button type="submit" className="btn btn-primary" disabled={!name.trim()}>
             {t('common.save')}

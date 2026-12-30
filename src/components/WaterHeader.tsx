@@ -21,12 +21,15 @@ export const WaterHeader = ({
   detail,
   start,
   end,
+  compact = false,
 }: {
   title: string
   pct: number
   detail: string
   start: ReactNode
   end: ReactNode
+  /** A lower header, for screens where the list below matters more. */
+  compact?: boolean
 }) => {
   const content = (
     <>
@@ -38,7 +41,7 @@ export const WaterHeader = ({
     </>
   )
   return (
-    <header className="water">
+    <header className={compact ? 'water water-compact' : 'water'}>
       <h1 className="visually-hidden">{title}</h1>
       <div className="water-content">{content}</div>
       <div className="water-fill" style={{ clipPath: waterClip(pct) }} aria-hidden="true">

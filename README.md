@@ -78,6 +78,13 @@ Sign-in options: Google, a passwordless email link, or "Continue without an acco
 with sample projects. A guest can later link a Google account and keep the data. Children join through an invite link
 (valid for 7 days) created in Settings.
 
+## Projects list
+
+Every project is a card that fills up with its own color, with its icon, its due date and the avatars of the people
+doing something in it. The header shows the progress of all projects together. Color and icon are optional: until someone
+picks them (in "New project" or "Edit project"), the color follows from the project's place and the tile shows the first
+letter of its name.
+
 ## My tasks
 
 Signed-in members can switch the projects screen between "All" and "My tasks". "My tasks" puts every task assigned to
@@ -130,6 +137,7 @@ the guest's data and account, because nobody can come back to it.
 | `src/tree.ts` | Pure tree logic (progress, toggle, add, rename, delete). No React, no storage. |
 | `src/tree.test.ts` | Unit tests for the tree logic |
 | `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
+| `src/projectLook.ts` | Pure logic for a project's color and icon |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
 | `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |

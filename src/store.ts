@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
-import { addNode, deleteNode, newId, renameNode, setAssignee, setDueDate, setNote, setQuantity, toggle, type Assignee, type Creation, type Node } from './tree'
+import type { ProjectLook } from './projectLook'
+import { addNode, deleteNode, newId, renameNode, setAssignee, setDueDate, setLook, setNote, setQuantity, toggle, type Assignee, type Creation, type Node } from './tree'
 
 /**
  * Holds the nodes for the UI. Changes are applied to the in-memory list first (so the UI answers
@@ -40,16 +41,24 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
   )
 
   const { createdBy, createdByName } = author
+  const creation = useCallback(
+    (): Creation => ({
+      createdAt: Date.now(),
+      ...(createdBy ? { createdBy } : {}),
+      ...(createdByName ? { createdByName } : {}),
+    }),
+    [createdBy, createdByName],
+  )
   const add = useCallback(
-    (parentId: string | null, title: string) =>
-      apply((n) =>
-        addNode(n, parentId, title, newId(), {
-          createdAt: Date.now(),
-          ...(createdBy ? { createdBy } : {}),
-          ...(createdByName ? { createdByName } : {}),
-        }),
-      ),
-    [apply, createdBy, createdByName],
+    (parentId: string, title: string) => apply((n) => addNode(n, parentId, title, newId(), creation())),
+    [apply, creation],
+  )
+  const addProject = useCallback(
+    (title: string, look: ProjectLook) => {
+      const id = newId()
+      apply((n) => setLook(addNode(n, null, title, id, creation()), id, look))
+    },
+    [apply, creation],
   )
   const assign = useCallback((id: string, assignee: Assignee | null) => apply((n) => setAssignee(n, id, assignee)), [apply])
   const rename = useCallback((id: string, title: string) => apply((n) => renameNode(n, id, title)), [apply])
@@ -59,11 +68,12 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
     [apply],
   )
   const changeDueDate = useCallback((id: string, dueDate: string | null) => apply((n) => setDueDate(n, id, dueDate)), [apply])
+  const changeLook = useCallback((id: string, look: ProjectLook) => apply((n) => setLook(n, id, look)), [apply])
   const toggleNode = useCallback((id: string) => apply((n) => toggle(n, id)), [apply])
   const remove = useCallback((id: string) => apply((n) => deleteNode(n, id)), [apply])
   const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, ready, error, dismissError, add, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, remove }
+  return { nodes, ready, error, dismissError, add, addProject, setLook: changeLook, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, remove }
 }
 
 export type Store = ReturnType<typeof useNodes>

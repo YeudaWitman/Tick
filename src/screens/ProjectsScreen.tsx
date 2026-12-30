@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddForm } from '../components/AddForm'
 import { MyTasksBoard } from '../components/MyTasksBoard'
-import { Tank } from '../components/Tank'
+import { NewProject } from '../components/NewProject'
+import { ProjectCard } from '../components/ProjectCard'
 import { ViewSwitch } from '../components/ViewSwitch'
 import { WaterHeader } from '../components/WaterHeader'
-import { useFullDate } from '../hooks/useFullDate'
+import { useAvatars } from '../hooks/useAvatars'
+import { usePeople } from '../hooks/usePeople'
 import { useTaskView } from '../hooks/useTaskView'
 import { MenuIcon } from '../icons'
 import { useSession } from '../session'
 import type { Store } from '../store'
-import { assignedTo, checkState, childrenOf, descendantIds, dueLabel, dueUrgency, progressOf, sortByDueDate, toDateKey, type Node } from '../tree'
+import { assignedTo, childrenOf, nextOrder, overallProgress, sortByDueDate, sumProgress, toDateKey } from '../tree'
 
 export const ProjectsScreen = ({
   store,
@@ -22,109 +23,70 @@ export const ProjectsScreen = ({
   onOpenMenu: () => void
 }) => {
   const { t } = useTranslation()
-  const { nodes, add, toggle } = store
+  const { nodes, addProject, toggle } = store
   // "My tasks" needs to know who is looking, so there is no switch in local-only mode.
   const uid = useSession()?.user.uid
   const [view, setView] = useTaskView(uid)
-  const projects = sortByDueDate(childrenOf(nodes, null))
-  const fullDate = useFullDate()
-  const today = toDateKey()
+  const avatarOf = useAvatars(usePeople(nodes))
   const [adding, setAdding] = useState(false)
+  const closeNew = useCallback(() => setAdding(false), [])
 
-  const dueText = (project: Node, dueDate: string): string => {
-    const label = dueLabel(dueDate, today, checkState(nodes, project.id) === 'all')
-    switch (label.kind) {
-      case 'today':
-        return t('dueDate.cardToday')
-      case 'tomorrow':
-        return t('dueDate.cardTomorrow')
-      case 'in':
-        return t('dueDate.inDays', { count: label.count })
-      case 'overdue':
-        return t('dueDate.overdueDays', { count: label.count })
-      case 'date':
-        return t('dueDate.on', { date: fullDate(dueDate) })
-    }
-  }
-
-  const menuButton = (
-    <button type="button" className="btn-icon" onClick={onOpenMenu} aria-label={t('menu.open')} aria-haspopup="dialog">
-      <MenuIcon />
-    </button>
-  )
-
-  if (uid && view === 'mine') {
-    const groups = assignedTo(nodes, uid)
-    const done = groups.reduce((sum, g) => sum + g.done, 0)
-    const total = groups.reduce((sum, g) => sum + g.total, 0)
-    return (
-      <main>
-        <WaterHeader
-          title={t('projects.viewMine')}
-          pct={total ? Math.round((done / total) * 100) : 0}
-          detail={total ? t('progress.doneOfTotal', { done, total }) : t('projects.noTasks')}
-          start={menuButton}
-          end={null}
-        />
-        <ViewSwitch view={view} onChange={setView} />
-        <MyTasksBoard groups={groups} onToggle={toggle} onOpen={onOpen} />
-      </main>
-    )
-  }
+  const mine = uid && view === 'mine' ? assignedTo(nodes, uid) : null
+  const progress = mine ? sumProgress(mine) : overallProgress(nodes)
+  const projects = sortByDueDate(childrenOf(nodes, null))
+  const today = toDateKey()
 
   return (
     <main>
-      <header className="topbar">
-        {menuButton}
-        <h1>{t('projects.title')}</h1>
-      </header>
+      <WaterHeader
+        compact
+        title={t(mine ? 'projects.viewMine' : 'projects.title')}
+        pct={progress.pct}
+        detail={progress.total ? t('projects.completedCount', { done: progress.done, total: progress.total }) : t('projects.noTasks')}
+        start={
+          <button type="button" className="btn-icon" onClick={onOpenMenu} aria-label={t('menu.open')} aria-haspopup="dialog">
+            <MenuIcon />
+          </button>
+        }
+        end={null}
+      />
 
       {uid && <ViewSwitch view={view} onChange={setView} />}
 
-      {projects.length === 0 && !adding && (
-        <div className="empty">
-          <p>{t('projects.empty')}</p>
-          <p className="muted">{t('projects.emptyHint')}</p>
-        </div>
-      )}
-
-      <ul className="cards">
-        {projects.map((p) => {
-          const pr = progressOf(nodes, p.id)
-          const hasTasks = descendantIds(nodes, p.id).length > 0
-          return (
-            <li key={p.id}>
-              <button className="card" onClick={() => onOpen(p.id)}>
-                <Tank pct={hasTasks ? pr.pct : 0} />
-                <span className="card-body">
-                  <span className="card-title">{p.title}</span>
-                  <span className="muted">
-                    {hasTasks ? t('projects.completedCount', { done: pr.done, total: pr.total }) : t('projects.noTasks')}
-                    {p.dueDate && (
-                      <>
-                        {' · '}
-                        <span className={`due-text ${dueUrgency(nodes, p.id, today)}`}>{dueText(p, p.dueDate)}</span>
-                      </>
-                    )}
-                  </span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-
-      {adding ? (
-        <AddForm
-          placeholder={t('projects.newPlaceholder')}
-          autoFocus
-          onAdd={(title) => add(null, title)}
-          onCancel={() => setAdding(false)}
-        />
+      {mine ? (
+        <MyTasksBoard groups={mine} onToggle={toggle} onOpen={onOpen} />
       ) : (
-        <button className="fab" onClick={() => setAdding(true)}>
-          {t('projects.new')}
-        </button>
+        <>
+          {projects.length === 0 && (
+            <div className="empty">
+              <p>{t('projects.empty')}</p>
+              <p className="muted">{t('projects.emptyHint')}</p>
+            </div>
+          )}
+
+          <ul className="cards">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <ProjectCard project={p} nodes={nodes} today={today} avatarOf={avatarOf} onOpen={() => onOpen(p.id)} />
+              </li>
+            ))}
+          </ul>
+
+          <button type="button" className="fab" onClick={() => setAdding(true)}>
+            {t('projects.new')}
+          </button>
+
+          {adding && (
+            <NewProject
+              order={nextOrder(nodes, null)}
+              onCreate={(title, look) => {
+                addProject(title, look)
+                closeNew()
+              }}
+              onCancel={closeNew}
+            />
+          )}
+        </>
       )}
     </main>
   )
