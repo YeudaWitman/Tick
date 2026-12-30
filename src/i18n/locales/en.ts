@@ -293,6 +293,123 @@ export const en = {
     confirmAlone: 'Delete space',
     newOwner: 'Who will be the new owner?',
   },
+  legal: {
+    privacyLink: 'Privacy policy',
+    termsLink: 'Terms of use',
+    agree: 'By continuing, you agree to the terms of use and confirm that you have read the privacy policy.',
+    updated: 'Last updated: {{date}}',
+    // In the texts below, every line is a paragraph, and a line that starts with "- " is a list item.
+    privacy: {
+      title: 'Privacy policy',
+      intro: 'Tick is a shared task list for families. This page explains what information Tick keeps about you, why, and what you can do about it. Tick has no ads, does not sell information, and does not use analytics or tracking tools.',
+      sections: {
+        who: {
+          title: 'Who is responsible',
+          body: 'Tick is developed and run by Yehuda Witman, who is responsible for the information described here. For any question or request, write to {{email}}.',
+        },
+        collect: {
+          title: 'What we keep',
+          body: `- Account: your email address and, if you sign in with Google, the name and profile picture address that Google passes on. A guest gets an account with a random identifier only.
+- Family space: the name of the space, the name you chose to show, your avatar, who the owner is, and when you joined.
+- Projects and tasks: everything the members write, such as titles, notes, quantities, due dates and the name of the person a task is assigned to, and who created each item and when.
+- Invites: the invite code, the name of the space, who created the invite and when it expires.
+- Technical information: Google, which hosts Tick, records IP addresses and browser details to run the service and protect it from abuse.
+- Messages: if you write to us, we get your email address and what you wrote.`,
+        },
+        why: {
+          title: 'Why we use it',
+          body: `We use this information only to provide Tick: to sign you in, to save your lists and show them to your family space, to keep the service safe, and to answer you. Where the law asks for a legal basis, it is providing the service you asked for, and our legitimate interest in keeping it safe and working.
+You do not have to give us any information, and no law requires you to. Without an email address or a Google account you can still use Tick as a guest. Please do not write passwords, medical details or other sensitive information in tasks.`,
+        },
+        share: {
+          title: 'Who can see it',
+          body: `- Everyone in your family space sees and can change all of its projects and tasks, and sees the names and avatars of its members. Your email address is not shown to them, unless you write it as your name.
+- Anyone who has a valid invite link can join the space, so send it only to people you trust.
+- Google stores and processes the information for us, through its Firebase service.
+- Yehuda Witman, who runs Tick, has technical access to the database and uses it only when needed for support, maintenance or safety.
+- We hand over information to authorities only when the law requires it.`,
+        },
+        where: {
+          title: 'Where it is stored',
+          body: `The database with the spaces, projects and tasks is stored in Google's data center in Israel. The sign-in service runs in the United States, and Google may process technical information in other countries.
+Tick also keeps information in your browser: your sign-in, your language and other choices, and a copy of your lists so that they work offline. It is not used for tracking. The copy can stay on the device after you sign out, so on a shared device, clear the site data in the browser.`,
+        },
+        keep: {
+          title: 'How long we keep it',
+          body: `- We keep your information for as long as you have an account.
+- When you delete your account in Settings, your account, your profile and your membership are deleted. Google can take up to 180 days to remove the account from its backups.
+- If you were the only member of the space, the space and all its projects and tasks are deleted too.
+- If other members remain, the projects stay with them, and tasks you created or were assigned keep your name. You can ask us to remove it.
+- Expired invites, and guest spaces that are no longer used, can stay in the database until we clean them up.
+- Google keeps IP addresses for a few weeks to a few months.`,
+        },
+        rights: {
+          title: 'Your rights',
+          body: `You can see and change your lists in the app at any time, and delete your account in Settings. You can also write to {{email}} to ask for a copy of the information about you, to correct it, or to delete it. We may ask you to show that the account is yours. Depending on where you live, you may have more rights, such as objecting to a use of your information.
+If you are not satisfied with our answer, you can contact the privacy authority where you live. In Israel, this is the Privacy Protection Authority.`,
+        },
+        children: {
+          title: 'Children',
+          body: 'Tick is meant for families, and a parent or guardian should set up the space. A child may use Tick only with the permission of a parent or guardian. A parent can assign tasks to a child by first name or nickname, without the child having an account. If you think a child uses Tick without permission, write to us and we will delete the information.',
+        },
+        security: {
+          title: 'Keeping it safe',
+          body: 'Information is encrypted on its way to Google and in its database, and access rules let only the members of a space read it. No service is completely safe, so please keep invite links private.',
+        },
+        changes: {
+          title: 'Changes to this policy',
+          body: 'If this policy changes, we will update this page and its date. If the change is significant, we will also tell you in the app before it takes effect.',
+        },
+      },
+    },
+    terms: {
+      title: 'Terms of use',
+      intro: 'These are the rules for using Tick. By using Tick, you agree to them. If you do not agree, please do not use it.',
+      sections: {
+        service: {
+          title: 'What Tick is',
+          body: 'Tick is an app for sharing projects and tasks in a family. It is developed and run by Yehuda Witman, and you can reach us at {{email}}. Tick is currently free. If paid features are added, you will not be charged unless you choose them.',
+        },
+        account: {
+          title: 'Who can use it',
+          body: 'You must be 18 or older to create a family space. Anyone younger may use Tick only with the permission of a parent or guardian, who is responsible for that use. Keep access to your email and your Google account safe, because whoever has it can enter Tick in your name.',
+        },
+        space: {
+          title: 'Your family space',
+          body: `- Every member can see, change and delete everything in the space. Deleted items cannot be restored.
+- The owner can remove members. An owner who leaves chooses a new owner.
+- Invite only people you know, and write about other people only what they would agree to.`,
+        },
+        content: {
+          title: 'What you write',
+          body: 'What you write in Tick stays yours. You allow us to store it and show it to the members of your space, only so that Tick can work.',
+        },
+        rules: {
+          title: 'What is not allowed',
+          body: `- Using Tick for anything illegal, or to harm or harass someone.
+- Trying to reach other people's spaces, or to get around the security or the limits of the service.
+- Overloading the service, or using it through automated tools.`,
+        },
+        availability: {
+          title: 'No guarantees',
+          body: 'We do our best to keep Tick working, but it is offered as it is. It can have faults, be unavailable, or lose information. Do not rely on it as the only place for something important, or for anything where a missed task could cause harm.',
+        },
+        liability: {
+          title: 'Responsibility',
+          body: 'As far as the law allows, we are not responsible for indirect damage, or for loss of information, caused by using Tick or by not being able to use it. Nothing in these terms takes away rights that the law gives you and that cannot be waived.',
+        },
+        ending: {
+          title: 'Stopping',
+          body: 'You can stop at any time and delete your account in Settings. We may block an account that breaks these terms. If we close Tick, we will try to tell you in the app in advance, so that you can save what you need.',
+        },
+        law: {
+          title: 'Changes and law',
+          body: `We may update these terms. The new version will appear on this page with its date, and we will tell you in the app about significant changes before they take effect.
+The laws of Israel apply to these terms. If you are a consumer in another country, you also keep the protection that its law gives you.`,
+        },
+      },
+    },
+  },
   errors: {
     saveFailed: 'Could not save your last change. Check your connection and try again.',
     loadFailed: 'Could not load your space.',

@@ -4,6 +4,7 @@ import { CloseIcon } from '../icons'
 import type { Route } from '../route'
 import { useSession } from '../session'
 import { SUPPORT_EMAIL } from '../support'
+import { LegalLinks } from './LegalLinks'
 import { VersionLabel } from './VersionLabel'
 
 /** Side drawer with the app-level navigation: account, projects and settings. */
@@ -104,7 +105,10 @@ export const Menu = ({
             </li>
           )}
         </ul>
-        <VersionLabel />
+        <div className="drawer-foot">
+          <LegalLinks />
+          <VersionLabel />
+        </div>
       </nav>
     </div>
   )

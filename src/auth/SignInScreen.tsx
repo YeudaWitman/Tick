@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WaterScene } from '../components/WaterScene'
+import { LegalLinks } from '../components/LegalLinks'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { SUPPORT_EMAIL } from '../support'
 import { SIGN_IN_AGAIN, useAuth } from './AuthContext'
@@ -141,6 +142,8 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
           {joinCode ? t('auth.noAccount') : t('auth.demo')}
         </button>
         {!joinCode && <p className="muted small">{t('auth.demoHint')}</p>}
+        <p className="muted small">{t('legal.agree')}</p>
+        <LegalLinks />
       </div>
 
       <section className="auth-language">
