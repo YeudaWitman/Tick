@@ -305,7 +305,7 @@ export const en = {
       sections: {
         who: {
           title: 'Who is responsible',
-          body: 'Tick is run by its developer, who is responsible for the information described here. For any question or request, write to {{email}}.',
+          body: 'Tick is developed and run by Yehuda Witman, who is responsible for the information described here. For any question or request, write to {{email}}.',
         },
         collect: {
           title: 'What we keep',
@@ -326,7 +326,7 @@ You do not have to give us any information, and no law requires you to. Without 
           body: `- Everyone in your family space sees and can change all of its projects and tasks, and sees the names and avatars of its members. Your email address is not shown to them, unless you write it as your name.
 - Anyone who has a valid invite link can join the space, so send it only to people you trust.
 - Google stores and processes the information for us, through its Firebase service.
-- The developer has technical access to the database, and uses it only when needed for support, maintenance or safety.
+- Yehuda Witman, who runs Tick, has technical access to the database and uses it only when needed for support, maintenance or safety.
 - We hand over information to authorities only when the law requires it.`,
         },
         where: {
@@ -368,7 +368,7 @@ If you are not satisfied with our answer, you can contact the privacy authority 
       sections: {
         service: {
           title: 'What Tick is',
-          body: 'Tick is an app for sharing projects and tasks in a family. It is run by its developer, and you can reach us at {{email}}. Tick is currently free. If paid features are added, you will not be charged unless you choose them.',
+          body: 'Tick is an app for sharing projects and tasks in a family. It is developed and run by Yehuda Witman, and you can reach us at {{email}}. Tick is currently free. If paid features are added, you will not be charged unless you choose them.',
         },
         account: {
           title: 'Who can use it',
