@@ -1,5 +1,2 @@
-/**
- * Where people can write to about Tick. It comes from the build settings, so it is not in the repository, but anyone
- * using the app can see it. Without it the contact links are hidden.
- */
-export const SUPPORT_EMAIL: string = (import.meta.env.VITE_SUPPORT_EMAIL ?? '').trim()
+/** Where people can write to about Tick. Public: it is part of the app. Leave it empty to hide the contact links. */
+export const SUPPORT_EMAIL: string = 'yeudaww@gmail.com'
