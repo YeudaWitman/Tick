@@ -6,6 +6,7 @@ import { parseInviteInput } from '../data/invite'
 import { localNodesToImport, markLocalNodesImported } from '../data/localRepository'
 import { InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from '../data/spaces'
 import { AccountSection } from '../screens/SettingsSections'
+import { TopBarColor } from '../components/TopBarColor'
 import { LanguagePicker } from '../components/LanguagePicker'
 import type { AuthUser } from './AuthContext'
 import { clearDemoIntent, clearGuidePending, clearPendingJoinCode, setGuidePending } from './pending'
@@ -129,6 +130,7 @@ export const OnboardingScreen = ({
 
   return (
     <main className="auth">
+      <TopBarColor color="bg" />
       <h1>{t('onboarding.title')}</h1>
 
       {removed && <p className="notice" role="status">{t('onboarding.removed')}</p>}

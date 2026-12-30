@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { waterClip } from '../water'
+import { TopBarColor } from './TopBarColor'
 
 /** Project header that fills with water as the project progresses. */
 export const WaterHeader = ({
@@ -29,6 +30,7 @@ export const WaterHeader = ({
   )
   return (
     <header className={compact ? 'water water-compact' : 'water'}>
+      <TopBarColor color={pct === 100 ? 'water' : 'water-empty'} />
       <h1 className="visually-hidden">{title}</h1>
       <div className="water-content">{content}</div>
       <div className="water-fill" style={{ clipPath: waterClip(pct) }} aria-hidden="true">

@@ -1,6 +1,7 @@
 import { Fragment, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { TopBarColor } from '../components/TopBarColor'
 import { LegalLinks } from '../components/LegalLinks'
 import { en } from '../i18n/locales/en'
 import { useFullDate } from '../hooks/useFullDate'
@@ -31,6 +32,7 @@ export const LegalScreen = ({ doc, onBack }: { doc: LegalDoc; onBack: () => void
 
   return (
     <main className="legal standalone">
+      <TopBarColor color="bg" />
       <header className="topbar">
         <button type="button" className="btn-icon" onClick={onBack} aria-label={t('settings.back')}>
           <BackIcon />

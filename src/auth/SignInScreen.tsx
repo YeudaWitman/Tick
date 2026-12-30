@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TopBarColor } from '../components/TopBarColor'
 import { WaterScene } from '../components/WaterScene'
 import { LegalLinks } from '../components/LegalLinks'
 import { LanguagePicker } from '../components/LanguagePicker'
@@ -84,6 +85,7 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
   if (auth.emailLinkPending) {
     return (
       <main className="auth">
+        <TopBarColor color="bg" />
         <h1>{t('auth.emailConfirmTitle')}</h1>
         <p className="muted">{t('auth.emailConfirmHint')}</p>
         <form className="stack" onSubmit={confirmEmail}>
@@ -102,6 +104,7 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
 
   return (
     <main className="auth welcome">
+      <TopBarColor color="water-empty" />
       <WaterScene level={55}>
         <h1>{t('app.name')}</h1>
         <p>{t('auth.subtitle')}</p>
