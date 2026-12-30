@@ -54,10 +54,42 @@ for sign-in. A custom domain is added in the console under Hosting > Add custom 
 Authentication > Settings > Authorized domains. `sw.js`, `index.html` and the manifest are served with `no-cache` so
 updates reach installed apps quickly.
 
+## Protection against abuse (App Check)
+
+App Check lets Firebase accept requests only from the real app. It is off until `VITE_RECAPTCHA_KEY` is set. Turning it on:
+
+1. In the Google Cloud console (project `tick-main`) > Security > Fraud Defense (reCAPTCHA), create a key of type **Web**
+   for the domains `tick-main.web.app` and `tick-main.firebaseapp.com`, without a checkbox challenge. Do not add `localhost`.
+2. In the Firebase console > Security > App Check > Apps, register the web app with **reCAPTCHA Enterprise** and that key.
+   Set the token time to live to 1 day: every renewal counts towards the free 10,000 checks a month.
+3. Add the key as the GitHub Actions variable `VITE_RECAPTCHA_KEY` (it is public) and to `.env.local`, and deploy.
+4. For localhost: open the dev server, copy the debug token from the browser console, and register it under App Check >
+   Apps > Manage debug tokens. Keep this token private.
+5. Watch App Check > APIs > Cloud Firestore. When nearly all requests are verified, click **Enforce**. From then on, requests
+   without a valid token are refused, including from old tabs and from browsers that block reCAPTCHA. **Unenforce** undoes it.
+
+Creating a guest account is still possible without a token, but it gives no access to the database.
+
+## Cleanup of old demo spaces
+
+`.github/workflows/cleanup-demos.yml` runs once a day. It looks for demo spaces that nobody used for 30 days and in which
+everyone is a guest, and deletes them with their guest accounts (`scripts/demoCleanup.ts`). Family spaces, and spaces with
+someone who signed in, are never touched. Setup:
+
+1. In the Google Cloud console > IAM > Service accounts, create `demo-cleanup` with the roles **Cloud Datastore User** and
+   **Firebase Authentication Admin**, and create a JSON key for it.
+2. Add the whole JSON as the GitHub Actions secret `CLEANUP_SERVICE_ACCOUNT`, and delete the downloaded file. This key gives
+   access to all data, so never keep it anywhere else.
+3. Run the workflow by hand (Actions > Clean up demo spaces > Run workflow). It only reports how many spaces it would delete.
+4. When the number makes sense, add the Actions variable `CLEANUP_DELETE` with the value `true`. Remove it to stop deleting.
+
+GitHub switches off scheduled workflows in a public repository after 60 days without activity. It can be enabled again on
+the Actions page.
+
 ## Automatic deploy (GitHub Actions)
 
 `.github/workflows/ci-deploy.yml` runs on every push and pull request: unit tests, type-check and build, and the
-security rules tests (with the Firestore emulator). A push to `master` that passes is then published to Firebase
+security rules and cleanup tests (with the emulators). A push to `master` that passes is then published to Firebase
 (Hosting and Firestore rules). `npm run deploy` stays available for emergencies.
 
 One-time setup:

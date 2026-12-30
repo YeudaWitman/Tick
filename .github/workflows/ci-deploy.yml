@@ -6,6 +6,7 @@
 #   Variables VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID,
 #             VITE_FIREBASE_STORAGE_BUCKET, VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_APP_ID
 #             (the same public values as in .env.local)
+#             VITE_RECAPTCHA_KEY (optional, public: turns on App Check)
 name: CI and deploy
 
 on:
@@ -31,6 +32,7 @@ jobs:
       VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
       VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_RECAPTCHA_KEY: ${{ vars.VITE_RECAPTCHA_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,7 +55,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Security rules tests
+      - name: Security rules and cleanup tests
         run: npm run test:rules
 
       - name: Keep the build for the deploy job

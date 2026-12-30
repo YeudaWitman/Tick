@@ -204,7 +204,7 @@ export const en = {
     emailConfirm: 'Finish sign-in',
     or: 'or',
     demo: 'Try without signing up',
-    demoHint: 'Explore a private sandbox with sample projects. You can sign in later and keep it.',
+    demoHint: 'Explore a private sandbox with sample projects. You can sign in later and keep it. A sandbox that is not used for 30 days may be deleted.',
     noAccount: 'Continue without an account',
     inviteBanner: 'You have been invited to join a family space.',
     guestName: 'Guest',
@@ -277,7 +277,7 @@ export const en = {
     share: 'Share',
     shareTitle: 'Join our family space',
     convertTitle: 'Make this your family space',
-    convertHint: 'This space holds the sample projects. Turn it into your real family space, then delete the samples you do not need and invite your family.',
+    convertHint: 'This space holds the sample projects. Turn it into your real family space, then delete the samples you do not need and invite your family. Until then, it may be deleted after 30 days without use, unless you sign in.',
     convertName: 'Space name',
     convertAction: 'Make it a family space',
     remove: 'Remove',
@@ -297,11 +297,12 @@ export const en = {
     privacyLink: 'Privacy policy',
     termsLink: 'Terms of use',
     agree: 'By continuing, you agree to the terms of use and confirm that you have read the privacy policy.',
+    recaptcha: 'This site is protected by reCAPTCHA.',
     updated: 'Last updated: {{date}}',
     // In the texts below, every line is a paragraph, and a line that starts with "- " is a list item.
     privacy: {
       title: 'Privacy policy',
-      intro: 'Tick is a shared task list for families. This page explains what information Tick keeps about you, why, and what you can do about it. Tick has no ads, does not sell information, and does not use analytics or tracking tools.',
+      intro: 'Tick is a shared task list for families. This page explains what information Tick keeps about you, why, and what you can do about it. Tick has no ads, does not sell information, and does not use analytics tools.',
       sections: {
         who: {
           title: 'Who is responsible',
@@ -314,6 +315,7 @@ export const en = {
 - Projects and tasks: everything the members write, such as titles, notes, quantities, due dates and the name of the person a task is assigned to, and who created each item and when.
 - Invites: the invite code, the name of the space, who created the invite and when it expires.
 - Technical information: Google, which hosts Tick, records IP addresses and browser details to run the service and protect it from abuse.
+- Abuse protection: Google reCAPTCHA checks that requests come from the real app and not from a robot. For this it collects technical information about your device, your browser and how you use the page, and stores a cookie.
 - Messages: if you write to us, we get your email address and what you wrote.`,
         },
         why: {
@@ -332,7 +334,7 @@ You do not have to give us any information, and no law requires you to. Without 
         where: {
           title: 'Where it is stored',
           body: `The database with the spaces, projects and tasks is stored in Google's data center in Israel. The sign-in service runs in the United States, and Google may process technical information in other countries.
-Tick also keeps information in your browser: your sign-in, your language and other choices, and a copy of your lists so that they work offline. It is not used for tracking. The copy can stay on the device after you sign out, so on a shared device, clear the site data in the browser.`,
+Tick also keeps information in your browser: your sign-in, your language and other choices, and a copy of your lists so that they work offline. We do not use it for tracking. The reCAPTCHA cookie is used only for protection against abuse. The copy can stay on the device after you sign out, so on a shared device, clear the site data in the browser.`,
         },
         keep: {
           title: 'How long we keep it',
@@ -340,7 +342,8 @@ Tick also keeps information in your browser: your sign-in, your language and oth
 - When you delete your account in Settings, your account, your profile and your membership are deleted. Google can take up to 180 days to remove the account from its backups.
 - If you were the only member of the space, the space and all its projects and tasks are deleted too.
 - If other members remain, the projects stay with them, and tasks you created or were assigned keep your name. You can ask us to remove it.
-- Expired invites, and guest spaces that are no longer used, can stay in the database until we clean them up.
+- A demo space that is used only by guests may be deleted, together with the guest accounts, after 30 days without use.
+- Expired invites can stay in the database until we clean them up.
 - Google keeps IP addresses for a few weeks to a few months.`,
         },
         rights: {
