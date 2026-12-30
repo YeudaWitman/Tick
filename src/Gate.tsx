@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { App } from './App'
 import { AuthProvider, useAuth, type AuthUser } from './auth/AuthContext'
 import { OnboardingScreen } from './auth/OnboardingScreen'
-import { clearDemoIntent, getPendingJoinCode, hasDemoIntent } from './auth/pending'
+import { clearDemoIntent, clearGuidePending, getPendingJoinCode, hasDemoIntent, setGuidePending } from './auth/pending'
 import { SignInScreen } from './auth/SignInScreen'
 import { writeNodes, firestoreRepository } from './data/firestoreRepository'
 import { localRepository } from './data/localRepository'
@@ -107,6 +107,7 @@ const DemoCreator = ({ db, user, onFailed }: { db: Firestore; user: AuthUser; on
   useEffect(() => {
     if (started.current) return // StrictMode runs effects twice in development
     started.current = true
+    setGuidePending()
     void (async () => {
       const spaceId = await createSpace(db, {
         uid: user.uid,
@@ -116,7 +117,10 @@ const DemoCreator = ({ db, user, onFailed }: { db: Firestore; user: AuthUser; on
       })
       await writeNodes(db, spaceId, buildNodes(demoTrees()))
     })()
-      .catch(onFailed)
+      .catch(() => {
+        clearGuidePending()
+        onFailed()
+      })
       .finally(clearDemoIntent)
   }, [db, user.uid, onFailed])
 

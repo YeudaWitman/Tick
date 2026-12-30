@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WaterScene } from '../components/WaterScene'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { SUPPORT_EMAIL } from '../support'
 import { SIGN_IN_AGAIN, useAuth } from './AuthContext'
 import { setDemoIntent, setPendingJoinCode } from './pending'
 
@@ -97,9 +99,11 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
   }
 
   return (
-    <main className="auth">
-      <h1>{t('auth.title')}</h1>
-      <p className="muted">{t('auth.subtitle')}</p>
+    <main className="auth welcome">
+      <WaterScene level={55}>
+        <h1>{t('app.name')}</h1>
+        <p>{t('auth.subtitle')}</p>
+      </WaterScene>
 
       {joinCode && <p className="notice">{t('auth.inviteBanner')}</p>}
       {auth.emailLinkError && <p className="error" role="alert">{errorText(auth.emailLinkError)}</p>}
@@ -142,6 +146,12 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
       <section className="auth-language">
         <LanguagePicker />
       </section>
+
+      {SUPPORT_EMAIL && (
+        <a className="contact" href={`mailto:${SUPPORT_EMAIL}`}>
+          {t('menu.contact')}
+        </a>
+      )}
     </main>
   )
 }

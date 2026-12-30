@@ -21,8 +21,28 @@ export const he: TranslationTree = {
     settings: 'הגדרות',
     signIn: 'התחברות',
     comingSoon: 'בקרוב',
+    contact: 'יצירת קשר',
     version: 'גרסה {{version}}',
     account: 'חשבון',
+  },
+  guide: {
+    title: 'איך Tick עובד',
+    step: 'שלב {{step}} מתוך {{total}}',
+    next: 'הבא',
+    skip: 'דילוג',
+    start: 'יאללה, מתחילים',
+    project: {
+      title: 'מתחילים מפרויקט',
+      text: 'פרויקט הוא כל דבר שרוצים לסיים: טיול, ניקיון, ארוחת שבת. לוחצים על "פרויקט חדש" ומתחילים.',
+    },
+    tasks: {
+      title: 'מחלקים למשימות קטנות',
+      text: 'מסמנים כל משימה שהסתיימה, ורואים איך הפרויקט מתמלא.',
+    },
+    together: {
+      title: 'עושים את זה ביחד',
+      text: 'מזמינים את המשפחה דרך ההגדרות, ובוחרים מי עושה כל משימה.',
+    },
   },
   settings: {
     title: 'הגדרות',
@@ -178,8 +198,7 @@ export const he: TranslationTree = {
     bodyWithChildren_other: 'הפריט "{{title}}" ועוד {{count}} פריטים שמתחתיו יימחקו לצמיתות. אי אפשר לשחזר.',
   },
   auth: {
-    title: 'ברוכים הבאים',
-    subtitle: 'מתכננים ועוקבים אחרי משימות ביחד, כל המשפחה.',
+    subtitle: 'מתכננים ביחד ורואים איך זה מתמלא.',
     google: 'המשך עם Google',
     emailLabel: 'אימייל',
     emailPlaceholder: 'name@example.com',

@@ -8,7 +8,7 @@ import { InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from 
 import { AccountSection } from '../screens/SettingsSections'
 import { LanguagePicker } from '../components/LanguagePicker'
 import type { AuthUser } from './AuthContext'
-import { clearDemoIntent, clearPendingJoinCode } from './pending'
+import { clearDemoIntent, clearGuidePending, clearPendingJoinCode, setGuidePending } from './pending'
 
 /** First screen for someone with no space yet: create a family space, or join one with an invite. */
 export const OnboardingScreen = ({
@@ -58,10 +58,12 @@ export const OnboardingScreen = ({
   const run = async (action: () => Promise<void>) => {
     setBusy(true)
     setError(null)
+    setGuidePending() // before the space exists: the app can open as soon as it does
     try {
       await action()
       finish()
     } catch (e) {
+      clearGuidePending()
       setError(e instanceof InviteError ? t('onboarding.invalidInvite') : t('auth.errors.generic'))
       setBusy(false)
     }

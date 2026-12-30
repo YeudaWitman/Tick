@@ -45,6 +45,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
   own choice is stored; automatic avatars are computed from the uid or the name.
 - `src/projectLook.ts`: pure logic for a project's color and icon, with tests. Their ids are stored in Firestore, so never
   rename one. Only a picked color or icon is stored; the automatic color is computed from the project's `order`.
+- `src/components/Guide.tsx`: the first-run guide. A flag in `src/auth/pending.ts`, set when someone creates or joins a space,
+  opens it once; people who were already in a space never see it by themselves.
 - `src/hooks/useCelebration.ts`: starts the 100% animation from the tap that finishes a project (`finishesProject` in
   `src/tree.ts`), so loading data or someone else's change stays quiet. Every animation needs a reduced-motion variant.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).

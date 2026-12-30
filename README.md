@@ -78,6 +78,12 @@ Sign-in options: Google, a passwordless email link, or "Continue without an acco
 with sample projects. A guest can later link a Google account and keep the data. Children join through an invite link
 (valid for 7 days) created in Settings.
 
+## Welcome and guide
+
+The sign-in screen shows the water and a few of the animals. Someone who creates or joins a space, or tries the demo,
+sees a guide of three short steps once. "How Tick works" in the menu opens it again. The contact links (menu and sign-in
+screen) use `SUPPORT_EMAIL` in `src/support.ts` and are hidden while it is empty.
+
 ## Projects list
 
 Every project is a card that fills up with its own color, with its icon, its due date and the avatars of the people
@@ -138,6 +144,8 @@ the guest's data and account, because nobody can come back to it.
 | `src/tree.test.ts` | Unit tests for the tree logic |
 | `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
 | `src/projectLook.ts` | Pure logic for a project's color and icon |
+| `src/water.ts` | The shape of the water surface |
+| `src/support.ts` | The public contact address |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |
 | `src/firebase/`, `src/auth/` | Firebase setup, sign-in and onboarding screens |

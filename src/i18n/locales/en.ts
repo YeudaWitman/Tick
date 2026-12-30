@@ -19,8 +19,28 @@ export const en = {
     settings: 'Settings',
     signIn: 'Sign in',
     comingSoon: 'Coming soon',
+    contact: 'Contact us',
     version: 'Version {{version}}',
     account: 'Account',
+  },
+  guide: {
+    title: 'How Tick works',
+    step: 'Step {{step}} of {{total}}',
+    next: 'Next',
+    skip: 'Skip',
+    start: "Let's start",
+    project: {
+      title: 'Start with a project',
+      text: 'A project is anything you want to get done: a trip, a clean-up, a family dinner. Tap "New project" to create one.',
+    },
+    tasks: {
+      title: 'Break it into small tasks',
+      text: 'Tick each task when it is done, and watch the project fill up.',
+    },
+    together: {
+      title: 'Do it together',
+      text: 'Invite your family from Settings, and choose who does each task.',
+    },
   },
   settings: {
     title: 'Settings',
@@ -173,8 +193,7 @@ export const en = {
     bodyWithChildren_other: '"{{title}}" and the {{count}} items under it will be permanently deleted. This cannot be undone.',
   },
   auth: {
-    title: 'Welcome',
-    subtitle: 'Plan and track tasks together with your family.',
+    subtitle: 'Plan it together. Watch it fill up.',
     google: 'Continue with Google',
     emailLabel: 'Email',
     emailPlaceholder: 'name@example.com',
