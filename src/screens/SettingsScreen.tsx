@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { BackIcon } from '../icons'
 import { LanguagePicker } from '../components/LanguagePicker'
+import { TopBarColor } from '../components/TopBarColor'
 import { AccountSection, AvatarSection, SpaceSection } from './SettingsSections'
 
 /** Settings page. Each setting is its own section, so new ones can be added below the language. */
@@ -9,6 +10,7 @@ export const SettingsScreen = ({ onBack }: { onBack: () => void }) => {
 
   return (
     <main>
+      <TopBarColor color="bg" />
       <header className="topbar">
         <button type="button" className="btn-icon" onClick={onBack} aria-label={t('settings.back')}>
           <BackIcon />
