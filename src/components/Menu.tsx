@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseIcon } from '../icons'
+import { useInstall } from '../hooks/useInstall'
 import type { Route } from '../route'
 import { useSession } from '../session'
 import { SUPPORT_EMAIL } from '../support'
@@ -12,15 +13,18 @@ export const Menu = ({
   current,
   onNavigate,
   onOpenGuide,
+  onOpenInstall,
   onClose,
 }: {
   current: Route
   onNavigate: (route: Route) => void
   onOpenGuide: () => void
+  onOpenInstall: () => void
   onClose: () => void
 }) => {
   const { t } = useTranslation()
   const session = useSession()
+  const install = useInstall()
   const firstItem = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -97,6 +101,21 @@ export const Menu = ({
               {t('guide.title')}
             </button>
           </li>
+          {!install.installed && (
+            <li>
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => {
+                  onClose()
+                  if (install.prompt) install.prompt()
+                  else onOpenInstall()
+                }}
+              >
+                {t('install.title')}
+              </button>
+            </li>
+          )}
           {SUPPORT_EMAIL && (
             <li>
               <a className="drawer-item" href={`mailto:${SUPPORT_EMAIL}`}>

@@ -62,10 +62,12 @@ App Check lets Firebase accept requests only from the real app. It is off until 
    for the domains `tick-main.web.app` and `tick-main.firebaseapp.com`, without a checkbox challenge. Do not add `localhost`.
 2. In the Firebase console > Security > App Check > Apps, register the web app with **reCAPTCHA Enterprise** and that key.
    Set the token time to live to 1 day: every renewal counts towards the free 10,000 checks a month.
-3. Add the key as the GitHub Actions variable `VITE_RECAPTCHA_KEY` (it is public) and to `.env.local`, and deploy.
-4. For localhost: open the dev server, copy the debug token from the browser console, and register it under App Check >
+3. Describe reCAPTCHA in the privacy policy again (what it collects, its cookie). Version 0.9.0 has the text, and it was
+   taken out in 0.10.0 because App Check is not active yet.
+4. Add the key as the GitHub Actions variable `VITE_RECAPTCHA_KEY` (it is public) and to `.env.local`, and deploy.
+5. For localhost: open the dev server, copy the debug token from the browser console, and register it under App Check >
    Apps > Manage debug tokens. Keep this token private.
-5. Watch App Check > APIs > Cloud Firestore. When nearly all requests are verified, click **Enforce**. From then on, requests
+6. Watch App Check > APIs > Cloud Firestore. When nearly all requests are verified, click **Enforce**. From then on, requests
    without a valid token are refused, including from old tabs and from browsers that block reCAPTCHA. **Unenforce** undoes it.
 
 Creating a guest account is still possible without a token, but it gives no access to the database.
@@ -115,6 +117,13 @@ with sample projects. A guest can later link a Google account and keep the data.
 The sign-in screen shows the water and a few of the animals. Someone who creates or joins a space, or tries the demo,
 sees a guide of three short steps once. "How Tick works" in the menu opens it again. The contact links (menu and sign-in
 screen) use `SUPPORT_EMAIL` in `src/support.ts` and are hidden while it is empty.
+
+## Installing as an app
+
+"Install as app" in the menu opens the browser's own install window where there is one (Chrome, Edge, Samsung Internet and
+other Chromium browsers, through `beforeinstallprompt`). Other browsers get short instructions, chosen in `src/install.ts`.
+The item is hidden when Tick already runs as an app. The dev server has no app manifest, so to try the install window use
+`npm run build` and `npm run preview`.
 
 ## Privacy policy and terms
 
@@ -185,6 +194,7 @@ the guest's data and account, because nobody can come back to it.
 | `src/projectLook.ts` | Pure logic for a project's color and icon |
 | `src/water.ts` | The shape of the water surface |
 | `src/legal.ts` | The date of the legal texts, and how a text is split into paragraphs and lists |
+| `src/install.ts` | Which install instructions fit the browser |
 | `src/support.ts` | The public contact address |
 | `src/store.ts` | `useNodes` hook: holds the nodes, saves through a repository |
 | `src/data/` | Repositories (local, Firestore), spaces, invites, demo content |

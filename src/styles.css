@@ -123,8 +123,12 @@ button.card:hover { filter: brightness(.97); }
 .welcome .scene { height: calc(260px + env(safe-area-inset-top)); margin-bottom: 6px; }
 .welcome .scene h1 { font-size: 2.6rem; line-height: 1.1; font-weight: 600; }
 .welcome .scene p { font-size: 1.1rem; }
-/* Google allows hiding its badge because the sign-in screen and the privacy policy mention reCAPTCHA */
+/* Google allows hiding its badge because the sign-in screen mentions reCAPTCHA when it is on */
 .grecaptcha-badge { visibility: hidden; }
+
+/* install instructions */
+.install ol { margin: 0 0 16px; padding-inline-start: 22px; list-style: decimal; }
+.install li { margin-bottom: 8px; }
 
 /* privacy policy and terms */
 .legal { padding-bottom: 48px; line-height: 1.6; overflow-wrap: anywhere; }
