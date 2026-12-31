@@ -172,6 +172,58 @@ export function moveNode(nodes: Node[], id: string, index: number): Node[] {
   })
 }
 
+/** A place a task can go: under `node`, which is the project itself (depth 0) or a task. */
+export interface ParentOption {
+  node: Node
+  depth: number
+  /** The task is already there. Listed so the choice reads as the same tree, but it cannot be picked. */
+  current: boolean
+}
+
+/** Where a task can go inside its own project, in the order of the list. Leaves out itself, what is under it, and tasks too deep for it. */
+export function parentOptions(nodes: Node[], id: string): ParentOption[] {
+  const task = nodes.find((n) => n.id === id)
+  if (!task || task.parentId === null) return []
+  const heightOf = (nodeId: string): number => Math.max(0, ...childrenOf(nodes, nodeId).map((c) => 1 + heightOf(c.id)))
+  const deepest = MAX_DEPTH - 1 - heightOf(id)
+  const options: ParentOption[] = []
+  const walk = (node: Node, depth: number) => {
+    if (node.id === id || depth > deepest) return
+    options.push({ node, depth, current: node.id === task.parentId })
+    for (const child of childrenOf(nodes, node.id)) walk(child, depth + 1)
+  }
+  let project: Node | undefined = task
+  while (project && project.parentId !== null) {
+    const { parentId }: Node = project
+    project = nodes.find((n) => n.id === parentId)
+  }
+  if (project) walk(project, 0)
+  return options
+}
+
+/** True when there is somewhere else in the project for this task to go. */
+export const canChangeParent = (nodes: Node[], id: string): boolean => parentOptions(nodes, id).some((o) => !o.current)
+
+/** Puts a task, with everything under it, last under another task or directly under its project. */
+export function moveInto(nodes: Node[], id: string, parentId: string): Node[] {
+  if (!parentOptions(nodes, id).some((o) => o.node.id === parentId && !o.current)) return nodes
+  const oldParentId = nodes.find((n) => n.id === id)?.parentId
+  const order = nextOrder(nodes, parentId)
+  const wasLeaf = !hasChildren(nodes, parentId)
+  const moved = nodes.map((n) => {
+    if (n.id === id) return { ...n, parentId, order }
+    // As in `addNode`: a leaf that gets its first child gives up its own done flag and quantity.
+    if (n.id === parentId && wasLeaf) {
+      const { quantity: _q, unit: _u, ...rest } = n
+      return { ...rest, done: false }
+    }
+    return n
+  })
+  // As in `deleteNode`: a parent that lost its last child becomes a leaf that is not done.
+  if (moved.some((n) => n.parentId === oldParentId)) return moved
+  return moved.map((n) => (n.id === oldParentId && n.done ? { ...n, done: false } : n))
+}
+
 /** True when some task under the node has a sibling to change places with. */
 export const canReorder = (nodes: Node[], id: string): boolean =>
   [id, ...descendantIds(nodes, id)].some((parent) => childrenOf(nodes, parent).length > 1)
