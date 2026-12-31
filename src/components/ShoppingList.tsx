@@ -1,5 +1,6 @@
 import { useCallback, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDepartmentName } from '../hooks/useDepartmentName'
 import { SHOPPING_SORTS, useShoppingSort } from '../hooks/useShoppingSort'
 import { ChevronIcon } from '../icons'
 import { byDepartment, byName, shoppingItems } from '../shopping'
@@ -11,6 +12,7 @@ import { ShoppingRow } from './ShoppingRow'
 /** The list of a shopping project: by department, by name or as added, and the sheet that adds and edits products. */
 export const ShoppingList = ({ project, store, onDelete }: { project: Node; store: Store; onDelete: (id: string) => void }) => {
   const { t, i18n } = useTranslation()
+  const departmentName = useDepartmentName()
   const { nodes, toggle, addProduct, updateProduct } = store
   const [sort, setSort] = useShoppingSort()
   const [closed, setClosed] = useState<string[]>([])
@@ -61,7 +63,7 @@ export const ShoppingList = ({ project, store, onDelete }: { project: Node; stor
                     <span className="chev" data-open={open}>
                       <ChevronIcon />
                     </span>
-                    <span className="title">{t(`shopping.departments.${department.id}`)}</span>
+                    <span className="title">{departmentName(department)}</span>
                     <span className="small">{t('progress.doneOfTotal', { done, total })}</span>
                   </button>
                 </h2>
@@ -81,6 +83,7 @@ export const ShoppingList = ({ project, store, onDelete }: { project: Node; stor
       {(adding || editing) && (
         <ProductSheet
           key={editing?.id ?? 'new'}
+          projectId={project.id}
           product={editing}
           nodes={nodes}
           onSave={(draft) => (editing ? updateProduct(editing.id, draft) : addProduct(project.id, draft))}

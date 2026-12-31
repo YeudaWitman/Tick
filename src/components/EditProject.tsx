@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProjectLook } from '../projectLook'
 import { NOTE_MAX_LENGTH, isValidDueDate } from '../tree'
-import type { ProjectType } from '../shopping'
+import type { DepartmentHeading, ProjectType } from '../shopping'
+import { DepartmentPreview } from './DepartmentPreview'
 import { ProjectLookPicker } from './ProjectLookPicker'
 import { ProjectTypePicker } from './ProjectTypePicker'
 
@@ -14,7 +15,7 @@ export const EditProject = ({
   order,
   look: savedLook,
   type: savedType,
-  shoppingAllowed,
+  headings,
   onSave,
   onCancel,
 }: {
@@ -24,8 +25,8 @@ export const EditProject = ({
   order: number
   look: ProjectLook
   type: ProjectType | undefined
-  /** False when the project has subtasks, which a shopping list cannot show. */
-  shoppingAllowed: boolean
+  /** The tasks that would be departments in a shopping list. */
+  headings: DepartmentHeading[]
   onSave: (title: string, description: string, dueDate: string | null, look: ProjectLook, type: ProjectType | undefined) => void
   onCancel: () => void
 }) => {
@@ -54,12 +55,8 @@ export const EditProject = ({
           <span>{t('project.nameLabel')}</span>
           <input autoFocus value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
         </label>
-        <ProjectTypePicker
-          type={type}
-          shoppingAllowed={shoppingAllowed || savedType === 'shopping'}
-          hint={shoppingAllowed || savedType === 'shopping' ? undefined : t('shopping.typeBlocked')}
-          onChange={setType}
-        />
+        <ProjectTypePicker type={type} onChange={setType} />
+        {type === 'shopping' && savedType !== 'shopping' && headings.length > 0 && <DepartmentPreview headings={headings} />}
         <label className="field">
           <span>{t('project.descriptionLabel')}</span>
           <textarea

@@ -6,12 +6,10 @@ import type { ProjectType } from '../shopping'
 export const ProjectTypePicker = ({
   type,
   hint,
-  shoppingAllowed = true,
   onChange,
 }: {
   type: ProjectType | undefined
   hint?: string
-  shoppingAllowed?: boolean
   onChange: (type: ProjectType | undefined) => void
 }) => {
   const { t } = useTranslation()
@@ -23,7 +21,7 @@ export const ProjectTypePicker = ({
           <DropIcon />
           {t('shopping.general')}
         </button>
-        <button type="button" className="type type-shopping" aria-pressed={type === 'shopping'} disabled={!shoppingAllowed} onClick={() => onChange('shopping')}>
+        <button type="button" className="type type-shopping" aria-pressed={type === 'shopping'} onClick={() => onChange('shopping')}>
           <CartIcon />
           {t('shopping.shopping')}
         </button>

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { he } from './i18n/locales/he'
 import { PRODUCTS } from './products'
 import {
-  addProduct, byDepartment, byName, canBeShopping, cartOrder, departmentOf, emojiOf, recognize, setDepartment, setProjectType,
-  shoppingItems, soundsLikeShopping, suggestDepartment, updateProduct, type DepartmentId, type ProductDraft,
+  addProduct, byDepartment, byName, builtInFor, cartOrder, departmentOf, emojiOf, headingsOf, removeNode, recognize, setDepartment, setProjectType,
+  shoppingItems, soundsLikeShopping, suggestDepartment, updateProduct, type ProductDraft,
 } from './shopping'
 import { addNode, toggle, type Node } from './tree'
 
 const hebrew = (he as unknown as { products: Record<string, string> }).products
-const draft = (title: string, department: DepartmentId, over: Partial<ProductDraft> = {}): ProductDraft => ({ title, quantity: null, unit: '', department, ...over })
+const draft = (title: string, department: string, over: Partial<ProductDraft> = {}): ProductDraft => ({ title, quantity: null, unit: '', department, ...over })
 const shop = (): Node[] => setProjectType(addNode([], null, 'Shopping', 'shop'), 'shop', 'shopping')
 const item = (nodes: Node[], id: string) => nodes.find((n) => n.id === id)!
 
@@ -59,11 +59,11 @@ describe('departments', () => {
 
   it('remembers a choice for the next item with the same name, in every shopping project', () => {
     let n = addProduct(shop(), 'shop', draft('Batteries', 'other'), 'a')
-    expect(suggestDepartment(n, 'batteries')).toEqual({ department: 'other', known: false })
+    expect(suggestDepartment(n, 'shop', 'batteries')).toEqual({ department: 'other', known: false })
     n = setProjectType(addNode(n, null, 'Next week', 'next'), 'next', 'shopping')
     n = addProduct(n, 'next', draft('batteries ', 'cleaning'), 'b')
     expect(item(n, 'a').department).toBe('cleaning')
-    expect(suggestDepartment(n, 'BATTERIES')).toEqual({ department: 'cleaning', known: true })
+    expect(suggestDepartment(n, 'shop', 'BATTERIES')).toEqual({ department: 'cleaning', known: true })
   })
 
   it('leaves tasks of general projects alone', () => {
@@ -98,13 +98,9 @@ describe('shopping projects', () => {
     expect(departmentOf(item(n, 'x'))).toBe('bakery')
   })
 
-  it('only makes flat projects shopping lists', () => {
-    let n = addNode(addNode([], null, 'Trip', 'trip'), 'trip', 'Food', 'food')
+  it('only gives a type to projects', () => {
+    const n = addNode(addNode([], null, 'Trip', 'trip'), 'trip', 'Food', 'food')
     expect(setProjectType(n, 'food', 'shopping')).toBe(n)
-    expect(item(setProjectType(n, 'trip', 'shopping'), 'trip').type).toBe('shopping')
-    n = addNode(n, 'food', 'Milk', 'milk')
-    expect(canBeShopping(n, 'trip')).toBe(false)
-    expect(setProjectType(n, 'trip', 'shopping')).toBe(n)
   })
 
   it('goes back to a general project without a type', () => {
@@ -127,5 +123,66 @@ describe('shopping projects', () => {
     expect(cartOrder(before, ['a', 'b'])).toBe(before)
     expect(cartOrder(before, ['a', 'b', 'c'])).toEqual(['b', 'a', 'c'])
     expect(cartOrder(before, ['a', 'c'])).toEqual(['a', 'c'])
+  })
+})
+
+describe("a project's own departments", () => {
+  const add = (nodes: Node[], parent: string, ...titles: string[]) => titles.reduce((all, title) => addNode(all, parent, title, title), nodes)
+  /** Party > Balloons, Cake > Candles. Dairy > Zorblax. Eggs has no heading. */
+  const general = () => {
+    let n = add(addNode([], null, 'Weekend', 'shop'), 'shop', 'Party', 'Dairy', 'Eggs')
+    n = add(add(n, 'Party', 'Balloons', 'Cake'), 'Cake', 'Candles')
+    return add(n, 'Dairy', 'Zorblax')
+  }
+  const list = () => setProjectType(general(), 'shop', 'shopping')
+  const groups = (n: Node[]) => byDepartment(n, 'shop').map((g) => [g.department.id, g.items.map((i) => i.id)])
+
+  it('matches a heading to a built-in department only by its whole name', () => {
+    expect(['Dairy', 'milk', 'Vegetables', 'Cleaning'].map(builtInFor)).toEqual(['dairy', 'dairy', 'produce', 'cleaning'])
+    expect(builtInFor(hebrew.milk.split(',')[0])).toBe('dairy')
+    expect(builtInFor((he as unknown as { shopping: { departments: Record<string, string> } }).shopping.departments.meat)).toBe('meat')
+    expect(builtInFor('Milk party')).toBeNull()
+  })
+
+  it('says what switching will do', () => {
+    expect(headingsOf(general(), 'shop')).toEqual([
+      { id: 'Party', title: 'Party', joins: null, count: 2, nested: true },
+      { id: 'Dairy', title: 'Dairy', joins: 'dairy', count: 1, nested: false },
+    ])
+  })
+
+  it('lists its headings first, and joins the ones that match a built-in department', () => {
+    const n = list()
+    expect(groups(n).slice(0, 2)).toEqual([['Party', ['Balloons', 'Candles']], ['dairy', ['Zorblax', ...(departmentOf({ title: 'Eggs' }) === 'dairy' ? ['Eggs'] : [])]]])
+  })
+
+  it('goes back to the same subtasks', () => {
+    expect(setProjectType(list(), 'shop', undefined)).toEqual(general())
+  })
+
+  it('puts new products under their heading, and remembers it for the name', () => {
+    let n = addProduct(list(), 'shop', draft('Hats', 'Party'), 'hats')
+    expect(item(n, 'hats').parentId).toBe('Party')
+    expect(suggestDepartment(n, 'shop', 'hats')).toEqual({ department: 'Party', known: true })
+    n = addProduct(n, 'shop', draft('Cheese', 'dairy'), 'cheese')
+    expect(item(n, 'cheese').parentId).toBe('Dairy')
+  })
+
+  it('leaves a product where it is when only its details change', () => {
+    const n = updateProduct(list(), 'Candles', draft('Candles', 'Party', { quantity: 3 }))
+    expect(item(n, 'Candles')).toMatchObject({ parentId: 'Cake', quantity: 3 })
+  })
+
+  it('moves a product out of its heading, and drops the heading it leaves empty', () => {
+    const n = setDepartment(list(), 'Candles', 'bakery')
+    expect(item(n, 'Candles')).toMatchObject({ parentId: 'shop', department: 'bakery' })
+    expect(item(n, 'Cake')).toBeUndefined()
+    expect(item(n, 'Party')).toBeDefined()
+  })
+
+  it('drops a department with its last product, only in shopping projects', () => {
+    expect(removeNode(list(), 'Zorblax').map((n) => n.id)).not.toContain('Dairy')
+    expect(removeNode(general(), 'Zorblax').map((n) => n.id)).toContain('Dairy')
+    expect(removeNode(list(), 'shop')).toEqual([])
   })
 })

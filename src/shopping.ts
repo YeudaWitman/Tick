@@ -2,7 +2,7 @@ import { en } from './i18n/locales/en'
 import { he } from './i18n/locales/he'
 import { PRODUCTS, type Product } from './products'
 import type { ProjectLook } from './projectLook'
-import { addNode, childrenOf, hasChildren, progressOf, renameNode, setNote, setQuantity, sumProgress, type Creation, type Node, type Progress } from './tree'
+import { addNode, childrenOf, deleteNode, hasChildren, moveInto, progressOf, renameNode, setNote, setQuantity, sumProgress, type Creation, type Node, type Progress } from './tree'
 
 // Pure logic for shopping projects: departments, recognizing products by name, and what goes in the cart. No React, no storage.
 
@@ -43,7 +43,7 @@ export const normalizeName = (text: string): string =>
 const wordList = (text: unknown): string[] => (typeof text === 'string' ? text.split(',').map(normalizeName).filter(Boolean) : [])
 
 /** Families mix languages in one list, so the words of every language count, whatever the app's language is. */
-const LOCALES = [en, he] as unknown as { products: Record<string, string>; shopping: { nameWords: string } }[]
+const LOCALES = [en, he] as unknown as { products: Record<string, string>; shopping: { nameWords: string; departmentWords: Record<DepartmentId, string>; departments: Record<DepartmentId, string> } }[]
 
 /** The longest names first, so "tomato sauce" wins over "tomato". "Frozen" says where to look whatever comes with it. */
 const NAMES: { name: string; product: Product }[] = PRODUCTS.flatMap((product) =>
@@ -55,6 +55,13 @@ const NAMES: { name: string; product: Product }[] = PRODUCTS.flatMap((product) =
     b.name.length - a.name.length,
 )
 const SHOPPING_WORDS = LOCALES.flatMap((locale) => wordList(locale.shopping.nameWords))
+
+/** What a department itself is called. */
+const HEADINGS = new Map<string, DepartmentId>(
+  DEPARTMENTS.flatMap(({ id }) =>
+    LOCALES.flatMap(({ shopping }) => [shopping.departments[id], ...shopping.departmentWords[id].split(',')].map((name) => [normalizeName(name), id] as const)),
+  ),
+)
 
 const contains = (text: string, name: string) => ` ${text} `.includes(` ${name} `)
 
@@ -94,23 +101,116 @@ function sameItems(nodes: Node[], title: string): Node[] {
     .filter((n) => normalizeName(n.title) === key)
 }
 
-/** The department for a name: what the family chose for it before, or else the recognized one. `known` is false when it is neither. */
-export function suggestDepartment(nodes: Node[], title: string): { department: DepartmentId; known: boolean } {
+/** A project's own department: a task that has subtasks. Its id is the task's id. */
+export interface OwnDepartment {
+  id: string
+  name: string
+  emoji: string
+  hex: string
+}
+export type AnyDepartment = Department | OwnDepartment
+
+/** The built-in department that a heading such as "Dairy" or "Milk" names, or null. The whole heading has to match. */
+export function builtInFor(title: string): DepartmentId | null {
+  const key = normalizeName(title)
+  return HEADINGS.get(key) ?? NAMES.find(({ name }) => name === key)?.product.department ?? null
+}
+
+/** A task with subtasks, seen as a department: the built-in one it joins, and how many products are in it. */
+export interface DepartmentHeading {
+  id: string
+  title: string
+  joins: DepartmentId | null
+  count: number
+  /** Some of its subtasks have subtasks. Only the innermost ones are products. */
+  nested: boolean
+}
+
+/** The project's tasks that are departments in a shopping list, in the order of the list. */
+export const headingsOf = (nodes: Node[], projectId: string): DepartmentHeading[] =>
+  childrenOf(nodes, projectId)
+    .filter((n) => hasChildren(nodes, n.id))
+    .map(({ id, title }) => ({
+      id,
+      title,
+      joins: builtInFor(title),
+      count: shoppingItems(nodes, id).length,
+      nested: childrenOf(nodes, id).some((n) => hasChildren(nodes, n.id)),
+    }))
+
+/** Every department of a shopping project: its own first, and then the built-in ones. */
+export const departmentsOf = (nodes: Node[], projectId: string): AnyDepartment[] => [
+  ...headingsOf(nodes, projectId)
+    .filter((h) => !h.joins)
+    .map(({ id, title }, i) => ({ id, name: title, emoji: '🏷️', hex: DEPARTMENTS[i % DEPARTMENTS.length].hex })),
+  ...DEPARTMENTS,
+]
+
+/** The project a task is in, and the task directly under the project that holds it (or is it). */
+function placeOf(nodes: Node[], id: string): { projectId: string; top: Node } | null {
+  let node = nodes.find((n) => n.id === id)
+  while (node && node.parentId !== null) {
+    const { parentId }: Node = node
+    const parent = nodes.find((n) => n.id === parentId)
+    if (parent?.parentId === null) return { projectId: parent.id, top: node }
+    node = parent
+  }
+  return null
+}
+
+/** The id of the department an item is listed in: that of the heading above it, or else its own. */
+export function listedIn(nodes: Node[], item: Node): string {
+  const top = placeOf(nodes, item.id)?.top
+  return !top || top.id === item.id ? departmentOf(item) : (builtInFor(top.title) ?? top.id)
+}
+
+/**
+ * The department for a name: where it already is in this project, what the family chose for it before, or else the recognized one.
+ * `known` is false when it is none of these.
+ */
+export function suggestDepartment(nodes: Node[], projectId: string, title: string): { department: string; known: boolean } {
+  const key = normalizeName(title)
+  const here = shoppingItems(nodes, projectId).find((n) => n.parentId !== projectId && normalizeName(n.title) === key)
+  if (here) return { department: listedIn(nodes, here), known: true }
   const chosen = sameItems(nodes, title).find((n) => n.department)?.department
   return { department: chosen ?? guessDepartment(title), known: Boolean(chosen ?? recognize(title)) }
 }
 
+/** Removes a heading that has nothing left in it, and then the one above it. Otherwise it would turn into a product. */
+function dropEmptyHeading(nodes: Node[], id: string | null): Node[] {
+  const heading = nodes.find((n) => n.id === id)
+  if (!heading || heading.parentId === null || hasChildren(nodes, heading.id)) return nodes
+  return dropEmptyHeading(deleteNode(nodes, heading.id), heading.parentId)
+}
+
+/** Deletes a node. In a shopping project, a department that this empties goes too. */
+export function removeNode(nodes: Node[], id: string): Node[] {
+  const projectId = placeOf(nodes, id)?.projectId
+  const parentId = nodes.find((n) => n.id === id)?.parentId ?? null
+  const rest = deleteNode(nodes, id)
+  return nodes.find((n) => n.id === projectId)?.type === 'shopping' ? dropEmptyHeading(rest, parentId) : rest
+}
+
 /**
- * Puts an item in a department, together with every item of the same name. That is how a choice is remembered: the next item
- * with this name follows it. The recognized department is not stored, so items keep up when the product list grows.
+ * Puts an item in a department. For one of the project's own departments, or a built-in one that a heading joined, the item moves
+ * under that heading. A built-in department is also set on every item of the same name. That is how a choice is remembered: the
+ * next item with this name follows it. The recognized department is not stored, so items keep up when the product list grows.
  */
-export function setDepartment(nodes: Node[], id: string, department: DepartmentId): Node[] {
+export function setDepartment(nodes: Node[], id: string, department: string): Node[] {
   const item = nodes.find((n) => n.id === id)
-  if (!item) return nodes
+  const place = placeOf(nodes, id)
+  if (!item || !place) return nodes
+  let next = nodes
+  const { projectId, top } = place
+  const heading = headingsOf(nodes, projectId).find((h) => (h.joins ?? h.id) === department)
+  if (top.id === id || listedIn(nodes, item) !== department) {
+    next = dropEmptyHeading(moveInto(nodes, id, heading?.id ?? projectId), item.parentId)
+  }
+  if (!isDepartmentId(department)) return next
   const stored = department === guessDepartment(item.title) ? undefined : department
-  const affected = new Set([id, ...sameItems(nodes, item.title).map((n) => n.id)])
-  if (nodes.every((n) => !affected.has(n.id) || n.department === stored)) return nodes
-  return nodes.map((n) => {
+  const affected = new Set([id, ...sameItems(next, item.title).map((n) => n.id)])
+  if (next.every((n) => !affected.has(n.id) || n.department === stored)) return next
+  return next.map((n) => {
     if (!affected.has(n.id) || n.department === stored) return n
     const { department: _old, ...rest } = n
     return stored ? { ...rest, department: stored } : rest
@@ -121,7 +221,8 @@ export interface ProductDraft {
   title: string
   quantity: number | null
   unit: string
-  department: DepartmentId
+  /** The id of a built-in department, or of one of the project's own. */
+  department: string
   note?: string
 }
 
@@ -135,14 +236,10 @@ export function addProduct(nodes: Node[], projectId: string, draft: ProductDraft
   return next === nodes ? nodes : updateProduct(next, id, draft)
 }
 
-/** A shopping list is flat, so a project whose tasks have subtasks cannot become one. */
-export const canBeShopping = (nodes: Node[], projectId: string): boolean =>
-  childrenOf(nodes, projectId).every((n) => !hasChildren(nodes, n.id))
-
-/** Sets a project's type, or makes it a general one. Its tasks stay as they are. */
+/** Sets a project's type, or makes it a general one. Its tasks stay as they are, so going back brings every subtask back. */
 export function setProjectType(nodes: Node[], id: string, type: ProjectType | undefined): Node[] {
   const project = nodes.find((n) => n.id === id)
-  if (!project || project.parentId !== null || project.type === type || (type === 'shopping' && !canBeShopping(nodes, id))) return nodes
+  if (!project || project.parentId !== null || project.type === type) return nodes
   return nodes.map((n) => {
     if (n.id !== id) return n
     const { type: _old, ...rest } = n
@@ -151,15 +248,15 @@ export function setProjectType(nodes: Node[], id: string, type: ProjectType | un
 }
 
 export interface DepartmentGroup extends Progress {
-  department: Department
+  department: AnyDepartment
   items: Node[]
 }
 
-/** The items by department, in the order of the shop. Departments with nothing in them are left out. */
+/** The items by department: the project's own ones, and then the rest in the order of the shop. Empty departments are left out. */
 export function byDepartment(nodes: Node[], projectId: string): DepartmentGroup[] {
-  const items = shoppingItems(nodes, projectId)
-  return DEPARTMENTS.flatMap((department) => {
-    const inside = items.filter((n) => departmentOf(n) === department.id)
+  const items = shoppingItems(nodes, projectId).map((item) => ({ item, in: listedIn(nodes, item) }))
+  return departmentsOf(nodes, projectId).flatMap((department) => {
+    const inside = items.filter((i) => i.in === department.id).map((i) => i.item)
     return inside.length ? [{ department, items: inside, ...sumProgress(inside.map((n) => progressOf(nodes, n.id))) }] : []
   })
 }

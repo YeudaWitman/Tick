@@ -265,7 +265,9 @@ p.reorder-bar { justify-content: center; text-align: center; }
 .type-general { background: var(--water-empty); color: var(--text); }
 .type-shopping { background: var(--cart); color: var(--cart-text); }
 .type[aria-pressed='true'] { border-color: var(--text); }
-.type:disabled { opacity: .45; cursor: default; }
+.department-preview { margin: 0 0 14px; padding: 12px 16px; border-radius: 18px; background: var(--primary-soft); overflow-wrap: anywhere; }
+.department-preview p { margin: 0; }
+.department-preview ul { margin: 6px 0; padding-inline-start: 20px; list-style: disc; }
 @media (prefers-reduced-motion: reduce) { .cart-item { animation: none; transition: none; } .is-pouring .cart-item { transition: none; } }
 
 /* assignee and creator */

@@ -62,7 +62,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
   always asks first with a button that has to be held (`StartOverDialog.tsx`, `src/hooks/useHold.ts`), and `tickAgain` undoes it until the screen is left.
 - `src/shopping.ts` + `src/products.ts`: pure logic of shopping projects, with tests. Type and department ids are stored in Firestore, so never
   rename one. Products are recognized by the words in `products.*` of every translation file. A node's `department` is stored only when it
-  differs from the recognized one, on all items with the same name, which is also how a choice is remembered.
+  differs from the recognized one, on all items with the same name, which is also how a choice is remembered. A task with subtasks is the project's own department (`headingsOf`), or joins the built-in one its
+  title names; `removeNode` drops one that is left empty.
 - `src/components/ShoppingList.tsx`, `ProductSheet.tsx`, `CartHeader.tsx`, `CartScene.tsx`: the screen of a shopping project.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
@@ -108,7 +109,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - Keep the core model minimal. New fields must be optional and hidden until needed.
 - Planned extras, in order: duplicate project (acts as a template), assignee, due date, notes.
   Not planned: recurrence, "send to another list".
-- Project types: general and shopping (approved 2026-12-31). Shopping has no subtasks and no assignees. More types later, each with
+- Project types: general and shopping (approved 2026-12-31). Shopping shows a task
+  with subtasks as a department and only the innermost tasks as products; the tree itself does not change, so switching back restores it. No assignees there. More types later, each with
   its own header art; the list, rows and buttons stay alike.
 - The app is used by parents and kids: large tap targets, little text, no passwords for kids (later).
 - The menu (side drawer) holds app-level navigation: Sign in (disabled until accounts exist), My projects, Settings.

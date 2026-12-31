@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEPARTMENTS, departmentOf, suggestDepartment, type DepartmentId, type ProductDraft } from '../shopping'
+import { useDepartmentName } from '../hooks/useDepartmentName'
+import { departmentsOf, listedIn, suggestDepartment, type ProductDraft } from '../shopping'
 import { NOTE_MAX_LENGTH, QUANTITY_UNIT_MAX_LENGTH, parseAmount, unitsInUse, type Node } from '../tree'
 
 /** Bottom sheet that adds products one after the other, or edits one. The department follows the name until someone picks one. */
 export const ProductSheet = ({
+  projectId,
   product,
   nodes,
   onSave,
   onDelete,
   onClose,
 }: {
+  projectId: string
   /** The product to edit. Without it the sheet adds new ones, and stays open for the next. */
   product: Node | undefined
   nodes: Node[]
@@ -25,7 +28,7 @@ export const ProductSheet = ({
   const [amount, setAmount] = useState(product?.quantity === undefined ? '' : String(product.quantity))
   const [unit, setUnit] = useState(product?.unit ?? '')
   const [note, setNote] = useState(product?.note ?? '')
-  const [picked, setPicked] = useState<DepartmentId | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
   const [added, setAdded] = useState('')
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -33,10 +36,13 @@ export const ProductSheet = ({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const departmentName = useDepartmentName()
+  const departments = departmentsOf(nodes, projectId)
   const named = title.trim() !== ''
-  const suggested = suggestDepartment(nodes, title)
+  const suggested = suggestDepartment(nodes, projectId, title)
   const renamed = product?.title !== title
-  const department = picked ?? (product && !renamed ? departmentOf(product) : suggested.department)
+  const department = picked ?? (product && !renamed ? listedIn(nodes, product) : suggested.department)
+  const shown = departments.find((d) => d.id === department)
   const save = () => onSave({ title, quantity: parseAmount(amount), unit, department, ...(product ? { note } : {}) })
 
   const submit = (e: FormEvent) => {
@@ -84,22 +90,22 @@ export const ProductSheet = ({
         <div className="field" role="group" aria-label={t('shopping.departmentLabel')}>
           <span aria-hidden="true">{t('shopping.departmentLabel')}</span>
           <div className="departments">
-            {DEPARTMENTS.map(({ id, emoji, hex }) => (
+            {departments.map((d) => (
               <button
-                key={id}
+                key={d.id}
                 type="button"
                 className="department-choice"
-                style={{ '--c': hex } as CSSProperties}
-                aria-pressed={named && id === department}
-                onClick={() => setPicked(id)}
+                style={{ '--c': d.hex } as CSSProperties}
+                aria-pressed={named && d.id === department}
+                onClick={() => setPicked(d.id)}
               >
-                <span aria-hidden="true">{emoji}</span> {t(`shopping.departments.${id}`)}
+                <span aria-hidden="true">{d.emoji}</span> {departmentName(d)}
               </button>
             ))}
           </div>
           {!product && (
             <p className="department-hint">
-              {named && !picked && (suggested.known ? t('shopping.recognized', { department: t(`shopping.departments.${department}`) }) : t('shopping.unknown'))}
+              {named && !picked && (suggested.known && shown ? t('shopping.recognized', { department: departmentName(shown) }) : t('shopping.unknown'))}
             </p>
           )}
         </div>

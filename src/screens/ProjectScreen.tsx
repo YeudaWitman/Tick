@@ -13,7 +13,7 @@ import { useDragSort } from '../hooks/useDragSort'
 import { useFullDate } from '../hooks/useFullDate'
 import { usePersonName } from '../hooks/usePersonName'
 import { BackIcon, EditIcon, TrashIcon } from '../icons'
-import { canBeShopping, emojiOf, shoppingItems } from '../shopping'
+import { emojiOf, headingsOf, shoppingItems } from '../shopping'
 import type { Store } from '../store'
 import { childrenOf, descendantIds, parentOptions, progressOf, type Node } from '../tree'
 
@@ -155,7 +155,7 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
           order={project.order}
           look={{ color: project.color, icon: project.icon }}
           type={project.type}
-          shoppingAllowed={canBeShopping(nodes, project.id)}
+          headings={headingsOf(nodes, project.id)}
           onSave={(title, description, dueDate, look, type) => {
             rename(project.id, title)
             setNote(project.id, description)
