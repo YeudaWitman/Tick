@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReorderIcon, StartOverIcon } from '../icons'
 import type { Store } from '../store'
-import { canReorder, doneLeafIds, type Node } from '../tree'
-import { Confirm } from './Confirm'
+import { canReorder, doneLeafIds, progressOf, type Node } from '../tree'
+import { StartOverDialog } from './StartOverDialog'
 
 /** The buttons above a project's tasks: start over (untick everything) and change order. Hidden while changing the order. */
 export const ProjectActions = ({
@@ -64,11 +64,10 @@ export const ProjectActions = ({
         )}
       </div>
       {asking && (
-        <Confirm
-          title={t('startOver.title')}
-          body={t('startOver.body', { title: project.title, count: done.length })}
-          confirmLabel={t('startOver.confirm')}
-          danger={false}
+        <StartOverDialog
+          title={project.title}
+          pct={progressOf(nodes, project.id).pct}
+          count={done.length}
           onConfirm={startOver}
           onCancel={() => setAsking(false)}
         />

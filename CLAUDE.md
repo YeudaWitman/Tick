@@ -59,7 +59,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/components/ParentPicker.tsx`: "Move into…" in a task's menu. `parentOptions` in `src/tree.ts` decides where a task may go: its own
   project only, within `MAX_DEPTH`. `moveInto` checks again against the latest nodes.
 - `src/components/ProjectActions.tsx`: the buttons above a project's tasks. "Start over" (`untickAll` in `src/tree.ts`) changes only `done`; it
-  always asks first, and `tickAgain` undoes it until the screen is left.
+  always asks first with a button that has to be held (`StartOverDialog.tsx`, `src/hooks/useHold.ts`), and `tickAgain` undoes it until the screen is left.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.
