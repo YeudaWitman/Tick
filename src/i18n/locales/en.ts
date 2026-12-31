@@ -161,6 +161,11 @@ export const en = {
     remove: 'No one',
     change: 'Assigned to {{name}}. Change',
   },
+  name: {
+    title: 'Your name',
+    hint: 'This is how everyone in your space sees you.',
+    saved: 'Name saved',
+  },
   avatar: {
     title: 'Your avatar',
     hint: 'Pick the animal that shows next to your tasks. Faded animals already belong to someone else.',

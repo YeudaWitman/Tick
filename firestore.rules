@@ -50,6 +50,11 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && existsAfter(memberPath(request.resource.data.spaceId, uid));
 
+      // Only the name can change afterwards, never the space.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && shortText(request.resource.data.displayName, 60);
+
       // Forgets the space, only once the membership is gone: after leaving, being removed, or in
       // the same batch. A new space can be created or joined afterwards.
       allow delete: if signedIn() && request.auth.uid == uid
@@ -118,6 +123,11 @@ service cloud.firestore {
         allow update: if isMember(spaceId) && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
           && shortText(request.resource.data.avatar, 20);
+
+        // Members can change only their own name.
+        allow update: if isMember(spaceId) && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+          && shortText(request.resource.data.displayName, 60);
 
         // The leaving owner makes their successor the owner, together with the space itself.
         allow update: if isOwner(spaceId) && request.auth.uid != uid

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { BackIcon } from '../icons'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { TopBarColor } from '../components/TopBarColor'
-import { AccountSection, AvatarSection, SpaceSection } from './SettingsSections'
+import { AccountSection, AvatarSection, NameSection, SpaceSection } from './SettingsSections'
 
 /** Settings page. Each setting is its own section, so new ones can be added below the language. */
 export const SettingsScreen = ({ onBack }: { onBack: () => void }) => {
@@ -28,6 +28,7 @@ export const SettingsScreen = ({ onBack }: { onBack: () => void }) => {
 
       {/* These only show when signed in to a family space (cloud mode). */}
       <AccountSection />
+      <NameSection />
       <AvatarSection />
       <SpaceSection />
     </main>

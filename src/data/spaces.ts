@@ -67,6 +67,9 @@ export class SpaceNotEmptyError extends Error {
 
 type Unsubscribe = () => void
 
+/** The longest name a person can have in a space (the rules enforce it too). */
+export const DISPLAY_NAME_MAX_LENGTH = 60
+
 /** Data layout:
  *   users/{uid}                       profile: which space the person belongs to
  *   spaces/{spaceId}                  name, kind, plan, ownerUid
@@ -189,6 +192,14 @@ export async function convertToFamilySpace(db: Firestore, spaceId: string, name:
 /** Saves the avatar a member picked for themselves (the rules refuse changing anyone else's). */
 export async function setMemberAvatar(db: Firestore, { spaceId, uid, avatar }: { spaceId: string; uid: string; avatar: AvatarId }): Promise<void> {
   await updateDoc(doc(db, 'spaces', spaceId, 'members', uid), { avatar })
+}
+
+/** Changes a person's own name, in the space and in their profile (the rules refuse changing anyone else's). */
+export async function setDisplayName(db: Firestore, { spaceId, uid, displayName }: { spaceId: string; uid: string; displayName: string }): Promise<void> {
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'spaces', spaceId, 'members', uid), { displayName })
+  batch.update(doc(db, 'users', uid), { displayName })
+  await batch.commit()
 }
 
 /**

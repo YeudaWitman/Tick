@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { useErrorText } from '../auth/SignInScreen'
@@ -8,7 +8,15 @@ import { AvatarPicker } from '../components/AvatarPicker'
 import { Confirm } from '../components/Confirm'
 import { LeaveDialog } from '../components/LeaveDialog'
 import { inviteLink } from '../data/invite'
-import { convertToFamilySpace, createInvite, removeMember, setMemberAvatar, type Member } from '../data/spaces'
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  convertToFamilySpace,
+  createInvite,
+  removeMember,
+  setDisplayName,
+  setMemberAvatar,
+  type Member,
+} from '../data/spaces'
 import { useAvatars } from '../hooks/useAvatars'
 import { useLeaving } from '../hooks/useLeaving'
 import { useSession } from '../session'
@@ -62,7 +70,7 @@ export const AccountSection = () => {
         </>
       ) : (
         <>
-          <p className="muted">{t('account.signedInAs', { name: user.displayName ?? user.email ?? '' })}</p>
+          <p className="muted">{t('account.signedInAs', { name: user.email ?? user.displayName ?? '' })}</p>
           <div className="actions">
             <button type="button" className="btn" onClick={() => auth.signOut()}>
               {t('account.signOut')}
@@ -89,6 +97,61 @@ export const AccountSection = () => {
           onCancel={cancel}
         />
       )}
+    </section>
+  )
+}
+
+/** Lets a member change the name the others see. Only in cloud mode. */
+export const NameSection = () => {
+  const { t } = useTranslation()
+  const session = useSession()
+  const [draft, setDraft] = useState<string | null>(null) // null = nothing typed: show the saved name
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const me = session?.members.find((m) => m.uid === session.user.uid)
+  if (!session || !me) return null
+  const value = draft ?? me.displayName
+  const name = value.trim()
+  const canSave = name !== '' && name !== me.displayName
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!canSave) return
+    setError(null)
+    setSaved(false)
+    setDraft(null) // the new name shows right away, also when offline
+    try {
+      await setDisplayName(session.db, { spaceId: session.space.id, uid: me.uid, displayName: name })
+      setSaved(true)
+    } catch {
+      setDraft((typed) => typed ?? name)
+      setError(t('auth.errors.generic'))
+    }
+  }
+
+  return (
+    <section className="setting">
+      <h2>{t('name.title')}</h2>
+      <p className="muted small" id="name-hint">{t('name.hint')}</p>
+      <form className="name-form" onSubmit={save}>
+        <input
+          value={value}
+          maxLength={DISPLAY_NAME_MAX_LENGTH}
+          autoComplete="nickname"
+          aria-label={t('name.title')}
+          aria-describedby="name-hint"
+          onChange={(e) => {
+            setDraft(e.target.value)
+            setSaved(false)
+          }}
+        />
+        <button type="submit" className="btn btn-primary" disabled={!canSave}>
+          {t('common.save')}
+        </button>
+      </form>
+      <p className="muted small name-status" role="status">{saved && t('name.saved')}</p>
+      {error && <p className="error" role="alert">{error}</p>}
     </section>
   )
 }
