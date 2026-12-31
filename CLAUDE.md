@@ -56,6 +56,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - `src/reorder.ts` + `src/hooks/useDragSort.ts` + `src/components/MoveControls.tsx`: changing the order of tasks among their siblings,
   by dragging or with arrows, in a mode of the project screen. `moveNode` in `src/tree.ts` writes only the moved task, so `order` can be a
   fraction or negative. Projects are not reordered: their automatic color comes from `order`.
+- `src/components/ParentPicker.tsx`: "Move into…" in a task's menu. `parentOptions` in `src/tree.ts` decides where a task may go: its own
+  project only, within `MAX_DEPTH`. `moveInto` checks again against the latest nodes.
 - `src/components/ProjectActions.tsx`: the buttons above a project's tasks. "Start over" (`untickAll` in `src/tree.ts`) changes only `done`; it
   always asks first, and `tickAgain` undoes it until the screen is left.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).

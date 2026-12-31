@@ -196,8 +196,8 @@ button.card:hover { filter: brightness(.97); }
 /* changing the order of tasks */
 .reorder-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; min-height: 44px; align-items: center; margin: 0 0 10px; }
 .reorder-bar .btn { display: inline-flex; align-items: center; gap: 8px; }
-.notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding-block: 8px; padding-inline: 18px 8px; border-radius: var(--radius); background: var(--surface); }
-.notice .btn { flex: none; }
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding-block: 8px; padding-inline: 18px 8px; border-radius: var(--radius); background: var(--surface); }
+.undo-bar .btn { flex: none; }
 p.reorder-bar { justify-content: center; text-align: center; }
 .move-controls { display: flex; flex: none; }
 .move-controls .btn-icon { width: 40px; }
@@ -208,6 +208,14 @@ p.reorder-bar { justify-content: center; text-align: center; }
 [data-sorting] > .row-wrap[data-dragging] { position: relative; z-index: 2; transition: none; background: var(--surface); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(17, 24, 39, .28); }
 [data-dragging] .grip { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { [data-sorting] > .row-wrap { transition: none; } }
+
+/* moving a task into another one */
+.parents { display: grid; gap: 6px; margin: 12px 0 16px; }
+.parents li { padding-inline-start: calc(var(--depth) * 22px); }
+.parents .btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: start; overflow-wrap: anywhere; }
+.parents .btn > :first-child { min-width: 0; }
+.parents .btn .small { flex: none; }
+.parents .btn:disabled { background: transparent; color: var(--muted); cursor: default; }
 
 /* assignee and creator */
 .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: -8px 0 6px; padding-inline: 70px 8px; font-size: .78rem; color: var(--muted); }

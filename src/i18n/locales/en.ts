@@ -161,6 +161,14 @@ export const en = {
     down: 'Move "{{title}}" down',
     moved: '"{{title}}" is now {{position}} of {{total}}',
   },
+  moveInto: {
+    action: 'Move into…',
+    title: 'Move "{{title}}" into',
+    noParent: 'No parent task',
+    current: 'Here now',
+    moved: '"{{title}}" is now in "{{parent}}"',
+    movedOut: '"{{title}}" no longer has a parent task',
+  },
   startOver: {
     action: 'Start over',
     title: 'Start over?',

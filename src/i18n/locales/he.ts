@@ -163,6 +163,14 @@ export const he: TranslationTree = {
     down: 'העבר את "{{title}}" למטה',
     moved: '"{{title}}" עכשיו במקום {{position}} מתוך {{total}}',
   },
+  moveInto: {
+    action: 'העברה לתוך…',
+    title: 'לאן להעביר את "{{title}}"?',
+    noParent: 'בלי משימת אב',
+    current: 'נמצא כאן',
+    moved: '"{{title}}" עכשיו בתוך "{{parent}}"',
+    movedOut: '"{{title}}" כבר לא בתוך משימה אחרת',
+  },
   startOver: {
     action: 'להתחיל מחדש',
     title: 'להתחיל מחדש?',

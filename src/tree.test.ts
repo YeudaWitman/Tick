@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder, doneLeafIds, untickAll, tickAgain } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder, moveInto, parentOptions, canChangeParent, doneLeafIds, untickAll, tickAgain } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -86,6 +86,62 @@ describe('moving a task', () => {
     expect(canReorder(n, 'p')).toBe(false)
     n = addNode(addNode(n, 'only', 'x', 'x'), 'only', 'y', 'y')
     expect(canReorder(n, 'p')).toBe(true)
+  })
+})
+
+describe('moving a task into another one', () => {
+  const ids = (n: Node[], parent: string) => childrenOf(n, parent).map((c) => c.id)
+  const places = (n: Node[], id: string) => parentOptions(n, id).map((o) => `${o.node.id}${o.current ? '*' : ''}`)
+
+  it('offers the project and its other tasks, in list order, and marks where the task is now', () => {
+    expect(places(sample(), 'a1')).toEqual(['trip', 'A*', 'a2', 'B', 'b1', 'b2', 'b3'])
+    expect(parentOptions(sample(), 'a1').map((o) => o.depth)).toEqual([0, 1, 2, 1, 2, 2, 2])
+  })
+
+  it('leaves out the task itself, what is under it, other projects and places that are too deep', () => {
+    let n = addNode(sample(), null, 'other', 'other')
+    // A has one level under it, so it fits under B but not under b1.
+    expect(places(n, 'A')).toEqual(['trip*', 'B'])
+    n = addNode(n, 'a1', 'x', 'x')
+    expect(places(n, 'A')).toEqual(['trip*'])
+    expect(canChangeParent(n, 'A')).toBe(false)
+    expect(canChangeParent(n, 'x')).toBe(true)
+    expect(places(n, 'trip')).toEqual([])
+  })
+
+  it('puts the task last, with everything under it', () => {
+    const n = moveInto(sample(), 'A', 'B')
+    expect(ids(n, 'trip')).toEqual(['B'])
+    expect(ids(n, 'B')).toEqual(['b1', 'b2', 'b3', 'A'])
+    expect(ids(n, 'A')).toEqual(['a1', 'a2'])
+    expect(ids(moveInto(n, 'a1', 'trip'), 'trip')).toEqual(['B', 'a1'])
+  })
+
+  it('reopens a finished task that gets an unfinished one, and drops its quantity', () => {
+    const n = moveInto(setQuantity(toggle(sample(), 'b1'), 'b1', 2, 'kg'), 'a1', 'b1')
+    expect(checkState(n, 'b1')).toBe('none')
+    expect(n.find((c) => c.id === 'b1')).not.toHaveProperty('quantity')
+    expect(n.find((c) => c.id === 'b1')).not.toHaveProperty('unit')
+  })
+
+  it('keeps a finished task finished', () => {
+    const n = moveInto(toggle(sample(), 'a1'), 'a1', 'b1')
+    expect(checkState(n, 'a1')).toBe('all')
+    expect(checkState(n, 'b1')).toBe('all')
+  })
+
+  it('turns a parent that lost its last child into a task that is not done', () => {
+    let n = toggle(sample(), 'A')
+    n = moveInto(moveInto(n, 'a1', 'B'), 'a2', 'B')
+    expect(checkState(n, 'A')).toBe('none')
+    expect(checkState(n, 'a2')).toBe('all')
+  })
+
+  it('changes nothing for a place that is not allowed', () => {
+    const n = addNode(sample(), null, 'other', 'other')
+    for (const [id, to] of [['A', 'A'], ['A', 'a1'], ['A', 'trip'], ['A', 'b1'], ['A', 'other'], ['A', 'nope'], ['nope', 'A'], ['trip', 'other']]) {
+      expect(moveInto(n, id, to)).toBe(n)
+    }
   })
 })
 

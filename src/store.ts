@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
 import type { ProjectLook } from './projectLook'
-import { addNode, deleteNode, moveNode, newId, renameNode, setAssignee, setDueDate, setLook, setNote, setQuantity, tickAgain, toggle, untickAll, type Assignee, type Creation, type Node } from './tree'
+import { addNode, deleteNode, moveInto, moveNode, newId, renameNode, setAssignee, setDueDate, setLook, setNote, setQuantity, tickAgain, toggle, untickAll, type Assignee, type Creation, type Node } from './tree'
 
 /**
  * Holds the nodes for the UI. Changes are applied to the in-memory list first (so the UI answers
@@ -73,10 +73,11 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
   const startOver = useCallback((id: string) => apply((n) => untickAll(n, id)), [apply])
   const undoStartOver = useCallback((ids: string[]) => apply((n) => tickAgain(n, ids)), [apply])
   const move = useCallback((id: string, index: number) => apply((n) => moveNode(n, id, index)), [apply])
+  const changeParent = useCallback((id: string, parentId: string) => apply((n) => moveInto(n, id, parentId)), [apply])
   const remove = useCallback((id: string) => apply((n) => deleteNode(n, id)), [apply])
   const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, ready, error, dismissError, add, addProject, setLook: changeLook, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, untickAll: startOver, tickAgain: undoStartOver, move, remove }
+  return { nodes, ready, error, dismissError, add, addProject, setLook: changeLook, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, untickAll: startOver, tickAgain: undoStartOver, move, moveInto: changeParent, remove }
 }
 
 export type Store = ReturnType<typeof useNodes>

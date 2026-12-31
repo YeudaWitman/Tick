@@ -55,7 +55,7 @@ export const ProjectActions = ({
       )}
       <div role="status">
         {unticked.length > 0 && (
-          <div className="notice">
+          <div className="undo-bar">
             <span>{t('startOver.finished')}</span>
             <button type="button" className="btn" onClick={undo}>
               {t('startOver.undo')}
