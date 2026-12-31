@@ -163,6 +163,16 @@ export const he: TranslationTree = {
     down: 'העבר את "{{title}}" למטה',
     moved: '"{{title}}" עכשיו במקום {{position}} מתוך {{total}}',
   },
+  startOver: {
+    action: 'להתחיל מחדש',
+    title: 'להתחיל מחדש?',
+    body_one: 'משימה אחת שסומנה ב"{{title}}" תחזור להיות לא מסומנת. שום דבר לא נמחק.',
+    body_two: 'שתי משימות שסומנו ב"{{title}}" יחזרו להיות לא מסומנות. שום דבר לא נמחק.',
+    body_other: '{{count}} משימות שסומנו ב"{{title}}" יחזרו להיות לא מסומנות. שום דבר לא נמחק.',
+    confirm: 'כן, להתחיל מחדש',
+    finished: 'מוכנים לסיבוב חדש!',
+    undo: 'ביטול הפעולה',
+  },
   createdBy: 'נוצר ע״י {{name}}',
   assignee: {
     action: 'שיוך',

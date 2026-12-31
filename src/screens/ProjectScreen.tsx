@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { AddForm } from '../components/AddForm'
 import { Confirm } from '../components/Confirm'
 import { EditProject } from '../components/EditProject'
+import { ProjectActions } from '../components/ProjectActions'
 import { TaskRow } from '../components/TaskRow'
 import { WaterHeader } from '../components/WaterHeader'
 import { useDragSort } from '../hooks/useDragSort'
 import { useFullDate } from '../hooks/useFullDate'
 import { usePersonName } from '../hooks/usePersonName'
-import { BackIcon, EditIcon, ReorderIcon, TrashIcon } from '../icons'
+import { BackIcon, EditIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
-import { canReorder, childrenOf, descendantIds, progressOf, type Node } from '../tree'
+import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
@@ -72,18 +73,8 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
       {project.dueDate && <p className="project-meta">{t('dueDate.on', { date: fullDate(project.dueDate) })}</p>}
       {creator && <p className="project-meta">{t('createdBy', { name: creator })}</p>}
 
-      {reordering ? (
-        <p className="reorder-bar muted">{t('reorder.hint')}</p>
-      ) : (
-        canReorder(nodes, project.id) && (
-          <div className="reorder-bar">
-            <button type="button" className="btn" onClick={() => setReordering(true)}>
-              <ReorderIcon />
-              {t('reorder.start')}
-            </button>
-          </div>
-        )
-      )}
+      {reordering && <p className="reorder-bar muted">{t('reorder.hint')}</p>}
+      <ProjectActions project={project} store={store} reordering={reordering} onReorder={() => setReordering(true)} />
 
       <ul className="tree" role="tree" ref={listRef}>
         {tasks.map((n, i) => (

@@ -161,6 +161,15 @@ export const en = {
     down: 'Move "{{title}}" down',
     moved: '"{{title}}" is now {{position}} of {{total}}',
   },
+  startOver: {
+    action: 'Start over',
+    title: 'Start over?',
+    body_one: '{{count}} finished task in "{{title}}" goes back to not done. Nothing is deleted.',
+    body_other: '{{count}} finished tasks in "{{title}}" go back to not done. Nothing is deleted.',
+    confirm: 'Yes, start over',
+    finished: 'Ready for a new round!',
+    undo: 'Undo',
+  },
   createdBy: 'Created by {{name}}',
   assignee: {
     action: 'Assign',

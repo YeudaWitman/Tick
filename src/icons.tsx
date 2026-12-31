@@ -84,3 +84,12 @@ export const ReorderIcon = () => {
     </svg>
   )
 }
+
+/** A circle arrow. Not mirrored in right-to-left layouts, like a clock. */
+export const StartOverIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 4" />
+    </svg>
+  )
+}

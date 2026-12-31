@@ -5,12 +5,15 @@ export const Confirm = ({
   title,
   body,
   confirmLabel,
+  danger = true,
   onConfirm,
   onCancel,
 }: {
   title: string
   body: string
   confirmLabel: string
+  /** False for a step that deletes nothing: the button is not red. */
+  danger?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) => {
@@ -30,7 +33,7 @@ export const Confirm = ({
           <button type="button" className="btn" onClick={onCancel} autoFocus>
             {t('common.cancel')}
           </button>
-          <button type="button" className="btn btn-danger" onClick={onConfirm}>
+          <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>

@@ -194,8 +194,10 @@ button.card:hover { filter: brightness(.97); }
 .menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 4px; }
 
 /* changing the order of tasks */
-.reorder-bar { display: flex; justify-content: flex-end; min-height: 44px; align-items: center; margin: 0 0 10px; }
+.reorder-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; min-height: 44px; align-items: center; margin: 0 0 10px; }
 .reorder-bar .btn { display: inline-flex; align-items: center; gap: 8px; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding-block: 8px; padding-inline: 18px 8px; border-radius: var(--radius); background: var(--surface); }
+.notice .btn { flex: none; }
 p.reorder-bar { justify-content: center; text-align: center; }
 .move-controls { display: flex; flex: none; }
 .move-controls .btn-icon { width: 40px; }

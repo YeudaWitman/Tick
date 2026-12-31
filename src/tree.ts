@@ -130,6 +130,27 @@ export function toggle(nodes: Node[], id: string): Node[] {
   return nodes.map((n) => (affected.has(n.id) ? { ...n, done: target } : n))
 }
 
+/** The finished leaves under a node, not counting the node itself. */
+export function doneLeafIds(nodes: Node[], id: string): string[] {
+  const under = new Set(descendantIds(nodes, id))
+  return nodes.filter((n) => under.has(n.id) && n.done && !hasChildren(nodes, n.id)).map((n) => n.id)
+}
+
+/** Starts a node over: everything under it becomes not done. Nothing else changes. */
+export function untickAll(nodes: Node[], id: string): Node[] {
+  const affected = new Set([id, ...descendantIds(nodes, id)])
+  if (!nodes.some((n) => affected.has(n.id) && n.done)) return nodes
+  return nodes.map((n) => (affected.has(n.id) && n.done ? { ...n, done: false } : n))
+}
+
+/** Takes back `untickAll`. Skips tasks that were deleted or got subtasks since, and keeps newer ticks. */
+export function tickAgain(nodes: Node[], ids: string[]): Node[] {
+  const wanted = new Set(ids)
+  const affected = new Set(nodes.filter((n) => wanted.has(n.id) && !n.done && !hasChildren(nodes, n.id)).map((n) => n.id))
+  if (affected.size === 0) return nodes
+  return nodes.map((n) => (affected.has(n.id) ? { ...n, done: true } : n))
+}
+
 /** True when toggling this node is what takes its whole project from unfinished to 100%. */
 export function finishesProject(nodes: Node[], id: string): boolean {
   let root = nodes.find((n) => n.id === id)

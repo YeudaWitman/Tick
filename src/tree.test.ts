@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder, doneLeafIds, untickAll, tickAgain } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -165,6 +165,45 @@ describe('toggle', () => {
     expect(progressOf(n, 'trip').pct).toBe(100)
     n = toggle(n, 'trip')
     expect(progressOf(n, 'trip').pct).toBe(0)
+  })
+})
+
+describe('starting a project over', () => {
+  const ticked = () => toggle(toggle(sample(), 'A'), 'b1')
+
+  it('unticks everything in the project and changes nothing else', () => {
+    const before = setDueDate(setNote(ticked(), 'a1', 'blue one'), 'b1', '2030-01-02')
+    const after = untickAll(before, 'trip')
+    expect(after).toEqual(before.map((n) => ({ ...n, done: false })))
+    expect(after.find((n) => n.id === 'b2')).toBe(before.find((n) => n.id === 'b2'))
+  })
+
+  it('leaves other projects alone', () => {
+    let n = addNode(ticked(), null, 'other', 'other')
+    n = toggle(addNode(n, 'other', 'o1', 'o1'), 'o1')
+    expect(checkState(untickAll(n, 'trip'), 'other')).toBe('all')
+  })
+
+  it('changes nothing when nothing is ticked', () => {
+    const n = sample()
+    expect(untickAll(n, 'trip')).toBe(n)
+    expect(doneLeafIds(n, 'trip')).toEqual([])
+  })
+
+  it('can be undone, keeping what was ticked since', () => {
+    const ids = doneLeafIds(ticked(), 'trip')
+    expect(ids).toEqual(['a1', 'a2', 'b1'])
+    const n = tickAgain(toggle(untickAll(ticked(), 'trip'), 'b3'), ids)
+    expect(doneLeafIds(n, 'trip')).toEqual(['a1', 'a2', 'b1', 'b3'])
+    expect(checkState(n, 'A')).toBe('all')
+  })
+
+  it('undo skips tasks that were deleted or got subtasks since', () => {
+    let n = untickAll(ticked(), 'trip')
+    n = addNode(deleteNode(n, 'a1'), 'b1', 'new', 'new')
+    n = tickAgain(n, ['a1', 'a2', 'b1'])
+    expect(doneLeafIds(n, 'trip')).toEqual(['a2'])
+    expect(n.find((c) => c.id === 'b1')?.done).toBe(false)
   })
 })
 
