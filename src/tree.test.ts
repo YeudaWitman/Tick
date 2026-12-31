@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -21,6 +21,73 @@ function sample(): Node[] {
   n = addNode(n, 'B', 'b3', 'b3')
   return n
 }
+
+describe('moving a task', () => {
+  const titles = (n: Node[], parent: string) => childrenOf(n, parent).map((c) => c.id)
+  const changed = (a: Node[], b: Node[]) => b.filter((n) => !a.includes(n)).map((n) => n.id)
+
+  it('moves up, down, to the start and to the end, changing only the moved task', () => {
+    const n = sample()
+    const cases: [string, number, string[]][] = [
+      ['b3', 0, ['b3', 'b1', 'b2']],
+      ['b3', 1, ['b1', 'b3', 'b2']],
+      ['b1', 1, ['b2', 'b1', 'b3']],
+      ['b1', 2, ['b2', 'b3', 'b1']],
+    ]
+    for (const [id, index, expected] of cases) {
+      const moved = moveNode(n, id, index)
+      expect(titles(moved, 'B')).toEqual(expected)
+      expect(changed(n, moved)).toEqual([id])
+    }
+  })
+
+  it('takes the subtasks along and keeps everything else', () => {
+    const n = toggle(sample(), 'b2')
+    const moved = moveNode(n, 'B', 0)
+    expect(titles(moved, 'trip')).toEqual(['B', 'A'])
+    expect(titles(moved, 'B')).toEqual(['b1', 'b2', 'b3'])
+    expect(progressOf(moved, 'trip')).toEqual(progressOf(n, 'trip'))
+  })
+
+  it('changes nothing for the same place or an unknown task, and limits the place to the list', () => {
+    const n = sample()
+    expect(moveNode(n, 'b2', 1)).toBe(n)
+    expect(moveNode(n, 'nope', 0)).toBe(n)
+    expect(titles(moveNode(n, 'b1', 99), 'B')).toEqual(['b2', 'b3', 'b1'])
+    expect(titles(moveNode(n, 'b3', -5), 'B')).toEqual(['b3', 'b1', 'b2'])
+  })
+
+  it('renumbers the siblings when two of them have the same order', () => {
+    // Two people adding at the same moment both get the next number.
+    const n = sample().map((c) => (c.id === 'b3' ? { ...c, order: 1 } : c))
+    expect(titles(n, 'B')).toEqual(['b1', 'b2', 'b3'])
+    expect(titles(moveNode(n, 'b1', 1), 'B')).toEqual(['b2', 'b1', 'b3'])
+    expect(titles(moveNode(n, 'b3', 1), 'B')).toEqual(['b1', 'b3', 'b2'])
+  })
+
+  it('keeps working after very many moves into the same gap', () => {
+    let n = sample()
+    for (let i = 0; i < 200; i++) {
+      const last = titles(n, 'B')[2]
+      n = moveNode(n, last, 1)
+      expect(titles(n, 'B')[1]).toBe(last)
+    }
+  })
+
+  it('still adds new tasks at the end', () => {
+    const n = addNode(moveNode(sample(), 'b1', 2), 'B', 'b4', 'b4')
+    expect(titles(n, 'B')).toEqual(['b2', 'b3', 'b1', 'b4'])
+  })
+
+  it('is possible only when some task has a sibling', () => {
+    let n = addNode([], null, 'p', 'p')
+    expect(canReorder(n, 'p')).toBe(false)
+    n = addNode(n, 'p', 'only', 'only')
+    expect(canReorder(n, 'p')).toBe(false)
+    n = addNode(addNode(n, 'only', 'x', 'x'), 'only', 'y', 'y')
+    expect(canReorder(n, 'p')).toBe(true)
+  })
+})
 
 describe('structure', () => {
   it('computes depth and enforces the max depth', () => {

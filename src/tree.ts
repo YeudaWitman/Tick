@@ -147,6 +147,35 @@ export function nextOrder(nodes: Node[], parentId: string | null): number {
   return siblings.length ? Math.max(...siblings.map((s) => s.order)) + 1 : 0
 }
 
+/**
+ * Moves a node to a new place among its siblings (0 is first). Usually only the moved node changes: it gets an
+ * `order` between its new neighbors, which can be a fraction or negative. So a move never overwrites what others
+ * are editing in the tasks around it. Only when there is no room between the neighbors, the siblings are renumbered.
+ */
+export function moveNode(nodes: Node[], id: string, index: number): Node[] {
+  const node = nodes.find((n) => n.id === id)
+  if (!node) return nodes
+  const siblings = childrenOf(nodes, node.parentId)
+  const to = Math.min(Math.max(Math.trunc(index), 0), siblings.length - 1)
+  if (siblings[to].id === id) return nodes
+  const rest = siblings.filter((n) => n.id !== id)
+  const before = rest[to - 1]?.order
+  const after = rest[to]?.order
+  const order = before === undefined ? after - 1 : after === undefined ? before + 1 : (before + after) / 2
+  if ((before === undefined || before < order) && (after === undefined || order < after)) {
+    return nodes.map((n) => (n.id === id ? { ...n, order } : n))
+  }
+  const places = new Map([...rest.slice(0, to), node, ...rest.slice(to)].map((n, i) => [n.id, i]))
+  return nodes.map((n) => {
+    const place = places.get(n.id)
+    return place === undefined || place === n.order ? n : { ...n, order: place }
+  })
+}
+
+/** True when some task under the node has a sibling to change places with. */
+export const canReorder = (nodes: Node[], id: string): boolean =>
+  [id, ...descendantIds(nodes, id)].some((parent) => childrenOf(nodes, parent).length > 1)
+
 export function addNode(
   nodes: Node[],
   parentId: string | null,

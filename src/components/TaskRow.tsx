@@ -1,6 +1,7 @@
 import { useCallback, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAvatars } from '../hooks/useAvatars'
+import { useDragSort } from '../hooks/useDragSort'
 import { usePeople } from '../hooks/usePeople'
 import { usePersonName } from '../hooks/usePersonName'
 import { ChevronIcon } from '../icons'
@@ -13,6 +14,7 @@ import { Bar } from './Bar'
 import { Checkbox } from './Checkbox'
 import { DueDateChip } from './DueDateChip'
 import { DueDateEditor } from './DueDateEditor'
+import { MoveControls, type RowPosition } from './MoveControls'
 import { NoteField } from './NoteField'
 import { ProgressLabel } from './ProgressLabel'
 import { QuantityEditor } from './QuantityEditor'
@@ -22,12 +24,17 @@ export const TaskRow = ({
   store,
   onDelete,
   color,
+  onMove,
+  position,
 }: {
   node: Node
   store: Store
   onDelete: (id: string) => void
   /** Set on top-level tasks only: picks the color of the group header. */
   color?: number
+  /** Set only while changing the order: the row then shows ways to move it, and nothing else to edit. */
+  onMove?: (id: string, index: number) => void
+  position: RowPosition
 }) => {
   const { t } = useTranslation()
   const { nodes, add, rename, setNote, setQuantity, setDueDate, toggle, assign } = store
@@ -42,9 +49,12 @@ export const TaskRow = ({
   const closeDate = useCallback(() => setDating(false), [])
   const assigneeName = node.assignee && personName(node.assignee.uid, node.assignee.name)
   const kids = childrenOf(nodes, node.id)
+  const { listRef, handleProps } = useDragSort(kids.map((k) => k.id), onMove)
   const [open, setOpen] = useState(true)
-  const [menu, setMenu] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const [menuOpen, setMenu] = useState(false)
+  const menu = menuOpen && !onMove
+  const [addingChild, setAdding] = useState(false)
+  const adding = addingChild && !onMove
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(node.title)
 
@@ -80,7 +90,7 @@ export const TaskRow = ({
           <span className="chev-spacer" />
         )}
 
-        <Checkbox state={state} onClick={() => toggle(node.id)} label={node.title} />
+        {!onMove && <Checkbox state={state} onClick={() => toggle(node.id)} label={node.title} />}
 
         {editing ? (
           <form
@@ -100,21 +110,25 @@ export const TaskRow = ({
             />
           </form>
         ) : (
-          <span className="title" onDoubleClick={() => (setDraft(node.title), setEditing(true))}>
+          <span className="title" onDoubleClick={() => !onMove && (setDraft(node.title), setEditing(true))}>
             {node.title}
           </span>
         )}
 
-        {hasKids && <ProgressLabel p={pr} />}
+        {hasKids && !onMove && <ProgressLabel p={pr} />}
 
-        <button className="btn-icon" onClick={() => setMenu(!menu)} aria-label={t('task.moreActions')} aria-expanded={menu}>
-          ⋯
-        </button>
+        {onMove ? (
+          position.count > 1 && <MoveControls title={node.title} position={position} onMove={(index) => onMove(node.id, index)} />
+        ) : (
+          <button className="btn-icon" onClick={() => setMenu(!menu)} aria-label={t('task.moreActions')} aria-expanded={menu}>
+            ⋯
+          </button>
+        )}
       </div>
 
       {hasKids && <Bar pct={pr.pct} />}
 
-      {(assigneeName || node.dueDate || (!hasKids && node.quantity !== undefined)) && (
+      {!onMove && (assigneeName || node.dueDate || (!hasKids && node.quantity !== undefined)) && (
         <div className="row-meta">
           {!hasKids && node.quantity !== undefined && (
             <button
@@ -163,7 +177,7 @@ export const TaskRow = ({
       )}
 
       {/* An empty note only shows while the row menu is open, so the list stays clean. */}
-      {(node.note || menu) && <NoteField note={node.note ?? ''} onSave={(note) => setNote(node.id, note)} />}
+      {!onMove && (node.note || menu) && <NoteField note={node.note ?? ''} onSave={(note) => setNote(node.id, note)} />}
 
       {menu && (
         <div className="menu">
@@ -237,9 +251,16 @@ export const TaskRow = ({
       )}
 
       {(hasKids || adding) && open && (
-        <ul className="children" role="group">
-          {kids.map((k) => (
-            <TaskRow key={k.id} node={k} store={store} onDelete={onDelete} />
+        <ul className="children" role="group" ref={listRef}>
+          {kids.map((k, i) => (
+            <TaskRow
+              key={k.id}
+              node={k}
+              store={store}
+              onDelete={onDelete}
+              onMove={onMove}
+              position={{ index: i, count: kids.length, handle: handleProps(i) }}
+            />
           ))}
           {adding && (
             <li>

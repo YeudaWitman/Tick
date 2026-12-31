@@ -5,11 +5,12 @@ import { Confirm } from '../components/Confirm'
 import { EditProject } from '../components/EditProject'
 import { TaskRow } from '../components/TaskRow'
 import { WaterHeader } from '../components/WaterHeader'
+import { useDragSort } from '../hooks/useDragSort'
 import { useFullDate } from '../hooks/useFullDate'
 import { usePersonName } from '../hooks/usePersonName'
-import { BackIcon, EditIcon, TrashIcon } from '../icons'
+import { BackIcon, EditIcon, ReorderIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
-import { childrenOf, descendantIds, progressOf, type Node } from '../tree'
+import { canReorder, childrenOf, descendantIds, progressOf, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
@@ -21,6 +22,18 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
   const pr = progressOf(nodes, project.id)
   const hasTasks = descendantIds(nodes, project.id).length > 0
   const confirmNode = confirmId ? nodes.find((n) => n.id === confirmId) : undefined
+
+  const tasks = childrenOf(nodes, project.id)
+  const [reordering, setReordering] = useState(false)
+  const [moved, setMoved] = useState('')
+  const moveTask = (id: string, index: number) => {
+    const task = nodes.find((n) => n.id === id)
+    if (!task) return
+    store.move(id, index)
+    setMoved(t('reorder.moved', { title: task.title, position: index + 1, total: childrenOf(nodes, task.parentId).length }))
+  }
+  const onMove = reordering ? moveTask : undefined
+  const { listRef, handleProps } = useDragSort(tasks.map((n) => n.id), onMove)
 
   const doDelete = () => {
     if (!confirmNode) return
@@ -59,13 +72,50 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
       {project.dueDate && <p className="project-meta">{t('dueDate.on', { date: fullDate(project.dueDate) })}</p>}
       {creator && <p className="project-meta">{t('createdBy', { name: creator })}</p>}
 
-      <ul className="tree" role="tree">
-        {childrenOf(nodes, project.id).map((n, i) => (
-          <TaskRow key={n.id} node={n} store={store} onDelete={setConfirmId} color={i} />
+      {reordering ? (
+        <p className="reorder-bar muted">{t('reorder.hint')}</p>
+      ) : (
+        canReorder(nodes, project.id) && (
+          <div className="reorder-bar">
+            <button type="button" className="btn" onClick={() => setReordering(true)}>
+              <ReorderIcon />
+              {t('reorder.start')}
+            </button>
+          </div>
+        )
+      )}
+
+      <ul className="tree" role="tree" ref={listRef}>
+        {tasks.map((n, i) => (
+          <TaskRow
+            key={n.id}
+            node={n}
+            store={store}
+            onDelete={setConfirmId}
+            color={i}
+            onMove={onMove}
+            position={{ index: i, count: tasks.length, handle: handleProps(i) }}
+          />
         ))}
       </ul>
 
-      <AddForm placeholder={t('project.newTaskPlaceholder')} onAdd={(title) => add(project.id, title)} />
+      {reordering ? (
+        <button
+          type="button"
+          className="fab"
+          onClick={() => {
+            setReordering(false)
+            setMoved('')
+          }}
+        >
+          {t('reorder.done')}
+        </button>
+      ) : (
+        <AddForm placeholder={t('project.newTaskPlaceholder')} onAdd={(title) => add(project.id, title)} />
+      )}
+      <p className="visually-hidden" role="status">
+        {moved}
+      </p>
 
       {editingProject && (
         <EditProject

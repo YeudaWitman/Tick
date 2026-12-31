@@ -26,6 +26,7 @@ npm run preview   # serve the production build
 - Checking a task with subtasks marks every descendant as done. If everything is already done, it resets them all.
   A partly completed task is shown with a mixed (indeterminate) checkbox.
 - Adding a subtask to a finished task reopens it.
+- "Change order" in a project moves tasks among their siblings, by dragging or with arrows. The order is shared by the whole space.
 - Deleting removes the whole branch after a confirmation dialog that says how many items will be deleted.
   There is no recycle bin.
 - Everyone can edit everything (no permissions yet).
@@ -195,6 +196,7 @@ the guest's data and account, because nobody can come back to it.
 |---|---|
 | `src/tree.ts` | Pure tree logic (progress, toggle, add, rename, delete). No React, no storage. |
 | `src/tree.test.ts` | Unit tests for the tree logic |
+| `src/reorder.ts` | Where a dragged task lands in its list |
 | `src/avatars.ts` | Pure avatar logic: the animals, and who gets which one |
 | `src/projectLook.ts` | Pure logic for a project's color and icon |
 | `src/water.ts` | The shape of the water surface |

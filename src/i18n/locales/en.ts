@@ -153,6 +153,14 @@ export const en = {
     noteLabel: 'Note',
     notePlaceholder: 'Write a note…',
   },
+  reorder: {
+    start: 'Change order',
+    done: 'Done',
+    hint: 'Drag a task by its lines, or use the arrows.',
+    up: 'Move "{{title}}" up',
+    down: 'Move "{{title}}" down',
+    moved: '"{{title}}" is now {{position}} of {{total}}',
+  },
   createdBy: 'Created by {{name}}',
   assignee: {
     action: 'Assign',
