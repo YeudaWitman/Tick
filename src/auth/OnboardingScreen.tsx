@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { writeNodes } from '../data/firestoreRepository'
 import { parseInviteInput } from '../data/invite'
 import { localNodesToImport, markLocalNodesImported } from '../data/localRepository'
-import { InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from '../data/spaces'
+import { DISPLAY_NAME_MAX_LENGTH, InviteError, createSpace, getInvite, joinSpace, type InviteInfo } from '../data/spaces'
 import { AccountSection } from '../screens/SettingsSections'
 import { TopBarColor } from '../components/TopBarColor'
 import { LanguagePicker } from '../components/LanguagePicker'
@@ -137,7 +137,7 @@ export const OnboardingScreen = ({
 
       <label className="field">
         <span>{t('onboarding.yourName')}</span>
-        <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} autoFocus={hasInvite} />
+        <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={DISPLAY_NAME_MAX_LENGTH} autoFocus={hasInvite} />
       </label>
 
       {error && <p className="error" role="alert">{error}</p>}

@@ -170,6 +170,33 @@ describe('members and nodes', () => {
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1/members/kid'), { avatar: 'cat' }))
     await assertFails(updateDoc(doc(as('mallory'), 'spaces/s1/members/kid'), { avatar: 'cat' }))
   })
+  it('lets members change their own name, in the space and in their profile, and nobody else\'s', async () => {
+    await seed()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await setDoc(doc(db, 'spaces/s1/members/kid'), { displayName: 'Kid', role: 'member', joinedAt: Timestamp.now() })
+      await setDoc(doc(db, 'users/kid'), { spaceId: 's1', displayName: 'Kid', createdAt: Timestamp.now() })
+    })
+    const db = as('kid')
+    const own = doc(db, 'spaces/s1/members/kid')
+    const profile = doc(db, 'users/kid')
+    const batch = writeBatch(db)
+    batch.update(own, { displayName: 'Noa' })
+    batch.update(profile, { displayName: 'Noa' })
+    await assertSucceeds(batch.commit())
+    for (const ref of [own, profile]) {
+      await assertSucceeds(updateDoc(ref, { displayName: 'x'.repeat(60) }))
+      await assertFails(updateDoc(ref, { displayName: '' }))
+      await assertFails(updateDoc(ref, { displayName: 'x'.repeat(61) }))
+      await assertFails(updateDoc(ref, { displayName: 5 }))
+    }
+    await assertFails(updateDoc(own, { displayName: 'Noa', role: 'owner' }))
+    await assertFails(updateDoc(profile, { displayName: 'Noa', spaceId: 's2' }))
+    await assertFails(updateDoc(doc(db, 'spaces/s1/members/owner'), { displayName: 'Noa' }))
+    await assertFails(updateDoc(doc(as('owner'), 'spaces/s1/members/kid'), { displayName: 'Noa' }))
+    await assertFails(updateDoc(doc(as('owner'), 'users/kid'), { displayName: 'Noa' }))
+    await assertFails(updateDoc(doc(as('mallory'), 'spaces/s1/members/kid'), { displayName: 'Noa' }))
+  })
   it('nobody can change the plan', async () => {
     await seed()
     await assertFails(updateDoc(doc(as('owner'), 'spaces/s1'), { plan: 'premium' }))

@@ -319,6 +319,12 @@ form.dialog > .dialog-actions { position: sticky; bottom: -22px; margin: 0 -22px
 .setting h3 { margin: 14px 0 6px; font-size: .95rem; }
 .space-name { margin: 0; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.name-form { display: flex; gap: 8px; }
+.name-form input { flex: 1; min-width: 0; padding: 10px 14px; min-height: 44px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; font: inherit; }
+.name-form input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.name-form .btn:disabled { opacity: .45; cursor: default; }
+.setting .name-status { margin: 6px 0 0; }
+.name-status:empty { display: none; }
 .members { display: grid; gap: 6px; }
 .members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .actions.leave { margin-top: 16px; }

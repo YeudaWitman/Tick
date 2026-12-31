@@ -155,6 +155,11 @@ read them.
 Ticking a task has a short animation, and the tap that brings a project to 100% shows confetti and a message. When the
 device asks for reduced motion, the message still shows but nothing moves.
 
+## Your name
+
+Signed-in members can change the name others see, in Settings. Tasks assigned to them and "Created by" show the new name
+right away. The name is separate from the one on the Google account, which Tick never changes.
+
 ## Leaving a space and deleting an account
 
 In Settings, members can leave the space and the owner can remove someone. The tasks stay, with the person's name on them.
@@ -168,7 +173,7 @@ the guest's data and account, because nobody can come back to it.
 
 - The menu button on the projects screen opens a side drawer with: Sign in (disabled, coming with accounts),
   My projects and Settings.
-- The settings page has the language and, for signed-in members, the avatar, account and family space. Add new settings as new sections in
+- The settings page has the language and, for signed-in members, the name, avatar, account and family space. Add new settings as new sections in
   `src/screens/SettingsScreen.tsx`.
 - Supported languages: Hebrew (`he`) and English (`en`). The app picks the saved choice first, then the first
   supported browser language, then falls back to English.

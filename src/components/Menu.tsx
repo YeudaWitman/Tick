@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseIcon } from '../icons'
 import { useInstall } from '../hooks/useInstall'
+import { usePersonName } from '../hooks/usePersonName'
 import type { Route } from '../route'
 import { useSession } from '../session'
 import { SUPPORT_EMAIL } from '../support'
@@ -24,6 +25,7 @@ export const Menu = ({
 }) => {
   const { t } = useTranslation()
   const session = useSession()
+  const personName = usePersonName()
   const install = useInstall()
   const firstItem = useRef<HTMLButtonElement>(null)
 
@@ -57,7 +59,7 @@ export const Menu = ({
           <li>
             {session ? (
               <button type="button" className="drawer-item" aria-label={t('menu.account')} onClick={() => go({ name: 'settings' })}>
-                <span>{session.user.displayName ?? session.user.email ?? t('auth.guestName')}</span>
+                <span>{personName(session.user.uid, session.user.displayName ?? session.user.email ?? t('auth.guestName'))}</span>
                 {session.user.isAnonymous && <span className="badge">{t('auth.guestName')}</span>}
               </button>
             ) : (
