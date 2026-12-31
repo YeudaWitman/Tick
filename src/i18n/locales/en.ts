@@ -169,6 +169,16 @@ export const en = {
     moved: '"{{title}}" is now in "{{parent}}"',
     movedOut: '"{{title}}" no longer has a parent task',
   },
+  startOver: {
+    action: 'Start over',
+    title: 'Start over?',
+    body_one: '{{count}} finished task in "{{title}}" goes back to not done. Nothing is deleted.',
+    body_other: '{{count}} finished tasks in "{{title}}" go back to not done. Nothing is deleted.',
+    hold: 'Hold to pour out',
+    holding: 'Keep holding…',
+    finished: 'Ready for a new round!',
+    undo: 'Undo',
+  },
   createdBy: 'Created by {{name}}',
   assignee: {
     action: 'Assign',

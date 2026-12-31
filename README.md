@@ -28,6 +28,7 @@ npm run preview   # serve the production build
 - Adding a subtask to a finished task reopens it.
 - "Change order" in a project moves tasks among their siblings, by dragging or with arrows. The order is shared by the whole space.
 - "Move into…" in a task's menu puts it, with its subtasks, under another task of the same project, or back at the top level.
+- "Start over" in a project unticks all its tasks, for lists that are used again. It asks you to hold a button, and can be undone until you leave the project.
 - Deleting removes the whole branch after a confirmation dialog that says how many items will be deleted.
   There is no recycle bin.
 - Everyone can edit everything (no permissions yet).
