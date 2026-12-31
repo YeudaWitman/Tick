@@ -79,8 +79,8 @@ export const ProjectsScreen = ({
           {adding && (
             <NewProject
               order={nextOrder(nodes, null)}
-              onCreate={(title, look) => {
-                addProject(title, look)
+              onCreate={(title, look, type) => {
+                addProject(title, look, type)
                 closeNew()
               }}
               onCancel={closeNew}

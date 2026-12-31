@@ -5,8 +5,8 @@ Guidance for Claude when working in this repository. See `README.md` for the ful
 ## What this is
 
 Tick is a simple, generic task tracker (PWA) for families. A project contains tasks, tasks contain subtasks, and every node
-shows its completion percentage. It must stay generic: do not add features that only fit one use case (packing,
-cleaning, shopping and so on).
+shows its completion percentage. General projects must stay generic: features that only fit one use
+case (packing, cleaning, shopping and so on) belong to a project type, and each type needs the owner's approval.
 
 ## Language rules (important)
 
@@ -60,6 +60,10 @@ Before saying a change is done, run `npm test` and `npm run build`.
   project only, within `MAX_DEPTH`. `moveInto` checks again against the latest nodes.
 - `src/components/ProjectActions.tsx`: the buttons above a project's tasks. "Start over" (`untickAll` in `src/tree.ts`) changes only `done`; it
   always asks first with a button that has to be held (`StartOverDialog.tsx`, `src/hooks/useHold.ts`), and `tickAgain` undoes it until the screen is left.
+- `src/shopping.ts` + `src/products.ts`: pure logic of shopping projects, with tests. Type and department ids are stored in Firestore, so never
+  rename one. Products are recognized by the words in `products.*` of every translation file. A node's `department` is stored only when it
+  differs from the recognized one, on all items with the same name, which is also how a choice is remembered.
+- `src/components/ShoppingList.tsx`, `ProductSheet.tsx`, `CartHeader.tsx`, `CartScene.tsx`: the screen of a shopping project.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.
@@ -87,7 +91,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
   `index.ts` initialises i18next and keeps `<html lang>`, `<html dir>` and the page title in sync.
 - Data is a flat list of nodes: `{ id, parentId, title, done, order }`, plus optional `note`, `assignee` (`{ name, uid? }`,
   no `uid` for people without an account), `quantity` and `unit` (leaves only), `dueDate` (a "YYYY-MM-DD" day, any node,
-  no time and no time zone; projects with one are listed first), `color` and `icon` (projects only) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
+  no time and no time zone; projects with one are listed first), `color`, `icon` and `type` (projects only), `department` (shopping items only) and creation info (`createdAt`, `createdBy`, `createdByName`, set once and
   never changed). A node without a `parentId` is a project.
 
 ## Product decisions (do not change without asking)
@@ -103,7 +107,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
 - Everyone in a space can edit everything. No roles or permissions in the first version.
 - Keep the core model minimal. New fields must be optional and hidden until needed.
 - Planned extras, in order: duplicate project (acts as a template), assignee, due date, notes.
-  Not planned: quantities, recurrence, special list types, "send to another list".
+  Not planned: recurrence, "send to another list".
+- Project types: general and shopping (approved 2026-12-31). Shopping has no subtasks and no assignees. More types later, each with
+  its own header art; the list, rows and buttons stay alike.
 - The app is used by parents and kids: large tap targets, little text, no passwords for kids (later).
 - The menu (side drawer) holds app-level navigation: Sign in (disabled until accounts exist), My projects, Settings.
   The settings page is a list of independent sections; the language is the first one.

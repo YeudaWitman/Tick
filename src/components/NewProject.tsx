@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProjectLook } from '../projectLook'
+import { SHOPPING_LOOK, soundsLikeShopping, type ProjectType } from '../shopping'
 import { ProjectLookPicker } from './ProjectLookPicker'
+import { ProjectTypePicker } from './ProjectTypePicker'
 
-/** Bottom sheet that creates a project. Only the name is needed; the color and icon have defaults. */
+/** Bottom sheet that creates a project. Only the name is needed; the type follows the name, and the color and icon have defaults. */
 export const NewProject = ({
   order,
   onCreate,
@@ -11,12 +13,16 @@ export const NewProject = ({
 }: {
   /** The place the new project will get, which decides its automatic color. */
   order: number
-  onCreate: (title: string, look: ProjectLook) => void
+  onCreate: (title: string, look: ProjectLook, type: ProjectType | undefined) => void
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
   const [name, setName] = useState('')
-  const [look, setLook] = useState<ProjectLook>({})
+  const [pickedType, setPickedType] = useState<{ type: ProjectType | undefined } | null>(null)
+  const guessed = !pickedType && soundsLikeShopping(name)
+  const type = pickedType ? pickedType.type : guessed ? 'shopping' : undefined
+  const [pickedLook, setLook] = useState<ProjectLook | null>(null)
+  const look = pickedLook ?? (type === 'shopping' ? SHOPPING_LOOK : {})
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     window.addEventListener('keydown', onKey)
@@ -25,7 +31,7 @@ export const NewProject = ({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim()) onCreate(name, look)
+    if (name.trim()) onCreate(name, look, type)
   }
 
   return (
@@ -36,6 +42,7 @@ export const NewProject = ({
           <span>{t('project.nameLabel')}</span>
           <input autoFocus value={name} maxLength={200} placeholder={t('projects.newPlaceholder')} onChange={(e) => setName(e.target.value)} />
         </label>
+        <ProjectTypePicker type={type} hint={guessed ? t('shopping.typeGuessed') : undefined} onChange={(next) => setPickedType({ type: next })} />
         <ProjectLookPicker title={name} order={order} look={look} onChange={setLook} />
         <div className="dialog-actions">
           <button type="submit" className="btn btn-primary" disabled={!name.trim()}>

@@ -1,15 +1,18 @@
 import { useEffect, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHold } from '../hooks/useHold'
+import { CartScene, type CartItem } from './CartScene'
 import { WaterScene } from './WaterScene'
 
 const HOLD_MS = 1500
 
-/** Asks before a project starts over. Holding the button pours the project's water out; letting go early fills it again. */
+/** Asks before a project starts over. Holding the button pours the project's water out, or empties its cart; letting go early
+ * fills it again. */
 export const StartOverDialog = ({
   title,
   pct,
   count,
+  cart,
   onConfirm,
   onCancel,
 }: {
@@ -17,6 +20,8 @@ export const StartOverDialog = ({
   pct: number
   /** How many finished tasks will go back to not done. */
   count: number
+  /** What is in the cart of a shopping project. It flies out in place of the water. */
+  cart?: CartItem[]
   onConfirm: () => void
   onCancel: () => void
 }) => {
@@ -41,15 +46,21 @@ export const StartOverDialog = ({
         style={{ '--hold': `${HOLD_MS}ms` } as CSSProperties}
         onClick={(e) => e.stopPropagation()}
       >
-        <WaterScene level={holding ? 0 : full} />
+        {cart ? (
+          <div className="water scene cart-dialog">
+            <CartScene items={cart} />
+          </div>
+        ) : (
+          <WaterScene level={holding ? 0 : full} />
+        )}
         <h2>{t('startOver.title')}</h2>
-        <p>{t('startOver.body', { title, count })}</p>
+        <p>{t(cart ? 'shopping.startOverBody' : 'startOver.body', { title, count })}</p>
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onCancel} autoFocus>
             {t('common.cancel')}
           </button>
           <button type="button" className="btn btn-primary" {...holdProps}>
-            {t(holding ? 'startOver.holding' : 'startOver.hold')}
+            {t(holding ? 'startOver.holding' : cart ? 'shopping.startOverHold' : 'startOver.hold')}
           </button>
         </div>
       </div>

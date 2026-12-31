@@ -1,12 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { QUANTITY_UNIT_MAX_LENGTH } from '../tree'
-
-/** Parses what was typed. Accepts a decimal comma. Returns null when it is not a positive number. */
-const parseAmount = (text: string): number | null => {
-  const value = Number(text.trim().replace(',', '.'))
-  return Number.isFinite(value) && value > 0 ? value : null
-}
+import { QUANTITY_UNIT_MAX_LENGTH, parseAmount } from '../tree'
 
 /** Edits a task's quantity: a number with plus and minus buttons, and an optional unit with suggestions. */
 export const QuantityEditor = ({
