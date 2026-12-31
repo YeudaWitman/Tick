@@ -51,3 +51,36 @@ export const TrashIcon = () => {
     </svg>
   )
 }
+
+export const UpIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M5.5 15L12 8.5l6.5 6.5" />
+    </svg>
+  )
+}
+
+export const DownIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M5.5 9l6.5 6.5L18.5 9" />
+    </svg>
+  )
+}
+
+/** The place to hold when dragging a row. */
+export const GripIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M5 9h14M5 15h14" />
+    </svg>
+  )
+}
+
+export const ReorderIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5" />
+    </svg>
+  )
+}

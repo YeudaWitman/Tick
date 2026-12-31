@@ -53,6 +53,9 @@ Before saying a change is done, run `npm test` and `npm run build`.
   new color, needs it too.
 - `src/hooks/useCelebration.ts`: starts the 100% animation from the tap that finishes a project (`finishesProject` in
   `src/tree.ts`), so loading data or someone else's change stays quiet. Every animation needs a reduced-motion variant.
+- `src/reorder.ts` + `src/hooks/useDragSort.ts` + `src/components/MoveControls.tsx`: changing the order of tasks among their siblings,
+  by dragging or with arrows, in a mode of the project screen. `moveNode` in `src/tree.ts` writes only the moved task, so `order` can be a
+  fraction or negative. Projects are not reordered: their automatic color comes from `order`.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.

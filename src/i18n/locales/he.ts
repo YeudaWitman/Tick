@@ -155,6 +155,14 @@ export const he: TranslationTree = {
     noteLabel: 'הערה',
     notePlaceholder: 'כתוב הערה…',
   },
+  reorder: {
+    start: 'שינוי סדר',
+    done: 'סיום',
+    hint: 'גוררים משימה מהקווים שלה, או משתמשים בחצים.',
+    up: 'העבר את "{{title}}" למעלה',
+    down: 'העבר את "{{title}}" למטה',
+    moved: '"{{title}}" עכשיו במקום {{position}} מתוך {{total}}',
+  },
   createdBy: 'נוצר ע״י {{name}}',
   assignee: {
     action: 'שיוך',
