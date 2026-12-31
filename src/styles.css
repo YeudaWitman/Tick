@@ -207,6 +207,14 @@ p.reorder-bar { justify-content: center; text-align: center; }
 [data-dragging] .grip { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { [data-sorting] > .row-wrap { transition: none; } }
 
+/* moving a task into another one */
+.parents { display: grid; gap: 6px; margin: 12px 0 16px; }
+.parents li { padding-inline-start: calc(var(--depth) * 22px); }
+.parents .btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: start; overflow-wrap: anywhere; }
+.parents .btn > :first-child { min-width: 0; }
+.parents .btn .small { flex: none; }
+.parents .btn:disabled { background: transparent; color: var(--muted); cursor: default; }
+
 /* assignee and creator */
 .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: -8px 0 6px; padding-inline: 70px 8px; font-size: .78rem; color: var(--muted); }
 .group > .row-meta { margin-top: 2px; padding-inline-start: 10px; }

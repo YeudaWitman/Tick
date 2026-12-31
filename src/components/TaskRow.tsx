@@ -6,7 +6,7 @@ import { usePeople } from '../hooks/usePeople'
 import { usePersonName } from '../hooks/usePersonName'
 import { ChevronIcon } from '../icons'
 import type { Store } from '../store'
-import { MAX_DEPTH, canAddChild, checkState, childrenOf, formatQuantity, isOverdue, progressOf, toDateKey, unitsInUse, type Node } from '../tree'
+import { MAX_DEPTH, canAddChild, canChangeParent, checkState, childrenOf, formatQuantity, isOverdue, progressOf, toDateKey, unitsInUse, type Node } from '../tree'
 import { AddForm } from './AddForm'
 import { AssigneePicker } from './AssigneePicker'
 import { AvatarBadge } from './AvatarBadge'
@@ -23,6 +23,7 @@ export const TaskRow = ({
   node,
   store,
   onDelete,
+  onChangeParent,
   color,
   onMove,
   position,
@@ -30,6 +31,7 @@ export const TaskRow = ({
   node: Node
   store: Store
   onDelete: (id: string) => void
+  onChangeParent: (id: string) => void
   /** Set on top-level tasks only: picks the color of the group header. */
   color?: number
   /** Set only while changing the order: the row then shows ways to move it, and nothing else to edit. */
@@ -222,6 +224,11 @@ export const TaskRow = ({
           >
             {t('assignee.action')}
           </button>
+          {canChangeParent(nodes, node.id) && (
+            <button className="btn" onClick={() => (setMenu(false), onChangeParent(node.id))}>
+              {t('moveInto.action')}
+            </button>
+          )}
           <button
             className="btn"
             onClick={() => {
@@ -258,6 +265,7 @@ export const TaskRow = ({
               node={k}
               store={store}
               onDelete={onDelete}
+              onChangeParent={onChangeParent}
               onMove={onMove}
               position={{ index: i, count: kids.length, handle: handleProps(i) }}
             />

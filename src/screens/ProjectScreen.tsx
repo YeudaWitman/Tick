@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddForm } from '../components/AddForm'
 import { Confirm } from '../components/Confirm'
 import { EditProject } from '../components/EditProject'
+import { ParentPicker } from '../components/ParentPicker'
 import { TaskRow } from '../components/TaskRow'
 import { WaterHeader } from '../components/WaterHeader'
 import { useDragSort } from '../hooks/useDragSort'
@@ -10,7 +11,7 @@ import { useFullDate } from '../hooks/useFullDate'
 import { usePersonName } from '../hooks/usePersonName'
 import { BackIcon, EditIcon, ReorderIcon, TrashIcon } from '../icons'
 import type { Store } from '../store'
-import { canReorder, childrenOf, descendantIds, progressOf, type Node } from '../tree'
+import { canReorder, childrenOf, descendantIds, parentOptions, progressOf, type Node } from '../tree'
 
 export const ProjectScreen = ({ project, store, onBack }: { project: Node; store: Store; onBack: () => void }) => {
   const { t } = useTranslation()
@@ -31,6 +32,19 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
     if (!task) return
     store.move(id, index)
     setMoved(t('reorder.moved', { title: task.title, position: index + 1, total: childrenOf(nodes, task.parentId).length }))
+  }
+  const [changingParentId, setChangingParentId] = useState<string | null>(null)
+  const closeParentPicker = useCallback(() => setChangingParentId(null), [])
+  const changingParent = nodes.find((n) => n.id === changingParentId)
+  const moveTaskInto = (task: Node, parentId: string) => {
+    store.moveInto(task.id, parentId)
+    closeParentPicker()
+    const parent = nodes.find((n) => n.id === parentId)
+    setMoved(
+      parent && parentId !== project.id
+        ? t('moveInto.moved', { title: task.title, parent: parent.title })
+        : t('moveInto.movedOut', { title: task.title }),
+    )
   }
   const onMove = reordering ? moveTask : undefined
   const { listRef, handleProps } = useDragSort(tasks.map((n) => n.id), onMove)
@@ -92,6 +106,7 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
             node={n}
             store={store}
             onDelete={setConfirmId}
+            onChangeParent={setChangingParentId}
             color={i}
             onMove={onMove}
             position={{ index: i, count: tasks.length, handle: handleProps(i) }}
@@ -132,6 +147,15 @@ export const ProjectScreen = ({ project, store, onBack }: { project: Node; store
             setEditingProject(false)
           }}
           onCancel={() => setEditingProject(false)}
+        />
+      )}
+
+      {changingParent && (
+        <ParentPicker
+          title={changingParent.title}
+          options={parentOptions(nodes, changingParent.id)}
+          onPick={(parentId) => moveTaskInto(changingParent, parentId)}
+          onCancel={closeParentPicker}
         />
       )}
 
