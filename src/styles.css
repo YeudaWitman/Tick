@@ -254,7 +254,10 @@ p.reorder-bar { justify-content: center; text-align: center; }
 .product { flex: none; font-size: 1.3rem; line-height: 1; }
 .shopping-note { display: block; font-size: .85rem; color: var(--muted); }
 .amount { flex: none; max-width: 40%; padding: 4px 11px; border-radius: 999px; background: var(--primary-soft); font-size: .85rem; overflow-wrap: anywhere; }
-.amount-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.amount-fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.amount-fields .stepper { display: flex; gap: 4px; }
+.amount-fields .stepper input { min-width: 0; flex: 1; padding-inline: 4px; text-align: center; }
+.amount-fields .stepper .btn-icon { flex: none; background: var(--primary-soft); font-size: 1.3rem; }
 .departments { display: flex; flex-wrap: wrap; gap: 8px; }
 .department-choice { min-height: 44px; padding: 0 12px; border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--c) 40%, var(--surface)); color: var(--text); font-weight: 500; }
 .department-choice[aria-pressed='true'] { border-color: var(--text); background: color-mix(in srgb, var(--c) 75%, var(--surface)); }

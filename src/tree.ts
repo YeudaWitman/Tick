@@ -338,6 +338,12 @@ export const parseAmount = (text: string): number | null => {
   return Number.isFinite(value) && value > 0 ? value : null
 }
 
+/** A typed amount after a tap on plus or minus. Empty when nothing would be left. */
+export const stepAmount = (text: string, delta: number): string => {
+  const next = Math.min(Math.round(((parseAmount(text) ?? 0) + delta) * 100) / 100, QUANTITY_MAX)
+  return next > 0 ? String(next) : ''
+}
+
 /** Text for a quantity chip: "2" or "2 kg". */
 export const formatQuantity = (quantity: number, unit?: string): string => (unit ? `${quantity} ${unit}` : `${quantity}`)
 

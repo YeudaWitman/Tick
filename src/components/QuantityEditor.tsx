@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QUANTITY_UNIT_MAX_LENGTH, parseAmount } from '../tree'
+import { AmountStepper } from './AmountStepper'
 
 /** Edits a task's quantity: a number with plus and minus buttons, and an optional unit with suggestions. */
 export const QuantityEditor = ({
@@ -22,10 +23,6 @@ export const QuantityEditor = ({
   const [amount, setAmount] = useState(String(quantity ?? 1))
   const [unitText, setUnitText] = useState(unit ?? '')
 
-  const step = (delta: number) => {
-    const next = Math.round(((parseAmount(amount) ?? 0) + delta) * 100) / 100
-    if (next > 0) setAmount(String(next))
-  }
   const submit = (e: FormEvent) => {
     e.preventDefault()
     onSave(parseAmount(amount), unitText)
@@ -33,23 +30,7 @@ export const QuantityEditor = ({
 
   return (
     <form className="quantity-editor" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
-      <div className="stepper">
-        <button type="button" className="btn-icon" onClick={() => step(-1)} aria-label={t('quantity.decrease')}>
-          −
-        </button>
-        <input
-          autoFocus
-          inputMode="decimal"
-          dir="ltr"
-          value={amount}
-          aria-label={t('quantity.amountLabel')}
-          onChange={(e) => setAmount(e.target.value)}
-          onFocus={(e) => e.currentTarget.select()}
-        />
-        <button type="button" className="btn-icon" onClick={() => step(1)} aria-label={t('quantity.increase')}>
-          +
-        </button>
-      </div>
+      <AmountStepper autoFocus value={amount} onChange={setAmount} />
       <input
         className="unit"
         list={listId}

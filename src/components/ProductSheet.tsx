@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useDepartmentName } from '../hooks/useDepartmentName'
 import { departmentsOf, listedIn, suggestDepartment, type ProductDraft } from '../shopping'
 import { NOTE_MAX_LENGTH, QUANTITY_UNIT_MAX_LENGTH, parseAmount, unitsInUse, type Node } from '../tree'
+import { AmountStepper } from './AmountStepper'
 
 /** Bottom sheet that adds products one after the other, or edits one. The department follows the name until someone picks one. */
 export const ProductSheet = ({
@@ -73,10 +74,10 @@ export const ProductSheet = ({
           <input ref={nameInput} autoFocus={!product} value={title} maxLength={200} enterKeyHint={product ? 'done' : 'next'} autoComplete="off" onChange={(e) => setTitle(e.target.value)} />
         </label>
         <div className="amount-fields">
-          <label className="field">
-            <span>{t('shopping.amountLabel')}</span>
-            <input inputMode="decimal" value={amount} autoComplete="off" onChange={(e) => setAmount(e.target.value)} />
-          </label>
+          <div className="field">
+            <span aria-hidden="true">{t('shopping.amountLabel')}</span>
+            <AmountStepper optional value={amount} autoComplete="off" onChange={setAmount} />
+          </div>
           <label className="field">
             <span>{t('shopping.unitLabel')}</span>
             <input list={unitsId} value={unit} maxLength={QUANTITY_UNIT_MAX_LENGTH} placeholder={t('quantity.unitPlaceholder')} onChange={(e) => setUnit(e.target.value)} />
