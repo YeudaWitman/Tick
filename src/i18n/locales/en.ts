@@ -84,8 +84,6 @@ export const en = {
   },
   projects: {
     title: 'My projects',
-    empty: 'No projects yet.',
-    emptyHint: 'A project is anything you want to get done: a trip, a clean-up, a family dinner…',
     new: '+ New project',
     newPlaceholder: 'Project name',
     newTitle: 'New project',
@@ -99,6 +97,56 @@ export const en = {
     viewMine: 'My tasks',
     mineEmpty: 'No tasks are assigned to you yet.',
     mineEmptyHint: 'Open a project and use "Assign" on a task to choose yourself.',
+  },
+  // Ready-made projects. In a list, every line is a task, and its subtasks come after a colon, separated by commas.
+  starters: {
+    title: 'Ready-made lists',
+    newTitle: 'What are you planning?',
+    newHint: 'Pick a ready-made list, or start one of your own.',
+    sheetTitle: 'Ready-made list',
+    sheetHint: 'Untick what you do not need. You can change everything later.',
+    names: {
+      trip: 'Family trip',
+      party: 'Birthday party',
+      shopping: 'Weekly shopping',
+      guests: 'Holiday dinner',
+      cleaning: 'House clean-up',
+      school: 'Back to school',
+    },
+    lists: {
+      trip: `Before we leave: Book a place to stay, Plan the route, Water the plants
+Suitcase: Clothes, Underwear and socks, Pajamas, Swimsuits, Towels
+Toiletries: Toothbrushes, Sunscreen, Medicines
+For the road: Snacks, Water, Chargers, Games for the kids`,
+      party: `Plan: Choose a date, Make a guest list, Send invitations
+Food: Cake, Candles, Snacks, Drinks
+Decorations: Balloons, Paper plates and cups, Tablecloth
+Fun: Music, Games, Goody bags`,
+      shopping: `Milk
+Eggs
+Bread
+Yellow cheese
+Yogurt
+Tomatoes
+Cucumbers
+Apples
+Bananas
+Chicken
+Rice
+Pasta
+Toilet paper
+Dish soap`,
+      guests: `Plan: Invite the guests, Choose the menu, Ask who brings what
+Cook: Starter, Main course, Side dishes, Dessert
+Home: Tidy the living room, Set the table, Chill the drinks`,
+      cleaning: `Kitchen: Wash the dishes, Wipe the counters, Clean out the fridge, Take out the trash
+Bathroom: Clean the sink, Clean the toilet, Change the towels
+Bedrooms: Make the beds, Change the sheets, Put away toys
+Living room: Dust, Vacuum, Mop the floor`,
+      school: `Buy: Backpack, Notebooks, Pencils and pens, Books, Lunch box
+Get ready: Label everything, Try on clothes and shoes, Cover the books
+First day: Pack the bag, Make a sandwich, Fill the water bottle`,
+    },
   },
   project: {
     back: 'Back to projects',

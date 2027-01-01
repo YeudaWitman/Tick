@@ -32,6 +32,8 @@ npm run preview   # serve the production build
 - A project is general or a shopping list. A shopping list puts each product in its department by the product's name
   (in English and Hebrew, from a built-in list), and shows a cart that fills. A department someone chooses is used for every product with that name.
   Any project can switch type: tasks with subtasks show as departments, and switching back shows the same subtasks.
+- Ready-made lists (a trip, a birthday, shopping and so on) are offered on the empty projects screen and when adding a project. They are made in the
+  app's language, and become ordinary projects.
 - Deleting removes the whole branch after a confirmation dialog that says how many items will be deleted.
   There is no recycle bin.
 - Everyone can edit everything (no permissions yet).
