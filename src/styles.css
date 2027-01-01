@@ -365,6 +365,7 @@ form.dialog > .dialog-actions { position: sticky; bottom: -22px; margin: 0 -22px
 .drawer-item[aria-current='page'] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .drawer-item:disabled { color: var(--muted); cursor: default; }
 .badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--muted); white-space: nowrap; }
+.badge-beta { display: inline-block; vertical-align: middle; font-size: .8rem; line-height: 1.5; font-weight: 500; background: var(--primary-soft); color: var(--text); }
 
 /* settings */
 .setting { background: var(--surface); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
