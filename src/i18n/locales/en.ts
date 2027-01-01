@@ -1,7 +1,7 @@
 // English is the source of truth for translation keys. Other locales must define the same keys
 // (plural variants may differ per language; see locales.test.ts).
 export const en = {
-  app: { name: 'Tick' },
+  app: { name: 'Tick', beta: 'Beta' },
   language: { name: 'English' },
   common: {
     add: 'Add',

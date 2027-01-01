@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AppName } from '../components/AppName'
 import { TopBarColor } from '../components/TopBarColor'
 import { WaterScene } from '../components/WaterScene'
 import { LegalLinks } from '../components/LegalLinks'
@@ -106,7 +107,7 @@ export const SignInScreen = ({ joinCode }: { joinCode: string | null }) => {
     <main className="auth welcome">
       <TopBarColor color="water-empty" />
       <WaterScene level={55}>
-        <h1>{t('app.name')}</h1>
+        <h1><AppName /></h1>
         <p>{t('auth.subtitle')}</p>
       </WaterScene>
 

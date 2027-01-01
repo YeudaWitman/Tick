@@ -6,6 +6,7 @@ import { usePersonName } from '../hooks/usePersonName'
 import type { Route } from '../route'
 import { useSession } from '../session'
 import { SUPPORT_EMAIL } from '../support'
+import { AppName } from './AppName'
 import { LegalLinks } from './LegalLinks'
 import { VersionLabel } from './VersionLabel'
 
@@ -50,7 +51,7 @@ export const Menu = ({
     <div className="overlay drawer-overlay" onClick={onClose}>
       <nav className="drawer" role="dialog" aria-modal="true" aria-label={t('menu.title')} onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span className="drawer-title">{t('app.name')}</span>
+          <span className="drawer-title"><AppName /></span>
           <button type="button" className="btn-icon" onClick={onClose} aria-label={t('menu.close')}>
             <CloseIcon />
           </button>
