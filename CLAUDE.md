@@ -49,6 +49,7 @@ Before saying a change is done, run `npm test` and `npm run build`.
   opens it once; people who were already in a space never see it by themselves.
 - `src/install.ts` + `src/hooks/useInstall.ts`: installing Tick as an app from the menu, with the browser's install window or with
   written steps (`InstallDialog.tsx`). Browser menus change, so check the steps against current browsers when touching them.
+- `src/components/AppName.tsx`: the app name with its "Beta" mark, on the sign-in screen and in the menu. The mark goes away in version 1.
 - `src/components/TopBarColor.tsx`: keeps the phone's top bar in the color at the top of the screen. A new screen, or a header in a
   new color, needs it too.
 - `src/hooks/useCelebration.ts`: starts the 100% animation from the tap that finishes a project (`finishesProject` in

@@ -3,7 +3,7 @@
 import type { TranslationTree } from '../types'
 
 export const he: TranslationTree = {
-  app: { name: 'Tick' },
+  app: { name: 'Tick', beta: 'בטא' },
   language: { name: 'עברית' },
   common: {
     add: 'הוסף',
