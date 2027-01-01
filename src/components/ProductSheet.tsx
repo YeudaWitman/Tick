@@ -44,6 +44,11 @@ export const ProductSheet = ({
   const renamed = product?.title !== title
   const department = picked ?? (product && !renamed ? listedIn(nodes, product) : suggested.department)
   const shown = departments.find((d) => d.id === department)
+  /** A unit needs an amount, so picking one starts from 1. Tapping it again takes it off. */
+  const pickUnit = (next: string) => {
+    setUnit(next === unit.trim() ? '' : next)
+    if (parseAmount(amount) === null) setAmount('1')
+  }
   const save = () => onSave({ title, quantity: parseAmount(amount), unit, department, ...(product ? { note } : {}) })
 
   const submit = (e: FormEvent) => {
@@ -80,13 +85,20 @@ export const ProductSheet = ({
           </div>
           <label className="field">
             <span>{t('shopping.unitLabel')}</span>
-            <input list={unitsId} value={unit} maxLength={QUANTITY_UNIT_MAX_LENGTH} placeholder={t('quantity.unitPlaceholder')} onChange={(e) => setUnit(e.target.value)} />
+            <input list={unitsId} value={unit} maxLength={QUANTITY_UNIT_MAX_LENGTH} placeholder={t('shopping.unitPlaceholder')} onChange={(e) => setUnit(e.target.value)} />
           </label>
           <datalist id={unitsId}>
             {unitsInUse(nodes).map((u) => (
               <option key={u} value={u} />
             ))}
           </datalist>
+          <div className="units" role="group" aria-label={t('shopping.unitLabel')}>
+            {t('shopping.units').split(',').map((u) => u.trim()).map((u) => (
+              <button key={u} type="button" className="unit-choice" aria-pressed={u === unit.trim()} onClick={() => pickUnit(u)}>
+                {u}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="field" role="group" aria-label={t('shopping.departmentLabel')}>
           <span aria-hidden="true">{t('shopping.departmentLabel')}</span>

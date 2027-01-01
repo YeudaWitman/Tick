@@ -204,6 +204,9 @@ export const en = {
     nameLabel: 'What to buy?',
     amountLabel: 'How much?',
     unitLabel: 'Unit',
+    // Ready-made units to pick with a tap, separated by commas.
+    units: 'kg, liter, pack, bottle, can',
+    unitPlaceholder: 'Or type…',
     departmentLabel: 'Department',
     recognized: 'We put it in "{{department}}" by its name. You can change it, and Tick remembers.',
     unknown: 'Tick does not know this one. Pick a department, and it remembers.',

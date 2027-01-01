@@ -258,6 +258,9 @@ p.reorder-bar { justify-content: center; text-align: center; }
 .amount-fields .stepper { display: flex; gap: 4px; }
 .amount-fields .stepper input { min-width: 0; flex: 1; padding-inline: 4px; text-align: center; }
 .amount-fields .stepper .btn-icon { flex: none; background: var(--primary-soft); font-size: 1.3rem; }
+.units { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; margin: -4px 0 14px; }
+.unit-choice { flex: 1 0 auto; min-height: 44px; padding: 0 6px; font-size: .9rem; border: 3px solid transparent; border-radius: 999px; background: var(--primary-soft); color: var(--text); font-weight: 500; }
+.unit-choice[aria-pressed='true'] { border-color: var(--text); }
 .departments { display: flex; flex-wrap: wrap; gap: 8px; }
 .department-choice { min-height: 44px; padding: 0 12px; border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--c) 40%, var(--surface)); color: var(--text); font-weight: 500; }
 .department-choice[aria-pressed='true'] { border-color: var(--text); background: color-mix(in srgb, var(--c) 75%, var(--surface)); }

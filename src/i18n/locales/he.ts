@@ -208,6 +208,9 @@ export const he: TranslationTree = {
     nameLabel: 'מה קונים?',
     amountLabel: 'כמה?',
     unitLabel: 'יחידה',
+    // Ready-made units to pick with a tap, separated by commas.
+    units: 'ק״ג, ליטר, חבילה, בקבוק, פחית',
+    unitPlaceholder: 'או להקליד…',
     departmentLabel: 'מחלקה',
     recognized: 'שמנו ב"{{department}}" לפי השם. אפשר לשנות, ו־Tick יזכור.',
     unknown: 'Tick לא מכיר את המוצר הזה. בוחרים מחלקה, והוא יזכור.',
