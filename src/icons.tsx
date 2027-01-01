@@ -93,3 +93,20 @@ export const StartOverIcon = () => {
     </svg>
   )
 }
+
+/** A drop of water: a general project. */
+export const DropIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z" />
+    </svg>
+  )
+}
+
+export const CartIcon = () => {
+  return (
+    <svg {...base}>
+      <path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01" />
+    </svg>
+  )
+}

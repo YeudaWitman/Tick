@@ -90,6 +90,12 @@ describe('chunk', () => {
     expect(isEmptyChange(diffNodes([node('a', { color: 'pink', icon: 'cake' })], [node('a', { color: 'pink', icon: 'cake' })]))).toBe(true)
   })
 
+  it('notices a project type or department change', () => {
+    const base = [node('a')]
+    expect(diffNodes(base, [node('a', { type: 'shopping' })]).upserts).toHaveLength(1)
+    expect(diffNodes([node('a', { department: 'dairy' })], base).upserts).toHaveLength(1)
+  })
+
   it('notices a quantity or unit change', () => {
     const base = [node('a')]
     expect(diffNodes(base, [node('a', { quantity: 2 })]).upserts.map((n) => n.id)).toEqual(['a'])

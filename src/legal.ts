@@ -3,7 +3,7 @@
 export type LegalDoc = 'privacy' | 'terms'
 
 /** The day the texts last changed ("YYYY-MM-DD"). Update it with every change to their meaning. */
-export const LEGAL_UPDATED = '2026-12-30'
+export const LEGAL_UPDATED = '2026-12-31'
 
 export type LegalBlock = { type: 'text'; text: string } | { type: 'list'; items: string[] }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder, moveInto, parentOptions, canChangeParent, doneLeafIds, untickAll, tickAgain } from './tree'
+import { MAX_DEPTH, NOTE_MAX_LENGTH, addNode, canAddChild, checkState, childrenOf, deleteNode, depthOf, descendantIds, progressOf, renameNode, setNote, toggle, type Node, setAssignee, ASSIGNEE_NAME_MAX_LENGTH, QUANTITY_MAX, QUANTITY_UNIT_MAX_LENGTH, setQuantity, formatQuantity, unitsInUse, setDueDate, isValidDueDate, daysBetween, isOverdue, toDateKey, dueUrgency, dueLabel, sortByDueDate, assignedTo, finishesProject, assigneesOf, nextOrder, overallProgress, setLook, moveNode, canReorder, moveInto, parentOptions, canChangeParent, doneLeafIds, untickAll, tickAgain, stepAmount } from './tree'
 
 // trip (project)
 //  ├─ bag A
@@ -643,5 +643,18 @@ describe('assigneesOf', () => {
     n = setAssignee(n, 'a2', { name: 'Noa' })
     expect(assigneesOf(n, 'trip')).toEqual([{ name: 'Noa' }])
     expect(assigneesOf(sample(), 'trip')).toEqual([])
+  })
+})
+
+describe('stepAmount', () => {
+  it('goes up and down by one, and starts from an empty field', () => {
+    expect(stepAmount('', 1)).toBe('1')
+    expect(stepAmount('1,5', 1)).toBe('2.5')
+    expect(stepAmount('3', -1)).toBe('2')
+  })
+
+  it('is empty when nothing is left, and stops at the largest amount', () => {
+    expect(['1', '0.5', '', 'x'].map((a) => stepAmount(a, -1))).toEqual(['', '', '', ''])
+    expect(stepAmount(String(QUANTITY_MAX), 1)).toBe(String(QUANTITY_MAX))
   })
 })

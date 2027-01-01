@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 
 /** The CSS color variables that a screen can have at its top edge. */
-export type TopColor = 'bg' | 'water-empty' | 'water'
+export type TopColor = 'bg' | 'water-empty' | 'water' | 'cart'
 
 /**
  * Gives the phone's top bar (clock and battery) the color at the top of the screen. Every screen that starts with

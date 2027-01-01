@@ -1,4 +1,5 @@
 import type { ProjectLook } from './projectLook'
+import type { DepartmentId, ProjectType } from './shopping'
 
 // Pure tree logic. State is a flat list of nodes; a node without parentId is a project (root).
 // Only leaves hold a meaningful `done` value; for nodes with children, "done" is derived.
@@ -39,6 +40,10 @@ export interface Node extends Creation, ProjectLook {
   unit?: string
   /** Optional due date: a calendar day as "YYYY-MM-DD", no time and no time zone. Absent when not set. */
   dueDate?: string
+  /** Projects only. Absent for a general project. */
+  type?: ProjectType
+  /** Items of a shopping project only, and only when someone chose another department than the recognized one. */
+  department?: DepartmentId
 }
 
 export interface Progress {
@@ -325,6 +330,18 @@ export function setQuantity(nodes: Node[], id: string, quantity: number | null, 
     if (!(amount > 0)) return rest
     return cleanUnit ? { ...rest, quantity: amount, unit: cleanUnit } : { ...rest, quantity: amount }
   })
+}
+
+/** Parses a typed amount. Accepts a decimal comma. Returns null when it is not a positive number. */
+export const parseAmount = (text: string): number | null => {
+  const value = Number(text.trim().replace(',', '.'))
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+/** A typed amount after a tap on plus or minus. Empty when nothing would be left. */
+export const stepAmount = (text: string, delta: number): string => {
+  const next = Math.min(Math.round(((parseAmount(text) ?? 0) + delta) * 100) / 100, QUANTITY_MAX)
+  return next > 0 ? String(next) : ''
 }
 
 /** Text for a quantity chip: "2" or "2 kg". */

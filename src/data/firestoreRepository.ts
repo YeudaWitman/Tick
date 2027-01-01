@@ -1,5 +1,6 @@
 import { collection, doc, onSnapshot, writeBatch, type DocumentData, type Firestore } from 'firebase/firestore'
 import { isProjectColorId, isProjectIconId } from '../projectLook'
+import { isDepartmentId, isProjectType } from '../shopping'
 import { isValidDueDate, type Node } from '../tree'
 import { chunk, type NodeRepository } from './repository'
 
@@ -30,12 +31,14 @@ export function toNode(id: string, data: DocumentData): Node {
   if (typeof data.dueDate === 'string' && isValidDueDate(data.dueDate)) node.dueDate = data.dueDate
   if (isProjectColorId(data.color)) node.color = data.color
   if (isProjectIconId(data.icon)) node.icon = data.icon
+  if (isProjectType(data.type)) node.type = data.type
+  if (isDepartmentId(data.department)) node.department = data.department
   return node
 }
 
 /** The document stored for a node. Optional fields are left out when empty. */
 export function toDocument(node: Node): DocumentData {
-  const { id, parentId, title, done, order, note, assignee, quantity, unit, dueDate, color, icon, createdAt, createdBy, createdByName } = node
+  const { id, parentId, title, done, order, note, assignee, quantity, unit, dueDate, color, icon, type, department, createdAt, createdBy, createdByName } = node
   return {
     id,
     parentId,
@@ -48,6 +51,8 @@ export function toDocument(node: Node): DocumentData {
     ...(dueDate ? { dueDate } : {}),
     ...(color ? { color } : {}),
     ...(icon ? { icon } : {}),
+    ...(type ? { type } : {}),
+    ...(department ? { department } : {}),
     ...(createdAt !== undefined ? { createdAt } : {}),
     ...(createdBy ? { createdBy } : {}),
     ...(createdByName ? { createdByName } : {}),

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReorderIcon, StartOverIcon } from '../icons'
+import { emojiOf } from '../shopping'
 import type { Store } from '../store'
 import { canReorder, doneLeafIds, progressOf, type Node } from '../tree'
 import { StartOverDialog } from './StartOverDialog'
@@ -23,7 +24,9 @@ export const ProjectActions = ({
   // What the last start over unticked. Kept, with its Undo button, until the screen is left.
   const [unticked, setUnticked] = useState<string[]>([])
   const done = doneLeafIds(nodes, project.id)
-  const sortable = canReorder(nodes, project.id)
+  const shopping = project.type === 'shopping'
+  // A shopping list has its own ways to sort.
+  const sortable = !shopping && canReorder(nodes, project.id)
 
   const startOver = () => {
     untickAll(project.id)
@@ -68,6 +71,7 @@ export const ProjectActions = ({
           title={project.title}
           pct={progressOf(nodes, project.id).pct}
           count={done.length}
+          cart={shopping ? nodes.filter((n) => done.includes(n.id)).map((n) => ({ id: n.id, emoji: emojiOf(n) })) : undefined}
           onConfirm={startOver}
           onCancel={() => setAsking(false)}
         />

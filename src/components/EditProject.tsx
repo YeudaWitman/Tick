@@ -2,15 +2,20 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProjectLook } from '../projectLook'
 import { NOTE_MAX_LENGTH, isValidDueDate } from '../tree'
+import type { DepartmentHeading, ProjectType } from '../shopping'
+import { DepartmentPreview } from './DepartmentPreview'
 import { ProjectLookPicker } from './ProjectLookPicker'
+import { ProjectTypePicker } from './ProjectTypePicker'
 
-/** Edits a project's name, description, due date, color and icon. New project settings (type) belong here later. */
+/** Edits a project's name, description, type, due date, color and icon. */
 export const EditProject = ({
   title,
   description,
   dueDate,
   order,
   look: savedLook,
+  type: savedType,
+  headings,
   onSave,
   onCancel,
 }: {
@@ -19,7 +24,10 @@ export const EditProject = ({
   dueDate: string | undefined
   order: number
   look: ProjectLook
-  onSave: (title: string, description: string, dueDate: string | null, look: ProjectLook) => void
+  type: ProjectType | undefined
+  /** The tasks that would be departments in a shopping list. */
+  headings: DepartmentHeading[]
+  onSave: (title: string, description: string, dueDate: string | null, look: ProjectLook, type: ProjectType | undefined) => void
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
@@ -27,6 +35,7 @@ export const EditProject = ({
   const [text, setText] = useState(description)
   const [due, setDue] = useState(dueDate ?? '')
   const [look, setLook] = useState(savedLook)
+  const [type, setType] = useState(savedType)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
     window.addEventListener('keydown', onKey)
@@ -35,7 +44,7 @@ export const EditProject = ({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (name.trim()) onSave(name, text, isValidDueDate(due) ? due : null, look)
+    if (name.trim()) onSave(name, text, isValidDueDate(due) ? due : null, look, type)
   }
 
   return (
@@ -46,6 +55,8 @@ export const EditProject = ({
           <span>{t('project.nameLabel')}</span>
           <input autoFocus value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
         </label>
+        <ProjectTypePicker type={type} onChange={setType} />
+        {type === 'shopping' && savedType !== 'shopping' && headings.length > 0 && <DepartmentPreview headings={headings} />}
         <label className="field">
           <span>{t('project.descriptionLabel')}</span>
           <textarea
