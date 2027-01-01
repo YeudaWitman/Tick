@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { diffNodes, isEmptyChange, type NodeRepository } from './data/repository'
 import type { ProjectLook } from './projectLook'
 import { addProduct, removeNode, setProjectType, updateProduct, type ProductDraft, type ProjectType } from './shopping'
+import { addStarter } from './starters'
+import type { SeedTree } from './data/seed'
 import { addNode, moveInto, moveNode, newId, renameNode, setAssignee, setDueDate, setLook, setNote, setQuantity, tickAgain, toggle, untickAll, type Assignee, type Creation, type Node } from './tree'
 
 /**
@@ -61,6 +63,15 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
     },
     [apply, creation],
   )
+  /** Makes a project with tasks in it, and returns its id. */
+  const start = useCallback(
+    (starter: { title: string; look: ProjectLook; type?: ProjectType; tasks: SeedTree[] }) => {
+      const id = newId()
+      apply((n) => addStarter(n, starter, id, creation()))
+      return id
+    },
+    [apply, creation],
+  )
   const changeType = useCallback((id: string, type: ProjectType | undefined) => apply((n) => setProjectType(n, id, type)), [apply])
   const buy = useCallback(
     (projectId: string, draft: ProductDraft) => apply((n) => addProduct(n, projectId, draft, newId(), creation())),
@@ -84,7 +95,7 @@ export function useNodes(repo: NodeRepository, author: Pick<Creation, 'createdBy
   const remove = useCallback((id: string) => apply((n) => removeNode(n, id)), [apply])
   const dismissError = useCallback(() => setError(null), [])
 
-  return { nodes, ready, error, dismissError, add, addProject, setLook: changeLook, setType: changeType, addProduct: buy, updateProduct: changeProduct, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, untickAll: startOver, tickAgain: undoStartOver, move, moveInto: changeParent, remove }
+  return { nodes, ready, error, dismissError, add, addProject, addStarter: start, setLook: changeLook, setType: changeType, addProduct: buy, updateProduct: changeProduct, rename, setNote: changeNote, setQuantity: changeQuantity, setDueDate: changeDueDate, assign, toggle: toggleNode, untickAll: startOver, tickAgain: undoStartOver, move, moveInto: changeParent, remove }
 }
 
 export type Store = ReturnType<typeof useNodes>

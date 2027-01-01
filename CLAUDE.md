@@ -66,6 +66,8 @@ Before saying a change is done, run `npm test` and `npm run build`.
   differs from the recognized one, on all items with the same name, which is also how a choice is remembered. A task with subtasks is the project's own department (`headingsOf`), or joins the built-in one its
   title names; `removeNode` drops one that is left empty.
 - `src/components/ShoppingList.tsx`, `ProductSheet.tsx`, `CartHeader.tsx`, `CartScene.tsx`: the screen of a shopping project.
+- `src/starters.ts` + `StarterTiles.tsx`, `StarterSheet.tsx`: ready-made projects. What is in them is in `starters.lists` of the translation files
+  (a task on each line, subtasks after a colon). Nothing marks a project as made from one.
 - `src/store.ts`: `useNodes(repo)` holds the nodes and saves changes through a `NodeRepository` (optimistic updates).
 - `src/data/`: storage. `repository.ts` is the interface and the diff logic; `localRepository.ts` (localStorage) and
   `firestoreRepository.ts` implement it. `spaces.ts` has spaces, members and invites; `seed.ts`/`demo.ts` build the guest demo.

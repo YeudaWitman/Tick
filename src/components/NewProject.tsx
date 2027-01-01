@@ -2,18 +2,23 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProjectLook } from '../projectLook'
 import { SHOPPING_LOOK, soundsLikeShopping, type ProjectType } from '../shopping'
+import type { Starter } from '../starters'
 import { ProjectLookPicker } from './ProjectLookPicker'
 import { ProjectTypePicker } from './ProjectTypePicker'
+import { StarterTiles } from './StarterTiles'
 
 /** Bottom sheet that creates a project. Only the name is needed; the type follows the name, and the color and icon have defaults. */
 export const NewProject = ({
   order,
   onCreate,
+  onStarter,
   onCancel,
 }: {
   /** The place the new project will get, which decides its automatic color. */
   order: number
   onCreate: (title: string, look: ProjectLook, type: ProjectType | undefined) => void
+  /** Someone would rather start from a ready-made project. */
+  onStarter: (starter: Starter) => void
   onCancel: () => void
 }) => {
   const { t } = useTranslation()
@@ -42,6 +47,12 @@ export const NewProject = ({
           <span>{t('project.nameLabel')}</span>
           <input autoFocus value={name} maxLength={200} placeholder={t('projects.newPlaceholder')} onChange={(e) => setName(e.target.value)} />
         </label>
+        {!name.trim() && (
+          <div className="field">
+            <span aria-hidden="true">{t('starters.title')}</span>
+            <StarterTiles row onPick={onStarter} />
+          </div>
+        )}
         <ProjectTypePicker type={type} hint={guessed ? t('shopping.typeGuessed') : undefined} onChange={(next) => setPickedType({ type: next })} />
         <ProjectLookPicker title={name} order={order} look={look} onChange={setLook} />
         <div className="dialog-actions">

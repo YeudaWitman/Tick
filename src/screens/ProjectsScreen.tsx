@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { MyTasksBoard } from '../components/MyTasksBoard'
 import { NewProject } from '../components/NewProject'
 import { ProjectCard } from '../components/ProjectCard'
+import { StarterSheet } from '../components/StarterSheet'
+import { StarterTiles } from '../components/StarterTiles'
 import { ViewSwitch } from '../components/ViewSwitch'
 import { WaterHeader } from '../components/WaterHeader'
 import { useAvatars } from '../hooks/useAvatars'
@@ -10,6 +12,7 @@ import { usePeople } from '../hooks/usePeople'
 import { useTaskView } from '../hooks/useTaskView'
 import { MenuIcon } from '../icons'
 import { useSession } from '../session'
+import type { Starter } from '../starters'
 import type { Store } from '../store'
 import { assignedTo, childrenOf, nextOrder, overallProgress, sortByDueDate, sumProgress, toDateKey } from '../tree'
 
@@ -23,13 +26,17 @@ export const ProjectsScreen = ({
   onOpenMenu: () => void
 }) => {
   const { t } = useTranslation()
-  const { nodes, addProject, toggle } = store
+  const { nodes, addProject, addStarter, toggle } = store
   // "My tasks" needs to know who is looking, so there is no switch in local-only mode.
   const uid = useSession()?.user.uid
   const [view, setView] = useTaskView(uid)
   const avatarOf = useAvatars(usePeople(nodes))
   const [adding, setAdding] = useState(false)
-  const closeNew = useCallback(() => setAdding(false), [])
+  const [starter, setStarter] = useState<Starter | null>(null)
+  const closeNew = useCallback(() => {
+    setAdding(false)
+    setStarter(null)
+  }, [])
 
   const mine = uid && view === 'mine' ? assignedTo(nodes, uid) : null
   const progress = mine ? sumProgress(mine) : overallProgress(nodes)
@@ -58,9 +65,10 @@ export const ProjectsScreen = ({
       ) : (
         <>
           {projects.length === 0 && (
-            <div className="empty">
-              <p>{t('projects.empty')}</p>
-              <p className="muted">{t('projects.emptyHint')}</p>
+            <div className="empty starters-empty">
+              <h2>{t('starters.newTitle')}</h2>
+              <p className="muted">{t('starters.newHint')}</p>
+              <StarterTiles onPick={setStarter} />
             </div>
           )}
 
@@ -76,13 +84,26 @@ export const ProjectsScreen = ({
             {t('projects.new')}
           </button>
 
-          {adding && (
+          {starter && (
+            <StarterSheet
+              starter={starter}
+              onCreate={(title, tasks) => {
+                const id = addStarter({ title, tasks, look: starter.look, type: starter.type })
+                closeNew()
+                onOpen(id)
+              }}
+              onCancel={closeNew}
+            />
+          )}
+
+          {adding && !starter && (
             <NewProject
               order={nextOrder(nodes, null)}
               onCreate={(title, look, type) => {
                 addProject(title, look, type)
                 closeNew()
               }}
+              onStarter={setStarter}
               onCancel={closeNew}
             />
           )}
